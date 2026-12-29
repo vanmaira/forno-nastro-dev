@@ -1,0 +1,317 @@
+﻿FUNCTION "Fc_220_HTOGestioneM/S_Traino" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_word : Word;
+      tmp_SetVelCorretta : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = 
+      CALL "FB_832_Interpolazione_10_Punti", "DB_804_LinearizzaNastro"
+      (  inXvalue                    := "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_HTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_SetVelMaster_HTO
+      );
+
+      L "DB_215_DatiDiLavoro".dbd_SetVelMaster_HTO;
+      T #tmp_SetVelCorretta;
+NETWORK
+TITLE = Cambio velocità al volo
+      U(;
+      L "DB_207_DatiRitentivi".dbd_SetVelNastroOld_HTO;
+      L #tmp_SetVelCorretta;
+      <>R;
+      );
+      = "mCambioVelNastro_HTO";
+
+      U "mCambioVelNastro_HTO";
+      L S5T#2500MS;
+      SV "tCambioVelNastro_HTO";
+
+      UN "tCambioVelNastro_HTO";
+      SPBN M001;
+      L #tmp_SetVelCorretta;
+      T "DB_207_DatiRitentivi".dbd_SetVelNastroOld_HTO;
+M001:      NOP 0;
+NETWORK
+TITLE = Comandi a servo master/slave
+      U "mResetAllarmi_HTO";
+      = "DB_220_HTOGestioneM/S".Master_HTO.Cmd_ResetAllarmiServo;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.Cmd_ResetAllarmiServo;
+
+      U "mNastroAuto_HTO";
+      O "mNastroMan_HTO";
+      O "DB_220_HTOGestioneM/S".Master_HTO.cmd_HomeStartServo;
+      O "DB_220_HTOGestioneM/S".Master_HTO.cmd_HomeStartServo;
+      UN "tCambioVelNastro_HTO";
+      = "DB_220_HTOGestioneM/S".Master_HTO.Cmd_PowerServo;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.Cmd_PowerServo;
+
+      U "DB_220_HTOGestioneM/S".Master_HTO.Cmd_PowerServo;
+      U "DB_220_HTOGestioneM/S".Slave_HTO.Cmd_PowerServo;
+      L S5T#1S;
+      SE "tStartServoNastro_HTO";
+      U "tStartServoNastro_HTO";
+      = "DB_220_HTOGestioneM/S".Master_HTO.Cmd_StartServo;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.Cmd_StartServo;
+
+      U "DB_210_Allarmi".allarmi._05;//05:Traino master HTO non riferito,200K1
+      O "DB_210_Allarmi".allarmi._08;//08:Traino slave HTO non riferito,201K1
+      U "mResetAllarmi_HTO";
+      = "DB_220_HTOGestioneM/S".Master_HTO.cmd_HomeStartServo;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.cmd_HomeStartServo;
+NETWORK
+TITLE = Reset allarmi master HTO
+      CALL MC_RESET, "MC_RESET_MasterHTO"
+      (  Axis                        := "Traino Master HTO" , 
+         Execute                     := "DB_220_HTOGestioneM/S".Master_HTO.Cmd_ResetAllarmiServo , 
+         Restart                     := 0 , 
+         Error                       := "DB_220_HTOGestioneM/S".Master_HTO.Errore_ResetAllarmiServo
+      );
+NETWORK
+TITLE = Reset blocco master HTO
+      CALL MC_RESET, "MC_RIPRISTINA_MasterHTO"
+      (  Axis                        := "Traino Master HTO" , 
+         Execute                     := "DB_220_HTOGestioneM/S".Master_HTO.Cmd_ResettaStatoServo , 
+         Restart                     := 1
+      );
+NETWORK
+TITLE = Stop
+      CALL MC_HALT, "MC_HALT_MasterHTO"
+      (  Axis                        := "Traino Master HTO" , 
+         Execute                     := FALSE
+      );
+
+NETWORK
+TITLE = Power Servo master HTO
+      CALL MC_POWER, "MC_POWER_MasterHTO"
+      (  Axis                        := "Traino Master HTO" , 
+         Enable                      := "DB_220_HTOGestioneM/S".Master_HTO.Cmd_PowerServo , 
+         StartMode                   := 1 , 
+         Status                      := "DB_220_HTOGestioneM/S".Master_HTO.Status_PowerServo , 
+         Error                       := "DB_220_HTOGestioneM/S".Master_HTO.Errore_PowerServo
+      );
+NETWORK
+TITLE = Movimento home master HTO
+      CALL MC_HOME, "MC_HOME_MasterHTO"
+      (  Axis                        := "Traino Master HTO" , 
+         Execute                     := "DB_220_HTOGestioneM/S".Master_HTO.cmd_HomeStartServo , 
+         Position                    := 0.0 , 
+         Mode                        := 0 , 
+         Done                        := "DB_220_HTOGestioneM/S".Master_HTO.Status_HomeDoneServo , 
+         Error                       := "DB_220_HTOGestioneM/S".Master_HTO.Errore_HomeServo , 
+         ErrorId                     := #tmp_word
+      );
+NETWORK
+TITLE = Movimento in velocità servo master HTO
+      CALL MC_MOVEVELOCITY, "MC_MOVEVELOCITY_MasterHTO"
+      (  Axis                        := "Traino Master HTO" , 
+         Execute                     := "DB_220_HTOGestioneM/S".Master_HTO.Cmd_StartServo , 
+         Velocity                    := "DB_220_HTOGestioneM/S".Master_HTO.SetVelocità , 
+         Acceleration                := 4.0 , 
+         Deceleration                := 4.0 , 
+         Jerk                        := 0.0 , 
+         Direction                   := 0 , 
+         Current                     := 0 , 
+         PositionControlled          := 0 , 
+         InVelocity                  := "DB_220_HTOGestioneM/S".Master_HTO.Status_VelocitàOKServo , 
+         Error                       := "DB_220_HTOGestioneM/S".Master_HTO.Errore_VelocitàServo
+      );
+
+
+NETWORK
+TITLE = Lettura stati master HTO
+      L "Traino Master HTO".StatusWord;
+      T "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbd_Temp;
+
+      U %DB220.DBX17.0;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_Enable;
+
+      U %DB220.DBX17.1;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_Error;
+
+      U %DB220.DBX17.2;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_ResetActive;
+
+      U %DB220.DBX17.3;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_OnlineStartValueChaged;
+
+      U %DB220.DBX17.4;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_ControlPannelActive;
+
+      U %DB220.DBX17.5;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_HomigDone;
+
+      U %DB220.DBX17.6;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_Done;
+
+      U %DB220.DBX17.7;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_AsseFermo;
+
+      U %DB220.DBX16.0;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_PositioningComando;
+
+      U %DB220.DBX16.1;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_JogComand;
+
+      U %DB220.DBX16.2;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_VeloityCommand;
+
+      U %DB220.DBX16.3;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_HommingCommand;
+
+      U %DB220.DBX16.4;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_ConstatVelocity;
+
+      U %DB220.DBX16.5;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_Accelerating;
+
+      U %DB220.DBX16.6;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_Decelerating;
+
+      U %DB220.DBX16.7;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_SwLimitMinActive;
+
+      U %DB220.DBX15.0;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_SwLimitMaxActive;
+
+      U %DB220.DBX15.1;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_JogComand;
+
+      U %DB220.DBX15.2;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_HwLimitMaxActive;
+
+      U %DB220.DBX15.3;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_ErrorStopActive;
+
+      U %DB220.DBX15.4;
+      = "DB_220_HTOGestioneM/S".Master_HTO.db_Status.dbx_PowerStopActive;
+NETWORK
+TITLE = 
+NETWORK
+TITLE = Reset allarmi Slave HTO
+      CALL MC_RESET, "MC_RESET_SlaveHTO"
+      (  Axis                        := "Traino Slave HTO" , 
+         Execute                     := "DB_220_HTOGestioneM/S".Slave_HTO.Cmd_ResetAllarmiServo , 
+         Restart                     := 0 , 
+         Error                       := "DB_220_HTOGestioneM/S".Slave_HTO.Errore_ResetAllarmiServo
+      );
+NETWORK
+TITLE = Reset blocco slave HTO
+      CALL MC_RESET, "MC_RIPRISTINA_SlaveHTO"
+      (  Axis                        := "Traino Slave HTO" , 
+         Execute                     := "DB_220_HTOGestioneM/S".Slave_HTO.Cmd_ResettaStatoServo , 
+         Restart                     := 1
+      );
+NETWORK
+TITLE = Power Servo slave HTO
+      CALL MC_POWER, "MC_POWER_SlaveHTO"
+      (  Axis                        := "Traino Slave HTO" , 
+         Enable                      := "DB_220_HTOGestioneM/S".Slave_HTO.Cmd_PowerServo , 
+         StartMode                   := 1 , 
+         Status                      := "DB_220_HTOGestioneM/S".Slave_HTO.Status_PowerServo , 
+         Error                       := "DB_220_HTOGestioneM/S".Slave_HTO.Errore_PowerServo
+      );
+NETWORK
+TITLE = Movimento home slave HTO
+      CALL MC_HOME, "MC_HOME_SlaveHTO"
+      (  Axis                        := "Traino Slave HTO" , 
+         Execute                     := "DB_220_HTOGestioneM/S".Slave_HTO.cmd_HomeStartServo , 
+         Position                    := 0.0 , 
+         Mode                        := 0 , 
+         Done                        := "DB_220_HTOGestioneM/S".Slave_HTO.Status_HomeDoneServo , 
+         Error                       := "DB_220_HTOGestioneM/S".Slave_HTO.Errore_HomeServo
+      );
+NETWORK
+TITLE = Movimento in velocità servo slave HTO
+      CALL MC_MOVEVELOCITY, "MC_MOVEVELOCITY_SlaveHTO"
+      (  Axis                        := "Traino Slave HTO" , 
+         Execute                     := "DB_220_HTOGestioneM/S".Master_HTO.Cmd_StartServo , 
+         Velocity                    := "DB_220_HTOGestioneM/S".Master_HTO.SetVelocità , 
+         Acceleration                := 4.0 , 
+         Deceleration                := 4.0 , 
+         Jerk                        := 0.0 , 
+         Direction                   := 0 , 
+         Current                     := 0 , 
+         PositionControlled          := 0 , 
+         InVelocity                  := "DB_220_HTOGestioneM/S".Master_HTO.Status_VelocitàOKServo , 
+         Error                       := "DB_220_HTOGestioneM/S".Master_HTO.Errore_VelocitàServo
+      );
+
+
+NETWORK
+TITLE = Lettura stati slave HTO
+      L "Traino Slave HTO".StatusWord;
+      T "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbd_Temp;
+
+      U %DB220.DBX35.0;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_Enable;
+
+      U %DB220.DBX35.1;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_Error;
+
+      U %DB220.DBX35.2;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_ResetActive;
+
+      U %DB220.DBX35.3;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_OnlineStartValueChaged;
+
+      U %DB220.DBX35.4;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_ControlPannelActive;
+
+      U %DB220.DBX35.5;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_HomigDone;
+
+      U %DB220.DBX35.6;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_Done;
+
+      U %DB220.DBX35.7;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_AsseFermo;
+
+      U %DB220.DBX34.0;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_PositioningComando;
+
+      U %DB220.DBX34.1;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_JogComand;
+
+      U %DB220.DBX34.2;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_VeloityCommand;
+
+      U %DB220.DBX34.3;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_HommingCommand;
+
+      U %DB220.DBX34.4;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_ConstatVelocity;
+
+      U %DB220.DBX34.5;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_Accelerating;
+
+      U %DB220.DBX34.6;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_Decelerating;
+
+      U %DB220.DBX34.7;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_SwLimitMinActive;
+
+      U %DB220.DBX33.0;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_SwLimitMaxActive;
+
+      U %DB220.DBX33.1;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_JogComand;
+
+      U %DB220.DBX33.2;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_HwLimitMaxActive;
+
+      U %DB220.DBX33.3;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_ErrorStopActive;
+
+      U %DB220.DBX33.4;
+      = "DB_220_HTOGestioneM/S".Slave_HTO.db_Status.dbx_PowerStopActive;
+NETWORK
+TITLE = 
+
+NETWORK
+TITLE = 
+END_FUNCTION
+

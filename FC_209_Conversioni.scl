@@ -1,0 +1,20 @@
+﻿FUNCTION "FC_209_Conversioni" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+	
+	//Trasferimento velocità real a lreal
+	"DB_220_HTOGestioneM/S".Master_HTO.SetVelocità :="DB_215_DatiDiLavoro".dbd_SetVelMaster_HTO ;
+	
+	//Verifica vibratore carico HTO VUOTO
+	// "mSvuotato_VibCarHTO" := "DB_260_Tracking".Tracking[72] = 0;
+	"mSvuotato_VibCarHTO" := "DB_260_Tracking".Tracking[67] = 0;
+	
+	
+	//Verifica vibratore carico NTO VUOTO
+	"mSvuotato_VibCarNTO" := "DB_260_Tracking".Tracking[241] = 0;
+	
+	
+END_FUNCTION
+

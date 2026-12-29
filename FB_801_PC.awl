@@ -1,0 +1,141 @@
+﻿FUNCTION_BLOCK "FB_801_PC"
+TITLE = FB Carbon Potential Calculation
+{ S7_Optimized_Access := 'TRUE' }
+AUTHOR : Ivan
+FAMILY : ATM
+NAME : CP_Calc
+VERSION : 0.1
+   VAR_INPUT 
+      Sel_Sond_Typ : Bool;   // Tipo sonda: 0 = SSI - 1 = AP1X
+      Sel_Temp_Typ : Bool;   // Tipo ingresso temperatura sonda: 0 = PEW - 1 = Eng units
+      In_Temp_PEW : Int;   // Ingresso temperatura sonda (Typ = 0)
+      In_Temp_EU : Real;   // Ingresso temperatura sonda eng.units (Typ = 1)
+      In_mV : Real;   // Ingresso mV sonda (Real)
+      In_CO : Real;   // Ingresso %CO
+   END_VAR
+
+   VAR_OUTPUT 
+      CP_Calc : Real;   // Tenore Carbonio calcolato
+      TempC : Real;   // Temperatura sonda [°C]
+      MinTemp : Bool;   // Temperatura sonda inferiore a 760°C
+      MaxTemp : Bool;   // Temperatura sonda superiore a 1150°C
+   END_VAR
+
+   VAR 
+      TempR : Real;   // Temperatura sonda [°R]
+      q_Val : Real;   // Var "q": SSI = 99,139 - AP1X = 104,859
+   END_VAR
+
+   VAR_TEMP 
+      R1 : Real;   // Risultato 1
+      R2 : Real;   // Risultato 2
+      R3 : Real;   // Risultato 3
+      R4 : Real;   // Risultato 4
+      R5 : Real;   // Risultato 5
+      R6 : Real;   // Risultato 6
+      R7 : Real;   // Risultato 7
+      R8 : Real;   // Risultato 8
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Tipo ingresso temperatura.
+      U #Sel_Temp_Typ;
+      SPB J031;
+NETWORK
+TITLE = Temperatura sonda - In Typ = 0
+      L #In_Temp_PEW;
+      ITD;
+      DTR;
+      L 10.0;
+      /R;
+      T #TempC;
+      SPA J041;
+NETWORK
+TITLE = Temperatura sonda - In Typ = 1
+J031:      L #In_Temp_EU;
+      T #TempC;
+NETWORK
+TITLE = Calcolo temperatura °R.
+//Verifica soglie di temperatura:
+//Min = 760°C
+//Max = 1150°C
+//Conversione °C -> °R
+J041:      L 760.0;
+      <=R;
+      = #MinTemp;//Temp min
+      TAK;
+      L 1150.0;
+      >=R;
+      = #MaxTemp;//Temp max
+      TAK;
+      L 5.0;
+      /R;
+      L 9.0;
+      *R;
+      L 491.67;
+      +R;
+      T #TempR;
+NETWORK
+TITLE = Calcolo eZ.
+      L #In_mV;
+      L 820.7;
+      -R;
+      T #R1;
+
+      L 0.0239;
+      L #TempR;
+      *R;
+      T #R2;
+
+      L #R1;
+      L #R2;
+      /R;
+      T #R3;
+
+      L #R3;
+      EXP;
+      UN OV;
+      SPB J051;
+      BEA;
+J051:      T #R4;
+
+NETWORK
+TITLE = Tipo sonda.
+      U #Sel_Sond_Typ;
+      SPB J061;
+      L 99.139;
+      T #q_Val;
+      SPA J062;
+J061:      L 104.859;
+      T #q_Val;
+J062:      NOP 0;
+NETWORK
+TITLE = Calcolo CP.
+      L 3.792;
+      L #R4;
+      *R;
+      T #R5;
+
+      L 324.3;
+      L #q_Val;
+      *R;
+      T #R6;
+
+      L #R6;
+      L #In_CO;
+      /R;
+      T #R7;
+
+      L #R7;
+      L #R4;
+      +R;
+      T #R8;
+
+      L #R5;
+      L #R8;
+      /R;
+      T #CP_Calc;
+END_FUNCTION_BLOCK
+

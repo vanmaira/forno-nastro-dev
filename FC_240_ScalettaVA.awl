@@ -1,0 +1,54 @@
+﻿FUNCTION "FC_240_ScalettaVA" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Allarmi per stop scaletta
+      O "DB_210_Allarmi".allarmi._00;
+      O "DB_210_Allarmi".allarmi._0I;
+      O "DB_210_Allarmi".allarmi._QI;
+      O "DB_210_Allarmi".allarmi._QJ;
+      O "DB_210_Allarmi".allarmi._QK;
+      O "DB_210_Allarmi".allarmi._QL;
+      O "DB_210_Allarmi".allarmi._PJ;
+      O "DB_210_Allarmi".allarmi._PK;
+      O "DB_210_Allarmi".allarmi._QX;
+      O "DB_210_Allarmi".allarmi._RE;
+      O "DB_210_Allarmi".allarmi._M4;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M2;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M3;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M4;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M5;
+      ON "DB_300_DatiDaSafety".dbx_CmdUscitaMovimenti_NTO;
+      = "mStopScaletta_VA";
+NETWORK
+TITLE = Scaletta automatico
+      U "t_StartMovimenti";
+      O "mAvvioAutoScal_VA";
+      U "eSel_AutoManPC";
+      U "mNastroScaricoAvanti_NTO";
+//      U     "mVibrInLinea_NTO"
+      S "mScalettaAuto_VA";
+      R "mNastroAuto_SC";
+
+      ON "ePul_Movimenti_Stop";
+      O "ePul_Stop_Produzione";
+      O "mStopScaletta_VA";
+      O "eSel_ScalettaVA_Avanti_Man";
+      O "eSel_ScalettaVA_Indietro_Man";
+      ON "eSel_Alimentazione_VA";
+      R "mScalettaAuto_VA";
+NETWORK
+TITLE = Scaletta manuale avanti indietro
+      U "eSel_ScalettaVA_Avanti_Man";
+      U "eSel_Alimentazione_VA";
+      UN "mStopScaletta_VA";
+      = "mScalettaManAv_VA";
+
+      U "eSel_Alimentazione_VA";
+      U "eSel_ScalettaVA_Indietro_Man";
+      UN "mStopScaletta_VA";
+      = "mScalettaManInd_VA";
+END_FUNCTION
+

@@ -1,0 +1,46 @@
+﻿FUNCTION "FC_860_StatoIO-Link" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      Byte3 : Byte;
+   END_VAR
+
+   VAR_OUTPUT 
+      Stato_Com : Bool;
+      Stato_Segnali : Bool;
+   END_VAR
+
+   VAR_TEMP 
+      tmp_Word : Word;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Stato comunicazione
+      L #Byte3;
+      L 32;// IN BIN 00100000
+      UW;
+      T #tmp_Word;
+
+      U(;
+      L #tmp_Word;
+      L 0;
+      >I;
+      );
+      = #Stato_Com;
+NETWORK
+TITLE = Stato segnali
+      L #Byte3;
+      L 128;// IN BIN 10000000
+      UW;
+      T #tmp_Word;
+
+      U(;
+      L #tmp_Word;
+      L 0;
+      >I;
+      );
+      = #Stato_Segnali;
+END_FUNCTION
+

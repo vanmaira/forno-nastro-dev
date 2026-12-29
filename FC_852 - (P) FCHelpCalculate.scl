@@ -1,0 +1,23 @@
+﻿FUNCTION "FC_852 - (P) FCHelpCalculate" : Real
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      in : Real;
+      xn : Real;
+      xm : Real;
+      yn : Real;
+      ym : Real;
+   END_VAR
+
+
+BEGIN
+	
+	IF ((#xm - #xn) > 0) THEN
+	    (* interpolate straight line *)
+	    #"FC_852 - (P) FCHelpCalculate" := (#in - #xm) * (#ym - #yn) / (#xm - #xn) + #ym;
+	ELSE
+	    #"FC_852 - (P) FCHelpCalculate" := #yn;
+	END_IF;
+	
+END_FUNCTION
+

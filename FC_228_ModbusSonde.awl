@@ -1,0 +1,461 @@
+﻿FUNCTION "FC_228_ModbusSonde" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_Bool : Bool;
+      tmp_Word : Word;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Parametri comunicazione sonda Z3
+//Interfaccia locale
+      L "Local~Interfaccia_PROFINET_1";
+      T "DB_302_Comunicazioni".ModuloSonda_Z3.InterfaceId;
+
+//Address modbus
+      L 1;
+      T "DB_302_Comunicazioni".ModuloSonda_Z3.ID;
+
+//Connection type
+      L 11;
+      T "DB_302_Comunicazioni".ModuloSonda_Z3.ConnectionType;
+
+//Active estabilished
+      SET;
+      = "DB_302_Comunicazioni".ModuloSonda_Z3.ActiveEstablished;
+
+//Indirizzo IP
+      L 10;
+      T "DB_302_Comunicazioni".ModuloSonda_Z3.RemoteAddress.ADDR[1];
+      L 123;
+      T "DB_302_Comunicazioni".ModuloSonda_Z3.RemoteAddress.ADDR[2];
+      L 100;
+      T "DB_302_Comunicazioni".ModuloSonda_Z3.RemoteAddress.ADDR[3];
+      L 150;
+      T "DB_302_Comunicazioni".ModuloSonda_Z3.RemoteAddress.ADDR[4];
+
+//Porta
+      L 502;
+      T "DB_302_Comunicazioni".ModuloSonda_Z3.RemotePort;
+NETWORK
+TITLE = Interfaccia dati per sonda Z3
+      L "DB_214_DatiSistema".dbd_SetFlussoAriaRif_Z3;
+      L 10.0;
+      *R;
+      RND;
+      T "DB_228_ModuliSonde".dbw_SetFlussoAriaRif_Z3;
+
+      L "DB_214_DatiSistema".dbd_SetFlussoAriaLav_Z3;
+      L 10.0;
+      *R;
+      RND;
+      T "DB_228_ModuliSonde".dbw_SetFlussoAriaLav_Z3;
+
+      L 0;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeTemp;
+      O "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeCycle;
+      O "DB_214_DatiSistema".In_SondaO2_Z3_HTO.b_ForcePurge;
+      SPBN M001;
+      L 1;
+M001:      T "DB_228_ModuliSonde".dbw_StartLavaggio_Z3;
+
+//      L     0.0
+//      UN    "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeTemp
+//      UN    "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeCycle
+//      UN    "DB_214_DatiSistema".In_SondaO2_Z3_HTO.b_ForcePurge
+//      SPBN  M003
+      L "DB_228_ModuliSonde".Z3.dbw_ReferenceAirYactual;
+      DTR;
+      L 10.0;
+      /R;
+M003:      T "DB_215_DatiDiLavoro".dbw_ReferenceAirYactual_Z3;
+
+      L 0.0;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeTemp;
+      O "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeCycle;
+      O "DB_214_DatiSistema".In_SondaO2_Z3_HTO.b_ForcePurge;
+      SPBN M004;
+      L "DB_228_ModuliSonde".Z3."dbw_Burn-Off-AirYactual";
+      DTR;
+      L 10.0;
+      /R;
+M004:      T "DB_215_DatiDiLavoro"."dbw_Burn-Off-AirYactual_Z3";
+NETWORK
+TITLE = Comunicazione modulo sonda Z3
+      U "mStart_RicDatiModZ3_IR";
+      O "mStart_InvSetRif_Z3_IR";
+      O "mStart_InvSetLav_Z3_IR";
+      O "mStart_InvLavaggioOnZ3_IR";
+      UN "mResetCom_SondaZ3";
+      L s5t#10s;
+      SE "tCommInterrotta_SondaZ3";
+      U "tCommInterrotta_SondaZ3";
+      S "mResetCom_SondaZ3";
+
+      U "mResetCom_SondaZ3";
+      R "mStart_RicDatiModZ3_IR";
+      R "mStart_InvSetRif_Z3_IR";
+      R "mStart_InvSetLav_Z3_IR";
+      R "mStart_InvLavaggioOnZ3_IR";
+
+      U "mResetCom_SondaZ3";
+      L S5T#1s;
+      SE "t_ResetComm_SondaZ3";
+
+      U "t_ResetComm_SondaZ3";
+      S "mStop_RicDatiModZ3_IR";
+      S "mStop_InvSetRifModZ3_IR";
+      S "mStop_InvSetLavModZ3_IR";
+      S "mStop_InvLavaggioOnZ3_IR";
+
+      U "t_ResetComm_SondaZ3";
+      L S5T#5S;
+      SE "t_FineResetComm_SondaZ3";
+
+      U "t_FineResetComm_SondaZ3";
+      R "mResetCom_SondaZ3";
+      R "mStop_RicDatiModZ3_IR";
+      R "mStop_InvSetRifModZ3_IR";
+      R "mStop_InvSetLavModZ3_IR";
+      R "mStop_InvLavaggioOnZ3_IR";
+
+
+//CICLO INVIA RICEVI SONDA
+      UN "mResetCom_SondaZ3";
+      UN "mStart_RicDatiModZ3_IR";
+      UN "mStop_RicDatiModZ3_IR";
+      UN "mStart_InvSetRif_Z3_IR";
+      UN "mStop_InvSetRifModZ3_IR";
+      UN "mStart_InvSetLav_Z3_IR";
+      UN "mStop_InvSetLavModZ3_IR";
+      UN "mStart_InvLavaggioOnZ3_IR";
+      UN "mStop_InvLavaggioOnZ3_IR";
+      S "mStart_RicDatiModZ3_IR";
+
+      U "mStart_RicDatiModZ3_IR";
+      U "mRicDati_ModZ3_Done";
+      S "mStop_RicDatiModZ3_IR";
+      R "mStart_RicDatiModZ3_IR";
+
+      U "mStop_RicDatiModZ3_IR";
+      L S5T#0.5S;
+      SE "tStop_RicDatiMod_Z3_IR";
+
+      U "tStop_RicDatiMod_Z3_IR";
+      S "mStart_InvSetRif_Z3_IR";
+      R "mStop_RicDatiModZ3_IR";
+
+      U "mStart_InvSetRif_Z3_IR";
+      U "mInvSetRif_ModZ3_Done";
+      S "mStop_InvSetRifModZ3_IR";
+      R "mStart_InvSetRif_Z3_IR";
+
+      U "mStop_InvSetRifModZ3_IR";
+      L S5T#0.5S;
+      SE "tStop_InvSetRiffMod_Z3_IR";
+
+      U "tStop_InvSetRiffMod_Z3_IR";
+      S "mStart_InvSetLav_Z3_IR";
+      R "mStop_InvSetRifModZ3_IR";
+
+      U "mStart_InvSetLav_Z3_IR";
+      U "mInvSetLav_ModZ3_Done";
+      S "mStop_InvSetLavModZ3_IR";
+      R "mStart_InvSetLav_Z3_IR";
+
+      U "mStop_InvSetLavModZ3_IR";
+      L S5T#0.5S;
+      SE "tStop_InvSetLavMod_Z3_IR";
+
+      U "tStop_InvSetLavMod_Z3_IR";
+      S "mStart_InvLavaggioOnZ3_IR";
+      R "mStop_InvSetLavModZ3_IR";
+
+      U "mStart_InvLavaggioOnZ3_IR";
+      U "mInvLavaggioOn_ModZ3_Done";
+      S "mStop_InvLavaggioOnZ3_IR";
+      R "mStart_InvLavaggioOnZ3_IR";
+
+      U "mStop_InvLavaggioOnZ3_IR";
+      L S5T#0.5S;
+      SE "tStop_InvLavaggioOnZ3_IR";
+
+      U "tStop_InvLavaggioOnZ3_IR";
+      R "mStop_InvLavaggioOnZ3_IR";
+
+//Blocco comunicazione ricevi dati
+      CALL MB_CLIENT, "DB_433_ModSondaRecive_Z3"
+      (  REQ                         := "mStart_RicDatiModZ3_IR" , 
+         DISCONNECT                  := "mStop_RicDatiModZ3_IR" , 
+         MB_MODE                     := 103 , //il modbus scrive
+         MB_DATA_ADDR                := 0 , 
+         MB_DATA_LEN                 := 90 , 
+         DONE                        := "mRicDati_ModZ3_Done" , 
+         MB_DATA_PTR                 := P#DB228.DBX0.0 BYTE 180 , 
+         CONNECT                     := "DB_302_Comunicazioni".ModuloSonda_Z3
+      );
+
+//Blocco comunicazione invia set riferimento
+      CALL MB_CLIENT, "DB_432_ModSondaSendSetRif_Z3"
+      (  REQ                         := "mStart_InvSetRif_Z3_IR" , 
+         DISCONNECT                  := "mStop_InvSetRifModZ3_IR" , 
+         MB_MODE                     := 116 , //il plc scrive al modbus
+         MB_DATA_ADDR                := 0 , 
+         MB_DATA_LEN                 := 1 , 
+         DONE                        := "mInvSetRif_ModZ3_Done" , 
+         MB_DATA_PTR                 := P#DB228.DBX360.0 BYTE 2 , 
+         CONNECT                     := "DB_302_Comunicazioni".ModuloSonda_Z3
+      );
+
+//Blocco comunicazione invia set lavaggio
+      CALL MB_CLIENT, "DB_434_ModSondaSendSetlAV_Z3"
+      (  REQ                         := "mStart_InvSetLav_Z3_IR" , 
+         DISCONNECT                  := "mStop_InvSetLavModZ3_IR" , 
+         MB_MODE                     := 116 , //il plc scrive al modbus
+         MB_DATA_ADDR                := 10 , 
+         MB_DATA_LEN                 := 1 , 
+         DONE                        := "mInvSetLav_ModZ3_Done" , 
+         MB_DATA_PTR                 := P#DB228.DBX362.0 BYTE 2 , 
+         CONNECT                     := "DB_302_Comunicazioni".ModuloSonda_Z3
+      );
+
+//Blocco start lavaggio
+      CALL MB_CLIENT, "DB_443_ModSondaLavaggioOn_Z3"
+      (  REQ                         := "mStart_InvLavaggioOnZ3_IR" , 
+         DISCONNECT                  := "mStop_InvLavaggioOnZ3_IR" , 
+         MB_MODE                     := 116 , //il plc scrive al modbus
+         MB_DATA_ADDR                := 13 , 
+         MB_DATA_LEN                 := 1 , 
+         DONE                        := "mInvLavaggioOn_ModZ3_Done" , 
+         MB_DATA_PTR                 := P#DB228.DBX364.0 BYTE 2 , 
+         CONNECT                     := "DB_302_Comunicazioni".ModuloSonda_Z3
+      );
+NETWORK
+TITLE = 
+NETWORK
+TITLE = Parametri comunicazione sonda Z5
+//Interfaccia locale
+      L "Local~Interfaccia_PROFINET_1";
+      T "DB_302_Comunicazioni".ModuloSonda_Z5.InterfaceId;
+
+//Address modbus
+      L 2;
+      T "DB_302_Comunicazioni".ModuloSonda_Z5.ID;
+
+//Connection type
+      L 11;
+      T "DB_302_Comunicazioni".ModuloSonda_Z5.ConnectionType;
+
+//Active estabilished
+      SET;
+      = "DB_302_Comunicazioni".ModuloSonda_Z5.ActiveEstablished;
+
+//Indirizzo IP
+      L 10;
+      T "DB_302_Comunicazioni".ModuloSonda_Z5.RemoteAddress.ADDR[1];
+      L 123;
+      T "DB_302_Comunicazioni".ModuloSonda_Z5.RemoteAddress.ADDR[2];
+      L 100;
+      T "DB_302_Comunicazioni".ModuloSonda_Z5.RemoteAddress.ADDR[3];
+      L 151;
+      T "DB_302_Comunicazioni".ModuloSonda_Z5.RemoteAddress.ADDR[4];
+
+//Porta
+      L 502;
+      T "DB_302_Comunicazioni".ModuloSonda_Z5.RemotePort;
+NETWORK
+TITLE = Interfaccia dati per sonda Z5
+      L "DB_214_DatiSistema".dbd_SetFlussoAriaRif_Z5;
+      L 10.0;
+      *R;
+      RND;
+      T "DB_228_ModuliSonde".dbw_SetFlussoAriaRif_Z5;
+
+      L "DB_214_DatiSistema".dbd_SetFlussoAriaLav_Z5;
+      L 10.0;
+      *R;
+      RND;
+      T "DB_228_ModuliSonde".dbw_SetFlussoAriaLav_Z5;
+
+      L 0;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeTemp;
+      O "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeCycle;
+      O "DB_214_DatiSistema".In_SondaO2_Z5_HTO.b_ForcePurge;
+      SPBN M002;
+      L 1;
+M002:      T "DB_228_ModuliSonde".dbw_StartLavaggio_Z5;
+
+//      L     0.0
+//      UN    "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeTemp
+//      UN    "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeCycle
+//      UN    "DB_214_DatiSistema".In_SondaO2_Z5_HTO.b_ForcePurge
+//      SPBN  M005
+      L "DB_228_ModuliSonde".Z5.dbw_ReferenceAirYactual;
+      DTR;
+      L 10.0;
+      /R;
+M005:      T "DB_215_DatiDiLavoro".dbw_ReferenceAirYactual_Z5;
+
+      L 0.0;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeTemp;
+      O "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeCycle;
+      O "DB_214_DatiSistema".In_SondaO2_Z5_HTO.b_ForcePurge;
+      SPBN M006;
+      L "DB_228_ModuliSonde".Z5."dbw_Burn-Off-AirYactual";
+      DTR;
+      L 10.0;
+      /R;
+M006:      T "DB_215_DatiDiLavoro"."dbw_Burn-Off-AirYactual_Z5";
+NETWORK
+TITLE = Comunicazione modulo sonda Z5
+      U "mStart_RicDatiModZ5_IR";
+      O "mStart_InvSetRif_Z5_IR";
+      O "mStart_InvSetLav_Z5_IR";
+      O "mStart_InvLavaggioOnZ5_IR";
+      UN "mResetCom_SondaZ5";
+      L s5t#10s;
+      SE "tCommInterrotta_SondaZ5";
+      U "tCommInterrotta_SondaZ5";
+      S "mResetCom_SondaZ5";
+
+      U "mResetCom_SondaZ5";
+      R "mStart_RicDatiModZ5_IR";
+      R "mStart_InvSetRif_Z5_IR";
+      R "mStart_InvSetLav_Z5_IR";
+      R "mStart_InvLavaggioOnZ5_IR";
+
+      U "mResetCom_SondaZ5";
+      L S5T#1s;
+      SE "t_ResetComm_SondaZ5";
+
+      U "t_ResetComm_SondaZ5";
+      S "mStop_RicDatiModZ5_IR";
+      S "mStop_InvSetRifModZ5_IR";
+      S "mStop_InvSetLavModZ5_IR";
+      S "mStop_InvLavaggioOnZ5_IR";
+
+      U "t_ResetComm_SondaZ5";
+      L S5T#5S;
+      SE "t_FineResetComm_SondaZ5";
+
+      U "t_FineResetComm_SondaZ5";
+      R "mResetCom_SondaZ5";
+      R "mStop_RicDatiModZ5_IR";
+      R "mStop_InvSetRifModZ5_IR";
+      R "mStop_InvSetLavModZ5_IR";
+      R "mStop_InvLavaggioOnZ5_IR";
+
+//CICLO INVIA RICEVI SONDA
+      UN "mResetCom_SondaZ5";
+      UN "mStart_RicDatiModZ5_IR";
+      UN "mStop_RicDatiModZ5_IR";
+      UN "mStart_InvSetRif_Z5_IR";
+      UN "mStop_InvSetRifModZ5_IR";
+      UN "mStart_InvSetLav_Z5_IR";
+      UN "mStop_InvSetLavModZ5_IR";
+      UN "mStart_InvLavaggioOnZ5_IR";
+      UN "mStop_InvLavaggioOnZ5_IR";
+      S "mStart_RicDatiModZ5_IR";
+
+      U "mStart_RicDatiModZ5_IR";
+      U "mRicDati_ModZ5_Done";
+      S "mStop_RicDatiModZ5_IR";
+      R "mStart_RicDatiModZ5_IR";
+
+      U "mStop_RicDatiModZ5_IR";
+      L S5T#0.5S;
+      SE "tStop_RicDatiMod_Z5_IR";
+
+      U "tStop_RicDatiMod_Z5_IR";
+      S "mStart_InvSetRif_Z5_IR";
+      R "mStop_RicDatiModZ5_IR";
+
+      U "mStart_InvSetRif_Z5_IR";
+      U "mInvSetRif_ModZ5_Done";
+      S "mStop_InvSetRifModZ5_IR";
+      R "mStart_InvSetRif_Z5_IR";
+
+      U "mStop_InvSetRifModZ5_IR";
+      L S5T#0.5S;
+      SE "tStop_InvSetRiffMod_Z5_IR";
+
+      U "tStop_InvSetRiffMod_Z5_IR";
+      S "mStart_InvSetLav_Z5_IR";
+      R "mStop_InvSetRifModZ5_IR";
+
+      U "mStart_InvSetLav_Z5_IR";
+      U "mInvSetLav_ModZ5_Done";
+      S "mStop_InvSetLavModZ5_IR";
+      R "mStart_InvSetLav_Z5_IR";
+
+      U "mStop_InvSetLavModZ5_IR";
+      L S5T#0.5S;
+      SE "tStop_InvSetLavMod_Z5_IR";
+
+      U "tStop_InvSetLavMod_Z5_IR";
+      S "mStart_InvLavaggioOnZ5_IR";
+      R "mStop_InvSetLavModZ5_IR";
+
+      U "mStart_InvLavaggioOnZ5_IR";
+      U "mInvLavaggioOn_ModZ5_Done";
+      S "mStop_InvLavaggioOnZ5_IR";
+      R "mStart_InvLavaggioOnZ5_IR";
+
+      U "mStop_InvLavaggioOnZ5_IR";
+      L S5T#0.5S;
+      SE "tStop_InvLavaggioOnZ5_IR";
+
+      U "tStop_InvLavaggioOnZ5_IR";
+      R "mStop_InvLavaggioOnZ5_IR";
+
+//Blocco comunicazione ricevi dati
+      CALL MB_CLIENT, "DB_444_ModSondaRecive_Z5"
+      (  REQ                         := "mStart_RicDatiModZ5_IR" , 
+         DISCONNECT                  := "mStop_RicDatiModZ5_IR" , 
+         MB_MODE                     := 103 , //il modbus scrive
+         MB_DATA_ADDR                := 0 , 
+         MB_DATA_LEN                 := 90 , 
+         DONE                        := "mRicDati_ModZ5_Done" , 
+         MB_DATA_PTR                 := P#DB228.DBX180.0 BYTE 180 , 
+         CONNECT                     := "DB_302_Comunicazioni".ModuloSonda_Z5
+      );
+
+//Blocco comunicazione invia set riferimento
+      CALL MB_CLIENT, "DB_445_ModSondaSendSetRif_Z5"
+      (  REQ                         := "mStart_InvSetRif_Z5_IR" , 
+         DISCONNECT                  := "mStop_InvSetRifModZ5_IR" , 
+         MB_MODE                     := 116 , //il plc scrive al modbus
+         MB_DATA_ADDR                := 0 , 
+         MB_DATA_LEN                 := 1 , 
+         DONE                        := "mInvSetRif_ModZ5_Done" , 
+         MB_DATA_PTR                 := P#DB228.DBX366.0 BYTE 2 , 
+         CONNECT                     := "DB_302_Comunicazioni".ModuloSonda_Z5
+      );
+
+//Blocco comunicazione invia set lavaggio
+      CALL MB_CLIENT, "DB_446_ModSondaSendSetlAV_Z5"
+      (  REQ                         := "mStart_InvSetLav_Z5_IR" , 
+         DISCONNECT                  := "mStop_InvSetLavModZ5_IR" , 
+         MB_MODE                     := 116 , //il plc scrive al modbus
+         MB_DATA_ADDR                := 10 , 
+         MB_DATA_LEN                 := 1 , 
+         DONE                        := "mInvSetLav_ModZ5_Done" , 
+         MB_DATA_PTR                 := P#DB228.DBX368.0 BYTE 2 , 
+         CONNECT                     := "DB_302_Comunicazioni".ModuloSonda_Z5
+      );
+
+//Blocco start lavaggio
+      CALL MB_CLIENT, "DB_447_ModSondaLavaggioOn_Z5"
+      (  REQ                         := "mStart_InvLavaggioOnZ5_IR" , 
+         DISCONNECT                  := "mStop_InvLavaggioOnZ5_IR" , 
+         MB_MODE                     := 116 , //il plc scrive al modbus
+         MB_DATA_ADDR                := 13 , 
+         MB_DATA_LEN                 := 1 , 
+         DONE                        := "mInvLavaggioOn_ModZ5_Done" , 
+         MB_DATA_PTR                 := P#DB228.DBX370.0 BYTE 2 , 
+         CONNECT                     := "DB_302_Comunicazioni".ModuloSonda_Z5
+      );
+END_FUNCTION
+

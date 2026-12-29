@@ -1,0 +1,154 @@
+﻿FUNCTION "FC_210_Lampade" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Lampada richiesta riarmo P1_1 
+      U "DB_300_DatiDaSafety".dbx_Allarme_8Z;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P1_1";
+NETWORK
+TITLE = Lampada richiesta riarmo P1_2 
+      U "DB_300_DatiDaSafety".dbx_Allarme_90;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P1_2";
+NETWORK
+TITLE = Lampada richiesta riarmo P1_3
+      U "DB_300_DatiDaSafety".dbx_Allarme_91;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P1_3";
+NETWORK
+TITLE = Lampada richiesta riarmo P1_4
+      U "DB_300_DatiDaSafety".dbx_Allarme_92;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P1_4";
+NETWORK
+TITLE = Lampada richiesta riarmo P1_5
+      U "DB_300_DatiDaSafety".dbx_Allarme_93;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P1_5";
+NETWORK
+TITLE = Lampada richiesta riarmo P1_6
+      U "DB_300_DatiDaSafety".dbx_Allarme_94;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P1_6";
+NETWORK
+TITLE = Lampada richiesta riarmo P1_12
+      U "DB_300_DatiDaSafety".dbx_Allarme_95;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P1_12";
+NETWORK
+TITLE = Lampada richiesta riarmo P2_2
+      U "DB_300_DatiDaSafety".dbx_Allarme_M0;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P2_2_NTO";
+NETWORK
+TITLE = Lampada richiesta riarmo P2_3
+      U "DB_300_DatiDaSafety".dbx_Allarme_M1;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P2_3_NTO";
+NETWORK
+TITLE = Lampada richiesta riarmo P2_4
+      U "DB_300_DatiDaSafety".dbx_Allarme_M2;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P2_4_NTO";
+NETWORK
+TITLE = Lampada richiesta riarmo P2_5
+      U "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P25;
+      O "DB_300_DatiDaSafety".dbx_IntBloccoMov_Cancello;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P2_5_NTO";
+NETWORK
+TITLE = Lampada richiesta riarmo P2_6
+      U "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P26;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_RichiestaRiarmo_P2_6_NTO";
+NETWORK
+TITLE = 
+NETWORK
+TITLE = 
+NETWORK
+TITLE = Lampada trasporto inserito HTO
+      U "mNastroMan_HTO";
+      O "mNastroAuto_HTO";
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_TrasportoIns_HTO";
+NETWORK
+TITLE = Lampada trasporto inserito NTO
+      U "mNastroMan_NTO";
+      O "mNastroAuto_NTO";
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_TrasportoIns_NTO";
+NETWORK
+TITLE = Lampada impianto in manuale HTO
+      ON "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_Manuale_HTO";
+NETWORK
+TITLE = Lampada impianto in manuale NTO
+      ON "eSel_Auto/Man_NTO";
+      ON "eSel_AutoManPC";
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_Manuale_NTO";
+NETWORK
+TITLE = Lampada impianto in automatico HTO
+      U "eSel_Auto/Man_HTO";
+      U "eSel_AutoManPC";
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_Automatico_HTO";
+      = "aLamp_ManAutoPC";
+NETWORK
+TITLE = Lampada impianto in automatico NTO
+      U "eSel_Auto/Man_NTO";
+      U "eSel_AutoManPC";
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_Automatico_NTO";
+NETWORK
+TITLE = Lampada temperatura minore a 750 HTO
+      UN "DB_300_DatiDaSafety".dbx_Allarme_85;
+      UN "DB_300_DatiDaSafety".dbx_Allarme_86;
+      UN "DB_300_DatiDaSafety".dbx_Allarme_89;
+      UN "DB_300_DatiDaSafety".dbx_Allarme_8A;
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_TempMin750_HTO";
+NETWORK
+TITLE = Lampada start linea
+      U(;
+      U "DB_226_WCF1".Per_Lavatrice_WCF1.dbx_MarciaAvanzamentoNatro_1;
+      U "DB_226_WCF1".Per_Lavatrice_WCF1.dbx_MarciaAvanzamentoNatro_2;
+      U "eSel_AutoManPC";
+      U "eSel_Auto/Man_HTO";
+      );
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_StartLinea";
+NETWORK
+TITLE = 
+      U "ePul_Stop_Produzione";
+      U "Clock_2Hz";
+      O "ePul_TestLampade_HTO";
+      O "ePul_TestLampade_NTO";
+      = "aLamp_StopLinea";
+END_FUNCTION
+

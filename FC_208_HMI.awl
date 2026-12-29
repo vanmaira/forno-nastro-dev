@@ -1,0 +1,1773 @@
+﻿FUNCTION "FC_208_HMI" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      mw_SegmentoDaVisualizzare : Int;
+      tmp_AllarmeMotore : Bool;
+      tmp_AllarmeBruciatore : Bool;
+      tmp_Bool : Bool;
+      tmp_Int : Int;
+      tmp_Time : DInt;
+      tmp_Dint : DInt;
+      tmp_Start : Bool;
+      tmp_Stop : Bool;
+      tmp_Reset : Bool;
+      tmp_End : Bool;
+      tmp_ScalettaAttiva_VO : Bool;
+      tmp_Auto_WCF1 : Bool;
+      tmp_Man_WCF1 : Bool;
+      tmp_Auto_WCF2 : Bool;
+      tmp_Man_WCF2 : Bool;
+      tmp_ScalettaAttiva_VA : Bool;
+      tmp_RestLavIn_Sic : Time;
+      tmp_RestLavFin_Sic : Time;
+      tmp_RestLavIn_Ds : Time;
+      tmp_RestLavFin_Ds : Time;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Warmup visualizzato HTO
+      L 0;
+      T #mw_SegmentoDaVisualizzare;
+
+      U "DB_219_HMI".dbx_PaginaRicetta_HTO;
+      FP "mFpt_PaginaRicetta_HTO";
+      = "mFp_PaginaRicetta_HTO";
+
+      U "DB_219_HMI".dbx_PaginaRicetta_HTO;
+      R "DB_219_HMI".dbx_PaginaRicetta_HTO;
+
+      U "mFp_PaginaRicetta_HTO";
+      SPBN M001;
+      L 1;
+      T "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+
+      CALL MOVE
+      {value_type := 'Variant'}
+      (  IN                          := "DB_223_Ricetta_HTO".Segmento[#mw_SegmentoDaVisualizzare] , 
+         OUT                         := "DB_219_HMI".SegmentoVis_HTO[0]
+      );
+M001:      NOP 0;
+
+//Visualizza segmento successivo
+      U "DB_219_HMI".dbx_SelSegSucc_HTO;
+      FP "mFpt_SelSegSucc_HTO";
+      = "mFp_SelSegSucc_HTO";
+
+      U "DB_219_HMI".dbx_SelSegSucc_HTO;
+      R "DB_219_HMI".dbx_SelSegSucc_HTO;
+
+      U "mFp_SelSegSucc_HTO";
+      U(;
+      L "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+      L 19;
+      <=I;
+      );
+      SPBN M002;
+      L "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+      L 1;
+      +D;
+      T "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+
+//Numero segmento mostrato
+      L "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+      L 1;
+      -I;
+      T #mw_SegmentoDaVisualizzare;
+
+      CALL MOVE
+      {value_type := 'Variant'}
+      (  IN                          := "DB_223_Ricetta_HTO".Segmento[#mw_SegmentoDaVisualizzare] , 
+         OUT                         := "DB_219_HMI".SegmentoVis_HTO[0]
+      );
+
+M002:      NOP 0;
+
+//Visualizza segmento precedente
+      U "DB_219_HMI".dbx_SelSegPrec_HTO;
+      FP "mFpt_SelSegPrec_HTO";
+      = "mFp_SelSegPrec_HTO";
+
+      U "DB_219_HMI".dbx_SelSegPrec_HTO;
+      R "DB_219_HMI".dbx_SelSegPrec_HTO;
+
+      U "mFp_SelSegPrec_HTO";
+      U(;
+      L "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+      L 1;
+      >I;
+      );
+      SPBN M003;
+      L "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+      L 1;
+      -D;
+      T "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+
+//Numero segmento mostrato
+      L "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+      L 1;
+      -I;
+      T #mw_SegmentoDaVisualizzare;
+
+      CALL MOVE
+      {value_type := 'Variant'}
+      (  IN                          := "DB_223_Ricetta_HTO".Segmento[#mw_SegmentoDaVisualizzare] , 
+         OUT                         := "DB_219_HMI".SegmentoVis_HTO[0]
+      );
+
+M003:      NOP 0;
+
+      U "DB_219_HMI".dbx_SalvaSeg_HTO;
+      FP "mFPt_SalvaSegmento_HTO";
+      = "mFp_SalvaSegmento_HTO";
+
+      U "mFp_SalvaSegmento_HTO";
+      SPBN M004;
+
+      L "DB_219_HMI".dbw_NumeroSegMostrato_HTO;
+      L 1;
+      -I;
+      T #mw_SegmentoDaVisualizzare;
+
+      CALL MOVE
+      {value_type := 'Variant'}
+      (  IN                          := "DB_219_HMI".SegmentoVis_HTO[0] , 
+         OUT                         := "DB_223_Ricetta_HTO".Segmento[#mw_SegmentoDaVisualizzare]
+      );
+
+M004:      NOP 0;
+NETWORK
+TITLE = Warmup visualizzato NTO
+      L 0;
+      T #mw_SegmentoDaVisualizzare;
+
+      U "DB_219_HMI".dbx_PaginaRicetta_NTO;
+      FP "mFpt_PaginaRicetta_NTO";
+      = "mFp_PaginaRicetta_NTO";
+
+      U "DB_219_HMI".dbx_PaginaRicetta_NTO;
+      R "DB_219_HMI".dbx_PaginaRicetta_NTO;
+
+      U "mFp_PaginaRicetta_NTO";
+      SPBN M011;
+      L 1;
+      T "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+
+      CALL MOVE
+      {value_type := 'Variant'}
+      (  IN                          := "DB_224_Ricetta_NTO".Segmento[#mw_SegmentoDaVisualizzare] , 
+         OUT                         := "DB_219_HMI".SegmentoVis_NTO[0]
+      );
+M011:      NOP 0;
+
+//Visualizza segmento successivo
+      U "DB_219_HMI".dbx_SelSegSucc_NTO;
+      FP "mFpt_SelSegSucc_NTO";
+      = "mFp_SelSegSucc_NTO";
+
+      U "DB_219_HMI".dbx_SelSegSucc_NTO;
+      R "DB_219_HMI".dbx_SelSegSucc_NTO;
+
+      U "mFp_SelSegSucc_NTO";
+      U(;
+      L "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+      L 19;
+      <=I;
+      );
+      SPBN M012;
+      L "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+      L 1;
+      +D;
+      T "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+
+//Numero segmento mostrato
+      L "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+      L 1;
+      -I;
+      T #mw_SegmentoDaVisualizzare;
+
+      CALL MOVE
+      {value_type := 'Variant'}
+      (  IN                          := "DB_224_Ricetta_NTO".Segmento[#mw_SegmentoDaVisualizzare] , 
+         OUT                         := "DB_219_HMI".SegmentoVis_NTO[0]
+      );
+
+M012:      NOP 0;
+
+//Visualizza segmento precedente
+      U "DB_219_HMI".dbx_SelSegPrec_NTO;
+      FP "mFpt_SelSegPrec_NTO";
+      = "mFp_SelSegPrec_NTO";
+
+      U "DB_219_HMI".dbx_SelSegPrec_NTO;
+      R "DB_219_HMI".dbx_SelSegPrec_NTO;
+
+      U "mFp_SelSegPrec_NTO";
+      U(;
+      L "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+      L 1;
+      >I;
+      );
+      SPBN M013;
+      L "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+      L 1;
+      -D;
+      T "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+
+//Numero segmento mostrato
+      L "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+      L 1;
+      -I;
+      T #mw_SegmentoDaVisualizzare;
+
+      CALL MOVE
+      {value_type := 'Variant'}
+      (  IN                          := "DB_224_Ricetta_NTO".Segmento[#mw_SegmentoDaVisualizzare] , 
+         OUT                         := "DB_219_HMI".SegmentoVis_NTO[0]
+      );
+
+M013:      NOP 0;
+
+      U "DB_219_HMI".dbx_SalvaSeg_NTO;
+      FP "mFPt_SalvaSegmento_NTO";
+      = "mFp_SalvaSegmento_NTO";
+
+      U "DB_219_HMI".dbx_SalvaSeg_NTO;
+      R "DB_219_HMI".dbx_SalvaSeg_NTO;
+
+      U "mFp_SalvaSegmento_NTO";
+      SPBN M014;
+
+      L "DB_219_HMI".dbw_NumeroSegMostrato_NTO;
+      L 1;
+      -I;
+      T #mw_SegmentoDaVisualizzare;
+
+      CALL MOVE
+      {value_type := 'Variant'}
+      (  IN                          := "DB_219_HMI".SegmentoVis_NTO[0] , 
+         OUT                         := "DB_224_Ricetta_NTO".Segmento[#mw_SegmentoDaVisualizzare]
+      );
+
+M014:      NOP 0;
+NETWORK
+TITLE = Generale
+      U "DB_210_Allarmi".allarmi._0I;
+      = "DB_219_HMI".dbx_Emergenza;
+NETWORK
+TITLE = Visualizzazione HTO
+//Motore soffiante 1
+      U "DB_210_Allarmi".allarmi._5H;//5H:Feedback alimentazione soffianti HTO, A1.1-111K1
+      O "DB_210_Allarmi".allarmi._59;//59:Termico soffiante 1 lato SX HTO, A1.1-60Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_300_DatiDaSafety".dbx_SoffiantIOn_HTO , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_SoffiantePosterioreSX_HTO
+      );
+
+//Motore soffiante 2
+      U "DB_210_Allarmi".allarmi._5H;//5H:Feedback alimentazione soffianti HTO, A1.1-111K1
+      O "DB_210_Allarmi".allarmi._5A;//5A:Termico soffiante 2 lato DX HTO, A1.1-60Q2
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_300_DatiDaSafety".dbx_SoffiantIOn_HTO , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_SoffiantePosterioreDX_HTO
+      );
+
+//Motore soffiante 3
+      U "DB_210_Allarmi".allarmi._5H;//5H:Feedback alimentazione soffianti HTO, A1.1-111K1
+      O "DB_210_Allarmi".allarmi._5B;//5B:Termico soffiante 3 lato SX HTO, A1.1-60Q3
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_300_DatiDaSafety".dbx_SoffiantIOn_HTO , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_SoffianteAnterioreSX_HTO
+      );
+
+//Motore soffiante 4
+      U "DB_210_Allarmi".allarmi._5H;//5H:Feedback alimentazione soffianti HTO, A1.1-111K1
+      O "DB_210_Allarmi".allarmi._5C;//5C:Termico soffiante 4 lato DX HTO, A1.1-60Q4
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_300_DatiDaSafety".dbx_SoffiantIOn_HTO , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_SoffianteAnterioreDX_HTO
+      );
+
+//Motore aspirazione 1
+      U "DB_210_Allarmi".allarmi._5D;// 5D:Termico aspiratore fumi 1 lato SX HTO, A1.1-61Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aAlim_Aspiratore1FumiBRU_HTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_AspirazioneSX_HTO
+      );
+
+//Motore aspirazione 2
+      U "DB_210_Allarmi".allarmi._5E;//5E:Termico aspiratore fumi 2 HTO, 206Q2
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aAlim_Aspiratore2FumiBRU_HTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_AspirazioneDX_HTO
+      );
+
+//Motore ventola Z1
+      U "DB_210_Allarmi".allarmi._52;//52:Termico ventola Z1 HTO, A1.1-58Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_HTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ1_HTO
+      );
+
+//Motore ventola Z2
+      U "DB_210_Allarmi".allarmi._53;//53:Termico ventola Z2 HTO, A1.1-58Q2
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_HTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ2_HTO
+      );
+
+//Motore ventola Z3
+      U "DB_210_Allarmi".allarmi._54;//54:Termico ventola Z3 HTO, A1.1-58Q3
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_HTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ3_HTO
+      );
+
+//Motore ventola Z4
+      U "DB_210_Allarmi".allarmi._55;//55:Termico ventola Z4 HTO, A1.1-59Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_HTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ4_HTO
+      );
+
+//Motore ventola Z5
+      U "DB_210_Allarmi".allarmi._56;//56:Termico ventola Z5 HTO, A1.1-59Q2
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_HTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ5_HTO
+      );
+
+//Motore ventola Z6
+      U "DB_210_Allarmi".allarmi._57;//57:Termico ventola Z6 HTO, A1.1-59Q3
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_HTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ6_HTO
+      );
+
+//Motore master
+      U "DB_210_Allarmi".allarmi._05;//05:Traino master non riferito HTO, A1.2-56K1
+      O "DB_210_Allarmi".allarmi._06;//06:Comunicazione inverter master traino HTO, A1.2-56K1
+      O "DB_210_Allarmi".allarmi._07;//07:Allarme inverter master traino HTO, A1.2-56K1
+      O "DB_210_Allarmi".allarmi._4M;//4M:Termico servoventilazione master traino HTO, A1.2-56Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_220_HTOGestioneM/S".Master_HTO.Cmd_PowerServo , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_Mastrer_HTO
+      );
+
+//Slave master
+      U "DB_210_Allarmi".allarmi._08;//08:Traino slave non riferito HTO, A1.2-57K1
+      O "DB_210_Allarmi".allarmi._09;//09:Comunicazione inverter slave traino HTO, A1.2-57K1
+      O "DB_210_Allarmi".allarmi._0A;//0A:Allarme inverter slave traino HTO, A1.2-57K1
+      O "DB_210_Allarmi".allarmi._4N;//4N:Termico servoventilazione slave traino HTO, A1.2-57Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_220_HTOGestioneM/S".Slave_HTO.Cmd_PowerServo , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_Slave_HTO
+      );
+
+
+//Bit vari
+      UN "DB_210_Allarmi".allarmi._5X;// 5X:Rilevazione fiamma pilota barriera HTO, 1H-622P1
+      = "DB_219_HMI".dbx_Fiamma_HTO;
+
+      U "mNastroAuto_HTO";
+      = "DB_219_HMI".dbx_NastroInAuto_HTO;
+
+      U "mNastroMan_HTO";
+      = "DB_219_HMI".dbx_NastroInMan_HTO;
+
+      U "DB_300_DatiDaSafety".dbx_CentralinaInserita_HTO;
+      = "DB_219_HMI".dbx_PresenzaAtmosfera_HTO;
+
+      U "DB_300_DatiDaSafety".dbx_Allarme_92;//92:Blocco movimenti, P1.4-339S3
+      O "DB_300_DatiDaSafety".dbx_Allarme_93;//93:Blocco movimenti, P1.5-340S1
+      = "DB_219_HMI".dbx_BloccoMovimenti_HTO;
+
+      L "DB_800_Conteggio_HTO".Velocità;
+      T "DB_219_HMI".dbd_VelocitàNastro_HTO;
+
+//Sonda zona 3
+      L 0;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeTemp;
+      SPB M020;
+      L 1;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_NormalWorking;
+      SPB M020;
+      L 2;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_Freezing;
+      SPB M020;
+      L 3;
+M020:      T "DB_219_HMI".dbw_StatoSonda_Z3_HTO;
+
+//Allarmi sonda zona 3
+      L "DB_228_ModuliSonde".Z3.dbw_ErrorReferenceAirMin;
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirMin_Z3";
+
+      L "DB_228_ModuliSonde".Z3.dbw_ErrorReferenceAirMax;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirMax_Z3;
+
+      L "DB_228_ModuliSonde".Z3.dbw_ErrorReferenceAirLeck;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirLeck_Z3;
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorReferenceAirY-Max";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorReferenceAirY-Max_Z3";
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorBurn-Off-AirMin";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirMax_Z3";
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorBurn-Off-AirMax";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirYMax_Z3";
+
+      L "DB_228_ModuliSonde".Z3.dbw_ErrorReferenceAirSensor;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirSensor_Z3;
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorBurn-Off-AirSensor";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirSensor_Z3";
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorFusePump/SV";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorFusePump/SV_Z3";
+
+//Sonda zona 5
+      L 0;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeTemp;
+      SPB M021;
+      L 1;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_NormalWorking;
+      SPB M021;
+      L 2;
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_Freezing;
+      SPB M021;
+      L 3;
+M021:      T "DB_219_HMI".dbw_StatoSonda_Z5_HTO;
+
+//Allarmi sonda zona 5
+      L "DB_228_ModuliSonde".Z5.dbw_ErrorReferenceAirMin;
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirMin_Z5";
+
+      L "DB_228_ModuliSonde".Z5.dbw_ErrorReferenceAirMax;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirMax_Z5;
+
+      L "DB_228_ModuliSonde".Z5.dbw_ErrorReferenceAirLeck;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirLeck_Z5;
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorReferenceAirY-Max";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorReferenceAirY-Max_Z5";
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorBurn-Off-AirMin";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirMax_Z5";
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorBurn-Off-AirMax";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirYMax_Z5";
+
+      L "DB_228_ModuliSonde".Z5.dbw_ErrorReferenceAirSensor;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirSensor_Z5;
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorBurn-Off-AirSensor";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirSensor_Z3";
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorFusePump/SV";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorFusePump/SV_Z5";
+
+
+//Centralina
+      U "DB_219_HMI".dbx_ForzaCentralina_HTO;
+
+      L S5T#5S;
+      SE "tForzaCentralina_HTO";
+      U "tForzaCentralina_HTO";
+      = "DB_301_DatiPerSafety".dbx_BypassLavaggioHTO;
+
+      U "DB_300_DatiDaSafety".dbx_LavaggioIniziale_HTO;
+      = "DB_219_HMI".dbx_LavaggioIniziale_HTO;
+
+      U "DB_300_DatiDaSafety".dbx_LavaggioFinale_HTO;
+      = "DB_219_HMI".dbx_LavaggioFinale_HTO;
+
+      U "DB_300_DatiDaSafety".dbx_CentralinaInserita_HTO;
+      = "DB_219_HMI".dbx_CentralinaInserita_HTO;
+
+      U "DB_300_DatiDaSafety".dbx_LavaggioSicurezze_HTO;
+      = "DB_219_HMI".dbx_LavaggioPerSicurezze_HTO;
+
+      L t#40m;
+      L "DB_300_DatiDaSafety".dbd_TTrascorsoLavIniziale_HTO;
+      -D;
+      T #tmp_RestLavIn_Sic;
+
+      L "DB_214_DatiSistema".dbd_T_Lav_Iniziale;
+      L "DB_213_TimerData".tLavaggioInziale_HTO.dbd_TempoParziale;
+      -D;
+      T #tmp_RestLavIn_Ds;
+
+      L #tmp_RestLavIn_Sic;
+      L #tmp_RestLavIn_Ds;
+      >D;
+      SPBN M100;
+      L #tmp_RestLavIn_Sic;
+M100:      T "DB_219_HMI".dbd_TempoLavaggioIniziale_HTO;
+
+      L t#40m;
+      L "DB_300_DatiDaSafety".dbd_TTrascorsoLavFinale_HTO;
+      -D;
+      T #tmp_RestLavFin_Sic;
+
+      L "DB_214_DatiSistema".dbd_T_Lav_Finale;
+      L "DB_213_TimerData".tLavaggioFinale_HTO.dbd_TempoParziale;
+      -D;
+      T #tmp_RestLavFin_Ds;
+
+      L #tmp_RestLavFin_Sic;
+      L #tmp_RestLavFin_Ds;
+      >D;
+      SPBN M101;
+      L #tmp_RestLavFin_Sic;
+M101:      T "DB_219_HMI".dbd_TempoLavaggioFinale_HTO;
+
+//Tubi centralina
+      U "aEV_N2_Lavaggio1_HTO";
+      NOT;
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo1_Cent_HTO
+      );
+
+      U "aEV_N2_Lavaggio2_HTO";
+      NOT;
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo2_Cent_HTO
+      );
+
+      UN "aEV_N2_Lavaggio1_HTO";
+      ON "aEV_N2_Lavaggio2_HTO";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo3_Cent_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEv_Endogas_Z3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo4_Cent_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEv_Endogas_Z5_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo5_Cent_HTO
+      );
+
+      U "aEv_Endogas_Z3_HTO";
+      O "aEv_Endogas_Z5_HTO";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo6_Cent_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Metano_Z3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo7_Cent_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Propano_Z5_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo8_Cent_HTO
+      );
+
+      U "aEV_Metano_Z3_HTO";
+      O "aEV_Propano_Z5_HTO";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo9_Cent_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Aria_Z3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo10_Cent_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Aria_Z5_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo11_Cent_HTO
+      );
+
+      U "aEV_Aria_Z3_HTO";
+      O "aEV_Aria_Z5_HTO";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo12_Cent_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_NH3_Z3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo13_Cent_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_NH3_Z5_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo14_Cent_HTO
+      );
+
+      U "aEV_NH3_Z3_HTO";
+      O "aEV_NH3_Z5_HTO";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Tubo15_Cent_HTO
+      );
+
+//Strumenti e valvole centralina
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "DB_300_DatiDaSafety".dbx_MinLivN2Lavaggio_1_HTO , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Fl1_N2_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "DB_300_DatiDaSafety".dbx_MinLivN2Lavaggio_2_HTO , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Fl2_N2_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "eFl_MinEndo_Z3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Fl1_ENDO_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "eFl_MinEndo_Z5_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Fl2_ENDO_HTO
+      );
+
+
+
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_N2_Lavaggio1_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev1_N2_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_N2_Lavaggio2_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev2_N2_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "DB_300_DatiDaSafety".dbx_Pr_N2_HTO , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Pr_N2_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEv_Endogas_Z3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev_Endo_Z3_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEv_Endogas_Z5_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev_Endo_Z5_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Sic_ENDOGAS_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Sic_Ev_Endo_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "ePr_ENOGAS_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Pr_Endo_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Metano_Z3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev_C3H8_Z3_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Propano_Z5_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev_C3H8_Z5_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Sic_Propano_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Sic_Ev_C3H8_HTO
+      );
+
+//      CALL  "FC_854_Switch2Int"
+//         Enable_1 :="ePr_Propano_HTO"
+//         Value_1  :=1
+//         Value    :="DB_219_HMI".dbw_Pr_C3H8_HTO
+//
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Aria_Z3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev_Aria_Z3_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Aria_Z5_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev_Aria_Z5_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Sic_Aria_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Sic_Ev_Aria_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "DB_217_ValoriAnalogici".dbx_Pr_Aria_OUT1_HTO , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Pr_Aria_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_NH3_Z3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev_NH3_Z3_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_NH3_Z5_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Ev_NH3_Z5_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_Sic_NH3_HTO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Sic_Ev_NH3_HTO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "DB_217_ValoriAnalogici".dbx_Pr_Ammoniaca_OUT1_HTO , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_Pr_NH3_HTO
+      );
+
+//Sonda Z3
+      L "DB_228_ModuliSonde".Z3.dbw_ErrorReferenceAirMin;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirMin_Z3;
+
+      L "DB_228_ModuliSonde".Z3.dbw_ErrorReferenceAirMax;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirMax_Z3;
+
+      L "DB_228_ModuliSonde".Z3.dbw_ErrorReferenceAirLeck;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirLeck_Z3;
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorReferenceAirY-Max";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorReferenceAirY-Max_Z3";
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorBurn-Off-AirMin";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirMin_Z3";
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorBurn-Off-AirYMax";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirMax_Z3";
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorBurn-Off-AirYMax";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirYMax_Z3";
+
+      L "DB_228_ModuliSonde".Z3.dbw_ErrorReferenceAirSensor;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirSensor_Z3;
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorBurn-Off-AirSensor";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirSensor_Z3";
+
+      L "DB_228_ModuliSonde".Z3."dbw_ErrorFusePump/SV";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorFusePump/SV_Z3";
+
+//Sonda Z5
+      L "DB_228_ModuliSonde".Z5.dbw_ErrorReferenceAirMin;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirMin_Z5;
+
+      L "DB_228_ModuliSonde".Z5.dbw_ErrorReferenceAirMax;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirMax_Z5;
+
+      L "DB_228_ModuliSonde".Z5.dbw_ErrorReferenceAirLeck;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirLeck_Z5;
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorReferenceAirY-Max";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorReferenceAirY-Max_Z5";
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorBurn-Off-AirMin";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirMin_Z5";
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorBurn-Off-AirYMax";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirMax_Z5";
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorBurn-Off-AirYMax";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirYMax_Z5";
+
+      L "DB_228_ModuliSonde".Z5.dbw_ErrorReferenceAirSensor;
+      L 0;
+      <>I;
+      = "DB_219_HMI".dbx_ErrorReferenceAirSensor_Z5;
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorBurn-Off-AirSensor";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorBurn-Off-AirSensor_Z5";
+
+      L "DB_228_ModuliSonde".Z5."dbw_ErrorFusePump/SV";
+      L 0;
+      <>I;
+      = "DB_219_HMI"."dbx_ErrorFusePump/SV_Z5";
+
+//Spostamento nastro
+      U "DB_213_TimerData".tAllarme7H_ON.dbx_StartTimer;
+      O "DB_213_TimerData".tAllarme7J_ON.dbx_StartTimer;
+      = "DB_219_HMI".dbx_SpostamentoNastro_HTO;
+
+      L "DB_213_TimerData".tAllarme7H_ON.dbd_TempoParziale;
+      L "DB_213_TimerData".tAllarme7J_ON.dbd_TempoParziale;
+      <D;
+      SPBN M040;
+      L "DB_213_TimerData".tAllarme7H_ON.dbd_TempoParziale;
+M040:      T #tmp_Time;
+
+      CALL "FC_861_VisHHMMSS"
+      (  "Time"                      := #tmp_Time , 
+         HH                          := #tmp_Dint , 
+         MIN                         := "DB_219_HMI".dbd_Min_TSpostNastroHTO_ON , 
+         SEC                         := "DB_219_HMI".dbd_Sec_TSpostNastroHTO_ON
+      );
+
+
+      U "DB_223_Ricetta_HTO".dbx_CycleIsInRun;
+      UN "DB_223_Ricetta_HTO".dbx_CycleIsInStop;
+      UN "DB_223_Ricetta_HTO".dbx_CycleInReset;
+      UN "DB_223_Ricetta_HTO".dbx_CycleInEnd;
+      = #tmp_Start;
+
+      U "DB_223_Ricetta_HTO".dbx_CycleIsInStop;
+      UN "DB_223_Ricetta_HTO".dbx_CycleInReset;
+      UN "DB_223_Ricetta_HTO".dbx_CycleInEnd;
+      = #tmp_Stop;
+
+      U "DB_223_Ricetta_HTO".dbx_CycleInReset;
+      UN "DB_223_Ricetta_HTO".dbx_CycleInEnd;
+      = #tmp_Reset;
+
+      U "DB_223_Ricetta_HTO".dbx_CycleInEnd;
+      = #tmp_End;
+
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_Start , 
+         Enable_2                    := #tmp_Stop , 
+         Enable_3                    := #tmp_Reset , 
+         Enable_4                    := #tmp_End , 
+         Enable_5                    := 0 , 
+         Enable_6                    := 0 , 
+         Enable_7                    := 0 , 
+         Enable_8                    := 0 , 
+         Enable_9                    := 0 , 
+         Enable_10                   := 0 , 
+         Value_1                     := 0 , 
+         Value_2                     := 1 , 
+         Value_3                     := 2 , 
+         Value_4                     := 3 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_StatoWarmup_HTO
+      );
+
+
+NETWORK
+TITLE = Visualizzazione NTO
+//Motore ventola Z1
+      U "DB_210_Allarmi".allarmi._KU;//KU:Termico ventola Z1 NTO, 602Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_NTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ1_NTO
+      );
+
+//Motore ventola Z2
+      U "DB_210_Allarmi".allarmi._KV;//KV:Termico ventola Z2 NTO, 602Q2
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_NTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ2_NTO
+      );
+
+//Motore ventola Z3
+      U "DB_210_Allarmi".allarmi._KW;//KW:Termico ventola Z3 NTO, 602Q3
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_NTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ3_NTO
+      );
+
+//Motore ventola Z4
+      U "DB_210_Allarmi".allarmi._KX;//KX:Termico ventola Z4 NTO, 603Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_NTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ4_NTO
+      );
+
+//Motore ventola Z5
+      U "DB_210_Allarmi".allarmi._KY;//KY:Termico ventola Z5 NTO, 603Q2
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_NTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ5_NTO
+      );
+
+//Motore ventola Z6
+      U "DB_210_Allarmi".allarmi._KZ;//KZ:Termico ventola Z6 NTO, 603Q3
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_NTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ6_NTO
+      );
+
+//Motore ventola Z7
+      U "DB_210_Allarmi".allarmi._L0;//L0:Termico ventola Z7 NTO, 603Q4
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aVentoleZC_NTO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaZ7_NTO
+      );
+
+//Motore master
+      U "DB_210_Allarmi".allarmi._IH;//IH:Comunicazione inverter traino NTO, A2.2-69K1
+      O "DB_210_Allarmi".allarmi._II;//II:Allarme inverter traino NTO, A2.2-69K1
+      O "DB_210_Allarmi".allarmi._KD;//KD:Termico servoventilatore traino NTO, 600Q2
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.ON_OFF1 , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_Mastrer_NTO
+      );
+
+//Bit vari
+      U "mNastroAuto_NTO";
+      = "DB_219_HMI".dbx_NastroInAuto_NTO;
+
+      U "mNastroMan_NTO";
+      = "DB_219_HMI".dbx_NastroInMan_NTO;
+
+      U "DB_300_DatiDaSafety".dbx_Allarme_M0;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M1;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M2;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M3;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M4;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M5;
+
+
+      = "DB_219_HMI".dbx_BloccoMovimenti_NTO;
+
+      L "DB_803_Conteggio_NTO".Velocità;
+      T "DB_219_HMI".dbd_VelocitàNastro_NTO;
+
+//Motore raffreddamento 1
+      U "DB_210_Allarmi".allarmi._M6;//M6:Allarme inverter ventola 1 canale raffreddamento NTO, A2.2-72K1
+      O "DB_210_Allarmi".allarmi._M8;//M8:Comunicazione inverter ventola 1 canale raffreddamento NTO, A2.2-72K1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".DecodStati.Avanti_Run , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaRaff1_NTO
+      );
+
+//Motore raffreddamento 2
+      U "DB_210_Allarmi".allarmi._M7;//M7:Allarme inverter ventola 2 canale raffreddamento NTO, A2.2-73K1
+      O "DB_210_Allarmi".allarmi._M9;//M9:Comunicazione inverter ventola 2 canale raffreddamento NTO, A2.2-73K1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".DecodStati.Avanti_Run , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_VentolaRaff2_NTO
+      );
+
+//Spostamento nastro
+      U "DB_213_TimerData".tAllarmeMP_ON.dbx_StartTimer;
+      O "DB_213_TimerData".tAllarmeMQ_ON.dbx_StartTimer;
+      = "DB_219_HMI".dbx_SpostamentoNastro_NTO;
+
+      L "DB_213_TimerData".tAllarmeMP_ON.dbd_TempoParziale;
+      L "DB_213_TimerData".tAllarmeMQ_ON.dbd_TempoParziale;
+      <D;
+      SPBN M041;
+      L "DB_213_TimerData".tAllarmeMP_ON.dbd_TempoParziale;
+M041:      T #tmp_Time;
+
+      CALL "FC_861_VisHHMMSS"
+      (  "Time"                      := #tmp_Time , 
+         HH                          := #tmp_Dint , 
+         MIN                         := "DB_219_HMI".dbd_Min_TSpostNastroNTO_ON , 
+         SEC                         := "DB_219_HMI".dbd_Sec_TSpostNastroNTO_ON
+      );
+
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      UN "DB_224_Ricetta_NTO".dbx_CycleIsInStop;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInReset;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInEnd;
+      = #tmp_Start;
+
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInStop;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInReset;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInEnd;
+      = #tmp_Stop;
+
+      U "DB_224_Ricetta_NTO".dbx_CycleInReset;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInEnd;
+      = #tmp_Reset;
+
+      U "DB_224_Ricetta_NTO".dbx_CycleInEnd;
+      = #tmp_End;
+
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_Start , 
+         Enable_2                    := #tmp_Stop , 
+         Enable_3                    := #tmp_Reset , 
+         Enable_4                    := #tmp_End , 
+         Enable_5                    := 0 , 
+         Enable_6                    := 0 , 
+         Enable_7                    := 0 , 
+         Enable_8                    := 0 , 
+         Enable_9                    := 0 , 
+         Enable_10                   := 0 , 
+         Value_1                     := 0 , 
+         Value_2                     := 1 , 
+         Value_3                     := 2 , 
+         Value_4                     := 3 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_StatoWarmup_NTO
+      );
+
+
+NETWORK
+TITLE = Visualizzazione VO
+//Motore Pompa velo alto
+      U "DB_210_Allarmi".allarmi._BT;//BT:Termico pompa velo 2 ÖB, A1.2-281Q2
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aPompaVelo2_VO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_PompaVeloAlto_VO
+      );
+
+//Motore Pompa velo basso
+      U "DB_210_Allarmi".allarmi._BS;//BS:Termico pompa velo 1 ÖB,A1.2 -281 Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aPompaVelo1_VO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_PompaVeloBasso_VO
+      );
+
+//Motore Scambiatore 1
+      U "DB_210_Allarmi".allarmi._BV;//BV:Termico pompa scambiatore 1 ÖB, A1.2-282Q1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aPompaScambiatore_1_VO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_Scambiatore1_VO
+      );
+
+//Motore Scambiatore 2
+      U "DB_210_Allarmi".allarmi._BW;//BW:Termico pompa scambiatore 2 ÖB, A1.2-282Q2
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aPompaScambiatore_2_VO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_Scambiatore2_VO
+      );
+
+//Motore Ricircolo
+      U "DB_210_Allarmi".allarmi._BU;//BU:Termico pompa ricircolo ÖB,A1.2 -281 Q3
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "aPompaRicircoloOlio_VO" , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_Ricircolo_VO
+      );
+
+//Agitatore
+      O "DB_210_Allarmi".allarmi._0C;//0C:Comunicazione inverter agitatore ÖB, A1.2-284K1
+      O "DB_210_Allarmi".allarmi._0D;//0D:Allarme inverter agitatore ÖB, A1.2-284K1
+      O "DB_210_Allarmi".allarmi._BY;//BY:Termico inverter agitatore ÖB,  A1.2-284K1
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".DecodStati.Avanti_Run , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_Agitatore_VO
+      );
+
+//Scaletta
+      O "DB_210_Allarmi".allarmi._0F;//0F:Comunicazione inverter scaletta ÖB, A1.2-283K1
+      O "DB_210_Allarmi".allarmi._0G;//0G:Allarme inverter scaletta ÖB, A1.2-283K1
+      O "DB_210_Allarmi".allarmi._BX;//BX:Termico servoventilazione scaletta ÖB, A1.2-283Q1
+      = #tmp_AllarmeMotore;
+
+      U "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".DecodStati.Avanti_Run;
+      O "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".DecodStati.Indietro_Run;
+      = #tmp_ScalettaAttiva_VO;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := #tmp_ScalettaAttiva_VO , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_StatoScaletta_VO
+      );
+
+//Resistenze
+      L 0;
+      U "aRegRiscaldo_VO";
+      SPBN M025;
+      L 1;
+M025:      T "DB_219_HMI".dbw_Resistenze_VO;
+
+
+//Bit Vari
+      U "mScalettaManAv_VO";
+      O "mScalettaManInd_VO";
+      = "DB_219_HMI".dbx_ScalMan_VO;
+
+      U "mScalettaAuto_VO";
+      = "DB_219_HMI".dbx_ScalAuto_VO;
+
+      U "DB_210_Allarmi".allarmi._94;//94:Blocco movimenti, P1.6-341S1
+      O "DB_210_Allarmi".allarmi._95;//95:Blocco movimenti, P1.7-341S3
+      = "DB_219_HMI".dbx_BloccoMov_VO;
+
+      CALL "Fc_808_Convertor_Int"
+      (  IN                          := "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Ingressi.RunningHZ , 
+         HI_IN                       := 5000.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 960 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_219_HMI".dbw_VelAgitatore_VO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      UN "eFT_MinLivTasca_VO";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_LivMinTasca_VO
+      );
+
+      U "eFT_MaxLiv_VO";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_LivMax_VO
+      );
+
+      UN "eFT_MinLiv_VO";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_LivPreallarme_VO
+      );
+
+      UN "DB_300_DatiDaSafety".dbx_Ft_MinLivSic_VO;
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_LivAllarme_VO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aRegRiscaldo_VO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_RiscaldoInserito_VO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_AcquaRaff_Scamb1_VO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_EvAcquaScambiatore1_VO
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_AcquaRaff_Scamb2_VO" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_EvAcquaScambiatore2_VO
+      );
+NETWORK
+TITLE = Visualizzazioni VA
+//Bit Vari
+      U "mScalettaManAv_VA";
+      O "mScalettaManInd_VA";
+      = "DB_219_HMI".dbx_ScalMan_VA;
+
+      U "mScalettaAuto_VA";
+      = "DB_219_HMI".dbx_ScalAuto_VA;
+
+      U "DB_210_Allarmi".allarmi._M2;
+      O "DB_210_Allarmi".allarmi._M3;
+      = "DB_219_HMI".dbx_BloccoMov_VA;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aRegRiscaldo_VA" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_RiscaldoInserito_VA
+      );
+
+      UN "eFT_MaxLiv_VA";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_LivMax_VA
+      );
+
+      UN "eFT_MinLiv_VA";
+      = #tmp_Bool;
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := #tmp_Bool , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_LivMin_VA
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEnable_SCR_ASC" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_StatoRiscAscPezzi
+      );
+
+      CALL "FC_854_Switch2Int"
+      (  Enable_1                    := "aEV_AcquaRaff_Scamb_VA" , 
+         Value_1                     := 1 , 
+         Value                       := "DB_219_HMI".dbw_StatoRaffVA
+      );
+
+//Agitatore
+      O "DB_210_Allarmi".allarmi._PJ;
+      O "DB_210_Allarmi".allarmi._PK;
+      O "DB_210_Allarmi".allarmi._PM;
+      = #tmp_AllarmeMotore;
+
+      CALL "Fc_836_StatoMotori_Sinottico"
+      (  In_bAttivo                  := "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".DecodStati.Avanti_Run , 
+         In_bAllarme                 := #tmp_AllarmeMotore , 
+         Out_Stato                   := "DB_219_HMI".dbw_Agitatore_VA
+      );
+
+      CALL "Fc_808_Convertor_Int"
+      (  IN                          := "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Ingressi.RunningHZ , 
+         HI_IN                       := 5000.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 960 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_219_HMI".dbw_VelAgitatore_VA , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+
+NETWORK
+TITLE = Stato organi
+//Vibratore 1 carico HTO
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := "mStartVib1_CarAuto_HTO" , 
+         Enable_2                    := "mStartVib1_CarMan_HTO" , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_Vibratore1_HTO
+      );
+
+//Nastro HTO
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := "mNastroAuto_HTO" , 
+         Enable_2                    := "mNastroMan_HTO" , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_Nastro_HTO
+      );
+
+//Scaletta VO
+      U "mScalettaManAv_VO";
+      O "mScalettaManInd_VO";
+      = #tmp_ScalettaAttiva_VO;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := "mScalettaAuto_VO" , 
+         Enable_2                    := #tmp_ScalettaAttiva_VO , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_Scaletta_VO
+      );
+
+//Vibratore scarico WCF2
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := "mStartVib_CarAuto_WCF2" , 
+         Enable_2                    := "mStartVib_CarMan_WCF2" , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_Vibratore_WCF2
+      );
+
+//Nastro NTO
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := "mNastroAuto_NTO" , 
+         Enable_2                    := "mNastroMan_NTO" , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_Nastro_NTO
+      );
+
+//Lavatrice 1
+      U "DB_226_WCF1".Da_Lavatrice_WCF1.dbx_Automatico;
+      U "DB_226_WCF1".Da_Lavatrice_WCF1.dbx_AvanzamentoAttivo;
+      = #tmp_Auto_WCF1;
+
+      U "DB_226_WCF1".Da_Lavatrice_WCF1.dbx_Manuale;
+      U "DB_226_WCF1".Da_Lavatrice_WCF1.dbx_AvanzamentoAttivo;
+      = #tmp_Man_WCF1;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_Auto_WCF1 , 
+         Enable_2                    := #tmp_Man_WCF1 , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_WCF1
+      );
+
+//Lavatrice 2
+      U "DB_227_WCF2".Da_Lavatrice_WCF2.dbx_Automatico;
+      U "DB_227_WCF2".Da_Lavatrice_WCF2.dbx_AvanzamentoAttivo;
+      = #tmp_Auto_WCF2;
+
+      U "DB_227_WCF2".Da_Lavatrice_WCF2.dbx_Manuale;
+      U "DB_227_WCF2".Da_Lavatrice_WCF2.dbx_AvanzamentoAttivo;
+      = #tmp_Man_WCF2;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_Auto_WCF2 , 
+         Enable_2                    := #tmp_Man_WCF2 , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_WCF2
+      );
+
+//SKAKO
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := "DB_200_Received_SKAKO".Automatic , 
+         Enable_2                    := "DB_200_Received_SKAKO".Manual , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_StatoSkako
+      );
+
+//Vibratore NTO
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := "mStartVib_CarAuto_NTO" , 
+         Enable_2                    := "mStartVib_CarMan_NTO" , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_Vibratore_NTO
+      );
+
+//Scaletta VA
+      U "mScalettaManAv_VA";
+      O "mScalettaManInd_VA";
+      = #tmp_ScalettaAttiva_VA;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := "mScalettaAuto_VA" , 
+         Enable_2                    := #tmp_ScalettaAttiva_VA , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_Scaletta_VA
+      );
+
+//Nastro SC
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := "mNastroAuto_SC" , 
+         Enable_2                    := "mNastroMan_SC" , 
+         Enable_3                    := FALSE , 
+         Enable_4                    := FALSE , 
+         Enable_5                    := FALSE , 
+         Enable_6                    := FALSE , 
+         Enable_7                    := FALSE , 
+         Enable_8                    := FALSE , 
+         Enable_9                    := FALSE , 
+         Enable_10                   := FALSE , 
+         Value_1                     := 1 , 
+         Value_2                     := 2 , 
+         Value_3                     := 0 , 
+         Value_4                     := 0 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_219_HMI".dbw_Stato_NastroSC
+      );
+
+
+
+NETWORK
+TITLE = Copia allarmi
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_210_Allarmi" , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_28_Allarmi"
+      );
+
+END_FUNCTION
+

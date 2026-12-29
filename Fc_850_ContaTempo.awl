@@ -1,0 +1,27 @@
+﻿FUNCTION "Fc_850_ContaTempo" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      dbx_StartTimer : Bool;   // Start timer
+      dbx_Conteggio1S : Bool;   // Fronte ogni secondo
+   END_VAR
+
+   VAR_IN_OUT 
+      Tempo_Passato : Time;   // Tempo parziale
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Conta tempo
+      U #dbx_StartTimer;
+      U #dbx_Conteggio1S;
+      SPBN M001;
+      L #Tempo_Passato;
+      L T#1S;
+      +D;
+      T #Tempo_Passato;
+M001:      NOP 0;
+      BEA;
+END_FUNCTION
+

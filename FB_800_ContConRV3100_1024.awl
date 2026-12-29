@@ -1,0 +1,108 @@
+﻿FUNCTION_BLOCK "FB_800_ContConRV3100_1024"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+   VAR_INPUT 
+      Conteggio : Real;
+      K_Conversione : Real;
+      Clock_1S : Bool;
+   END_VAR
+
+   VAR_OUTPUT 
+      Velocità : Real;
+   END_VAR
+
+   VAR 
+      TimeCounter : Int;
+      Counter_1 : Real;
+      Counter_2 : Real;
+      Counter_3 : Real;
+      Counter_4 : Real;
+      Counter_5 : Real;
+      Counter_6 : Real;
+      RilevConteggio_Old : Real;
+   END_VAR
+
+   VAR_TEMP 
+      tmp_Conteggio : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = 
+      U #Clock_1S;
+      SPBN L2;
+      L #TimeCounter;
+      + 1;
+      T #TimeCounter;
+L2:      NOP 0;
+
+      L #TimeCounter;
+      L 10;
+      <I;
+      SPB END2;
+
+      L 0;
+      T #TimeCounter;
+
+// Shift variabili campionate di una posizione
+
+      L #Counter_5;
+      T #Counter_6;
+
+      L #Counter_4;
+      T #Counter_5;
+
+      L #Counter_3;
+      T #Counter_4;
+
+      L #Counter_2;
+      T #Counter_3;
+
+      L #Counter_1;
+      T #Counter_2;
+
+//Calcolo differenza attuale
+      L #Conteggio;
+      T #tmp_Conteggio;
+
+      L #tmp_Conteggio;
+      L #RilevConteggio_Old;
+      <R;
+      SPBN M001;
+
+      L #tmp_Conteggio;
+      L 1024.0;
+      +R;
+      T #tmp_Conteggio;
+
+M001:      NOP 0;
+
+      L #tmp_Conteggio;
+      L #RilevConteggio_Old;
+      -R;
+      T #Counter_1;
+
+      L #Conteggio;
+      T #RilevConteggio_Old;
+
+// Calcolo velocità
+      L #Counter_1;
+      L #Counter_2;
+      +R;
+      L #Counter_3;
+      +R;
+      L #Counter_4;
+      +R;
+      L #Counter_5;
+      +R;
+      L #Counter_6;
+      +R;
+      L #K_Conversione         ;// N° mm/impulso
+      *R;
+      T #Velocità;
+
+END2:      NOP 0;
+
+END_FUNCTION_BLOCK
+

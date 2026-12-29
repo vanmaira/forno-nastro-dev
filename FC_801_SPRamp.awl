@@ -1,0 +1,70 @@
+﻿FUNCTION "FC_801_SPRamp" : Void
+TITLE = FC Gestione Setpoint Di Rampa o Permanenza
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      i_SP_1 : Real;
+      i_SP_2 : Real;
+      i_Ramp : Bool;
+      i_ProgrammedTime : Time;
+      i_ActualTime : Time;
+   END_VAR
+
+   VAR_OUTPUT 
+      o_SP_Rampa : Real;
+   END_VAR
+
+   VAR_TEMP 
+      Tmp_Delta_SP : Real;   // Differenza SP
+      Tmp : Real;
+      Tmp_GradienteRampa : Real;   // Gradiente di rampa. Variazione SP per secondo
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = RAMP = 0
+// Se Ramp = 0, Il setpoint ri rampa coincide con il   setpoint programmato  
+      U #i_Ramp;
+      SPB M001;
+
+      L #i_SP_2;
+      T #o_SP_Rampa;
+
+// Fine anticipata del blocco
+      BEA;
+
+M001:      NOP 0;
+NETWORK
+TITLE = CALCOLA DIFFERENZA SP 1 / SP 2
+      L #i_SP_2;
+      L #i_SP_1;
+      -R;
+      T #Tmp_Delta_SP;
+NETWORK
+TITLE = CALCOLA GRADINETE PER SECONDO
+      L #i_ProgrammedTime;
+      L 1000;
+      /D;
+      DTR;
+      T #Tmp;
+
+      L #Tmp_Delta_SP;
+      L #Tmp;
+      /R;
+      T #Tmp_GradienteRampa;
+NETWORK
+TITLE = CALCOLA SP RAMPA
+      L #i_ActualTime;
+      L 1000;
+      /D;
+      DTR;
+      L #Tmp_GradienteRampa;
+      *R;
+      L #i_SP_1;
+      +R;
+      T #o_SP_Rampa;
+
+
+END_FUNCTION
+

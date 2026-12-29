@@ -1,0 +1,408 @@
+﻿FUNCTION "FC_223_Gas_HTO" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_Bool : Bool;
+      tmp_Int : Int;
+      tmp_LMN : Real;
+      tmp_HI_OUT_Metano_Z3 : Real;
+      tmp_HI_OUT_Metano_Z5 : Real;
+      tmp_HI_OUT_Aria_Z3 : Real;
+      tmp_HI_OUT_Aria_Z5 : Real;
+      tmp_HI_IN_Z3 : Real;
+      tmp_HI_IN_Z5 : Real;
+      tmp_SetNH3_Z3_Comp : Real;
+      tmp_SetNH3_Z5_Comp : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Pilota barriera 
+      U "DB_300_DatiDaSafety".dbx_Cmd_Piloti_HTO;
+      U "eSel_PilotaBarriera_HTO";
+      UN "DB_210_Allarmi".allarmi._66;
+      UN "DB_210_Allarmi".allarmi._67;
+      UN "DB_210_Allarmi".allarmi._68;
+      UN "DB_210_Allarmi".allarmi._69;
+      UN "DB_210_Allarmi".allarmi._6A;
+      UN "DB_210_Allarmi".allarmi._6B;
+      = "aStart_PilotaBarriera_HTO";
+
+      U "DB_210_Allarmi".allarmi._5X;
+      U "mResetAllarmi_HTO";
+      = "aRiarmo_PilotaBarriera_HTO";
+NETWORK
+TITLE = Pilota campana
+      U "eSel_PilotaCampana_HTO";
+      = "aStart_PilotaFumiCampana_HTO";
+
+      U "DB_210_Allarmi".allarmi._60;
+      U "mResetAllarmi_HTO";
+      = "aRiarmo_PilotaFumiCampana_HTO";
+NETWORK
+TITLE = Comando Ev. endogas
+      U "DB_300_DatiDaSafety".dbx_CentralinaInserita_HTO;
+      U "DB_300_DatiDaSafety".dbx_NoAllarmiCentralina_HTO;
+      = "aEV_Sic_ENDOGAS_HTO";
+
+      U "aEV_Sic_ENDOGAS_HTO";
+      = "aEv_Endogas_Z3_HTO";
+      = "aEv_Endogas_Z5_HTO";
+NETWORK
+TITLE = Scelta regolazione aria propano
+      L "DB_218_PID".PID_Z3_PC_HTO.LMN;
+      L 0.0;
+      >=R;
+      S "mRegolaPC_ConMetano_Z3_HTO";
+      R "mRegolaPC_ConAria_Z3_HTO";
+
+      U(;
+      L "DB_218_PID".PID_Z3_PC_HTO.LMN;
+      L 0.0;
+      <R;
+      );
+      L s5t#3s;
+      SE "tAbRegConAria_Z3_HTO";
+      U "tAbRegConAria_Z3_HTO";
+      S "mRegolaPC_ConAria_Z3_HTO";
+      R "mRegolaPC_ConMetano_Z3_HTO";
+
+      L "DB_218_PID".PID_Z5_PC_HTO.LMN;
+      L 0.0;
+      >=R;
+      S "mRegolaPC_ConPropano_Z5_HTO";
+      R "mRegolaPC_ConAria_Z5_HTO";
+
+      L "DB_218_PID".PID_Z5_PC_HTO.LMN;
+      L 0.0;
+      <R;
+      L s5t#3s;
+      SE "tAbRegConAria_Z5_HTO";
+      U "tAbRegConAria_Z5_HTO";
+      S "mRegolaPC_ConAria_Z5_HTO";
+      R "mRegolaPC_ConPropano_Z5_HTO";
+NETWORK
+TITLE = Comando Ev. Propano Z3
+      U "DB_219_HMI".dbx_SelPropano_HTO;
+      U "DB_300_DatiDaSafety".dbx_CentralinaInserita_HTO;
+      U "DB_212_Bande".dbx_TempDiArricOk_Z3_HTO;
+      U "DB_300_DatiDaSafety".dbx_NoAllarmiCentralina_HTO;
+      = "aEV_Sic_Propano_HTO";
+
+      U "DB_218_PID".PULSEGEN_Z3_PC_HTO.QPOS_P;
+      UN "DB_219_HMI".dbx_MassflowMetano_Z3;
+      O(;
+      U "DB_219_HMI".dbx_MassflowMetano_Z3;
+      U "mRegolaPC_ConMetano_Z3_HTO";
+      );
+      U "aEV_Sic_Propano_HTO";
+      UN "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeCycle;
+      UN "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_Freezing;
+      UN "DB_210_Allarmi".allarmi._1S;
+      = "aEV_Metano_Z3_HTO";
+NETWORK
+TITLE = Setpoint massflow Metano Z3
+      L 0;
+      T "AD_SetFlussCH4_Z3_HTO";
+
+      L "DB_214_DatiSistema".dbd_SetMaxFlussoMetanoZ3_HTO;
+      L 20.0;
+      /R;
+      T #tmp_HI_OUT_Metano_Z3;
+
+
+//      L     "DB_214_DatiSistema".dbd_LMN_FAC_PC_Z3_HTO
+//      L     100.0
+//      *R
+//      T     #tmp_HI_IN_Z3
+
+      U "aEV_Metano_Z3_HTO";
+      U "DB_219_HMI".dbx_MassflowMetano_Z3;
+      U "mRegolaPC_ConMetano_Z3_HTO";
+      SPBN M001;
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := "DB_218_PID".PID_Z3_PC_HTO.LMN , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := #tmp_HI_OUT_Metano_Z3 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "AD_SetFlussCH4_Z3_HTO" , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+M001:      NOP 0;
+
+      L "AD_SetFlussCH4_Z3_HTO";
+      L 20.0;
+      *R;
+      T "DB_215_DatiDiLavoro".dbd_SetFlussoMetano_Z3;
+NETWORK
+TITLE = Comando Ev. Aria Z3
+      U "DB_219_HMI".dbx_SelAria_HTO;
+      U "DB_300_DatiDaSafety".dbx_CentralinaInserita_HTO;
+      U "DB_212_Bande".dbx_TempDiArricOk_Z3_HTO;
+      U "DB_300_DatiDaSafety".dbx_NoAllarmiCentralina_HTO;
+      = "aEV_Sic_Aria_HTO";
+
+      U "DB_219_HMI".dbx_MassflowAria_Z3;
+      U "mRegolaPC_ConAria_Z3_HTO";
+      O(;
+      U "DB_212_Bande".dbx_B_AltaPerAriaReg_PC_Z3_HTO;
+      UN "aEV_Metano_Z3_HTO";
+      UN "DB_219_HMI".dbx_MassflowAria_Z3;
+      );
+      U "aEV_Sic_Aria_HTO";
+      UN "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeCycle;
+      UN "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_Freezing;
+      UN "DB_218_PID".PULSEGEN_Z3_PC_HTO.QPOS_P;
+      UN "DB_210_Allarmi".allarmi._1O;
+      = "aEV_Aria_Z3_HTO";
+NETWORK
+TITLE = Setpoint massflow aria Z3
+      L 0;
+      T "AD_SetFlussAria_Z3_HTO";
+
+      U "aEV_Aria_Z3_HTO";
+      U "DB_219_HMI".dbx_MassflowAria_Z3;
+      U "mRegolaPC_ConAria_Z3_HTO";
+      SPBN M002;
+
+      L "DB_218_PID".PID_Z3_PC_HTO.LMN;
+      ABS;
+      T #tmp_LMN;
+
+      L "DB_214_DatiSistema".dbd_SetMaxFlussoAriaZ3_HTO;
+      L 20.0;
+      /R;
+      T #tmp_HI_OUT_Aria_Z3;
+
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := #tmp_LMN , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := #tmp_HI_OUT_Aria_Z3 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "AD_SetFlussAria_Z3_HTO" , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+M002:      NOP 0;
+
+      L "AD_SetFlussAria_Z3_HTO";
+      L 20.0;
+      *R;
+      T "DB_215_DatiDiLavoro".dbd_SetFlussoAria_Z3;
+NETWORK
+TITLE = Comando Ev. Propano Z5
+      U "DB_218_PID".PULSEGEN_Z5_PC_HTO.QPOS_P;
+      UN "DB_219_HMI".dbx_MassflowMetano_Z5;
+      O(;
+      U "DB_219_HMI".dbx_MassflowMetano_Z5;
+      U "mRegolaPC_ConPropano_Z5_HTO";
+      );
+      U "aEV_Sic_Propano_HTO";
+      UN "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeCycle;
+      UN "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_Freezing;
+      UN "DB_210_Allarmi".allarmi._1S;
+      = "aEV_Propano_Z5_HTO";
+NETWORK
+TITLE = Setpoint massflow propano Z5
+      L 0;
+      T "AD_SetFlussCH4_Z5_HTO";
+
+      L "DB_214_DatiSistema".dbd_SetMaxFlussoMetanoZ5_HTO;
+      L 20.0;
+      /R;
+      T #tmp_HI_OUT_Metano_Z5;
+
+
+//      L     "DB_214_DatiSistema".dbd_LMN_FAC_PC_Z3_HTO
+//      L     100.0
+//      *R
+//      T     #tmp_HI_IN_Z3
+
+      U "aEV_Propano_Z5_HTO";
+      U "DB_219_HMI".dbx_MassflowMetano_Z5;
+      U "mRegolaPC_ConPropano_Z5_HTO";
+      SPBN M007;
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := "DB_218_PID".PID_Z5_PC_HTO.LMN , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := #tmp_HI_OUT_Metano_Z5 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "AD_SetFlussCH4_Z5_HTO" , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+M007:      NOP 0;
+
+      L "AD_SetFlussCH4_Z5_HTO";
+      L 20.0;
+      *R;
+      T "DB_215_DatiDiLavoro".dbd_SetFlussoMetano_Z5;
+
+NETWORK
+TITLE = Comando Ev. Aria Z5
+      U "DB_219_HMI".dbx_MassflowAria_Z5;
+      U "mRegolaPC_ConAria_Z5_HTO";
+      O(;
+      U "DB_212_Bande".dbx_B_AltaPerAriaReg_PC_Z5_HTO;
+      UN "DB_219_HMI".dbx_MassflowAria_Z5;
+      UN "aEV_Propano_Z5_HTO";
+      );
+      U "aEV_Sic_Aria_HTO";
+      UN "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeCycle;
+      UN "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_Freezing;
+      UN "DB_218_PID".PULSEGEN_Z5_PC_HTO.QPOS_P;
+      UN "DB_210_Allarmi".allarmi._1O;
+      = "aEV_Aria_Z5_HTO";
+NETWORK
+TITLE = Setpoint massflow aria Z5
+      L 0;
+      T "AD_SetFlussAria_Z5_HTO";
+
+      U "aEV_Aria_Z5_HTO";
+      U "DB_219_HMI".dbx_MassflowAria_Z5;
+      U "mRegolaPC_ConAria_Z5_HTO";
+      SPBN M004;
+
+      L "DB_218_PID".PID_Z5_PC_HTO.LMN;
+      ABS;
+      T #tmp_LMN;
+
+      L "DB_214_DatiSistema".dbd_SetMaxFlussoAriaZ5_HTO;
+      L 20.0;
+      /R;
+      T #tmp_HI_OUT_Aria_Z5;
+
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := #tmp_LMN , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := #tmp_HI_OUT_Aria_Z5 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "AD_SetFlussAria_Z5_HTO" , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+M004:      NOP 0;
+
+      L "AD_SetFlussAria_Z5_HTO";
+      L 20.0;
+      *R;
+      T "DB_215_DatiDiLavoro".dbd_SetFlussoAria_Z5;
+NETWORK
+TITLE = Comando Ev. Ammoniaca Z3
+      U "DB_219_HMI".dbx_SelAmmoniaca_HTO;
+      U "DB_300_DatiDaSafety".dbx_CentralinaInserita_HTO;
+      U "DB_212_Bande".dbx_TempDiArricOk_Z3_HTO;
+      U "DB_300_DatiDaSafety".dbx_NoAllarmiCentralina_HTO;
+      = "aEV_Sic_NH3_HTO";
+
+      U "aEV_Sic_NH3_HTO";
+      UN "DB_210_Allarmi".allarmi._1G;
+      = "aEV_NH3_Z3_HTO";
+
+      L 0.0;
+      T "AD_SetFlussoNH3_Z3_HTO";
+
+      L "DB_217_ValoriAnalogici".dbd_FlussoNH3_Z3_HTO;
+      L "DB_217_ValoriAnalogici".dbd_NonCompFlussoNH3_Z3_HTO;
+      -R;
+      L "DB_215_DatiDiLavoro".dbd_SetFlussoNH3_Z3;
+      TAK;
+      -R;
+      T #tmp_SetNH3_Z3_Comp;
+
+      U "aEV_NH3_Z3_HTO";
+      U "DB_219_HMI".dbx_MassflowNH3_Z3;
+      SPBN M005;
+
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := #tmp_SetNH3_Z3_Comp , 
+         HI_IN                       := 2000.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 100.0 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "AD_SetFlussoNH3_Z3_HTO" , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+M005:      NOP 0;
+
+NETWORK
+TITLE = Comando Ev. Ammoniaca Z5
+      U "aEV_Sic_NH3_HTO";
+      UN "DB_210_Allarmi".allarmi._1G;
+      = "aEV_NH3_Z5_HTO";
+
+      L 0.0;
+      T "AD_SetFlussoNH3_Z5_HTO";
+
+      L "DB_217_ValoriAnalogici".dbd_FlussoNH3_Z5_HTO;
+      L "DB_217_ValoriAnalogici".dbd_NonCompFlussoNH3_Z5_HTO;
+      -R;
+      L "DB_215_DatiDiLavoro".dbd_SetFlussoNH3_Z5;
+      TAK;
+      -R;
+      T #tmp_SetNH3_Z5_Comp;
+
+      U "aEV_NH3_Z5_HTO";
+      U "DB_219_HMI".dbx_MassflowNH3_Z5;
+      SPBN M006;
+
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := #tmp_SetNH3_Z5_Comp , 
+         HI_IN                       := 2000.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 100.0 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "AD_SetFlussoNH3_Z5_HTO" , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+M006:      NOP 0;
+NETWORK
+TITLE = Conteggio lavaggio iniziale
+      U "DB_300_DatiDaSafety".dbx_Ab_LavIniziale;
+      = "DB_213_TimerData".tLavaggioInziale_HTO.dbx_StartTimer;
+
+      CALL "Fc_800_TimerSE"
+      (  Tempo_Iniziale              := "DB_214_DatiSistema".dbd_T_Lav_Iniziale , 
+         dbx_StartTimer              := "DB_213_TimerData".tLavaggioInziale_HTO.dbx_StartTimer , 
+         dbx_Conteggio1S             := "mFp_lock_1Hz" , 
+         dbx_FineTimer               := "DB_213_TimerData".tLavaggioInziale_HTO.dbx_FineTimer , 
+         Tempo_Parziale              := "DB_213_TimerData".tLavaggioInziale_HTO.dbd_TempoParziale
+      );
+
+      U "DB_213_TimerData".tLavaggioInziale_HTO.dbx_FineTimer;
+      = "DB_301_DatiPerSafety".dbx_FineLavInz_Datisistema;
+NETWORK
+TITLE = Conteggio lavaggio finale
+      U "DB_300_DatiDaSafety".dbx_Ab_LavFinale;
+      = "DB_213_TimerData".tLavaggioFinale_HTO.dbx_StartTimer;
+
+      CALL "Fc_800_TimerSE"
+      (  Tempo_Iniziale              := "DB_214_DatiSistema".dbd_T_Lav_Finale , 
+         dbx_StartTimer              := "DB_213_TimerData".tLavaggioFinale_HTO.dbx_StartTimer , 
+         dbx_Conteggio1S             := "mFp_lock_1Hz" , 
+         dbx_FineTimer               := "DB_213_TimerData".tLavaggioFinale_HTO.dbx_FineTimer , 
+         Tempo_Parziale              := "DB_213_TimerData".tLavaggioFinale_HTO.dbd_TempoParziale
+      );
+
+      U "DB_213_TimerData".tLavaggioFinale_HTO.dbx_FineTimer;
+      = "DB_301_DatiPerSafety".dbx_FineLavFin_Datisistema;
+NETWORK
+TITLE = Comando Ev. lavaggio
+      U "DB_300_DatiDaSafety".dbx_LavaggioIniziale_HTO;
+      O "DB_300_DatiDaSafety".dbx_LavaggioFinale_HTO;
+      O "DB_300_DatiDaSafety".dbx_LavaggioSicurezze_HTO;
+      NOT;
+      = "aEV_N2_Lavaggio1_HTO";
+      = "aEV_N2_Lavaggio2_HTO";
+END_FUNCTION
+

@@ -1,0 +1,48 @@
+﻿FUNCTION "FC_320_ScalettaVO" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Allarmi per stop scaletta
+      O "DB_210_Allarmi".allarmi._00;
+      O "DB_210_Allarmi".allarmi._0F;
+      O "DB_210_Allarmi".allarmi._0G;
+      O "DB_210_Allarmi".allarmi._0I;
+      O "DB_210_Allarmi".allarmi._15;
+      O "DB_210_Allarmi".allarmi._16;
+      O "DB_210_Allarmi".allarmi._BX;
+      O "DB_210_Allarmi".allarmi._CN;
+      O "DB_300_DatiDaSafety".dbx_Allarme_95;
+      ON "DB_300_DatiDaSafety".dbx_CmdUscitaMovimenti_HTO;
+      = "mStopScaletta_VO";
+NETWORK
+TITLE = Scaletta automatico
+      U "t_StartMovimenti";
+      S "mScalettaAuto_VO";
+
+      ON "eSel_Auto/Man_VO";
+      O "mStopVibratoriCarico_NTO";
+      ON "mStartVib_CarAuto_WCF2";
+      ON "ePul_Movimenti_Stop";
+      O "ePul_Stop_Produzione";
+      O "mStopScaletta_VO";
+      O "eSel_ScalettaVO_Avanti_Man";
+      O "eSel_ScalettaVO_Indietro_Man";
+      ON "eSel_Alimentazione_VO";
+      R "mScalettaAuto_VO";
+NETWORK
+TITLE = Scaletta manuale avanti indietro
+      U "eSel_ScalettaVO_Avanti_Man";
+      U "eSel_Alimentazione_VO";
+      UN "mStopScaletta_VO";
+      UN "eSel_Auto/Man_VO";
+      = "mScalettaManAv_VO";
+
+      U "eSel_Alimentazione_VO";
+      U "eSel_ScalettaVO_Indietro_Man";
+      UN "mStopScaletta_VO";
+      UN "eSel_Auto/Man_VO";
+      = "mScalettaManInd_VO";
+END_FUNCTION
+

@@ -1,0 +1,314 @@
+﻿FUNCTION_BLOCK "FB_111_PUT/GET sequencer_SKAKO"
+TITLE = Sequencer
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.1
+//1) Requirements
+//   a) CP343-1 provides 16 channel ressources simmulatneously.
+//   b) only one single channel ressource should be allocated for 
+//      each type of service (i.e., PUT/GET, BSEND/BRCV, USEND/URCV).
+//   c) GET reads 380 bytes sequentially via one S7 connection.
+//   d) PUT writes 230 bytes sequentially via one S7 connection.
+//
+//
+//
+//2)Schematic of a sequential control
+//
+//                  +-----+     current step
+//  previous step --|  &  |     +--------+
+//conditions 1..n --|     |-----|S       |
+//                  +-----+     |        |
+//                              |   SR   |
+//                  +-----+     |        |
+//      step done --| >=1 |     |        |
+//          error --|     |-----|R      Q|--
+//                  +-----+     +--------+
+//
+//3) This program/example is freeware. It is up to every user to use, to copy or 
+//to forward this program FREE OF CHARGE. The authors and legal proprietors of 
+//this program do explicitly exclude any warranty of the functionality or 
+//compatibility of this software. The use is at one's own risk. Since this 
+//software is for free, no warranty, claim on error correction and hotline 
+//support is granted.
+   VAR_INPUT 
+      INIT_COM : Bool;
+   END_VAR
+
+   VAR 
+      PLC1_COM : Struct
+         GET_REQ : Bool;
+         GET_BUSY : Bool;
+         GET_NDR : Bool;
+         GET_ERROR : Bool;
+         GET_COM_START : Bool;   // Pos flank
+         PUT_REQ : Bool;
+         PUT_BUSY : Bool;
+         PUT_DONE : Bool;
+         PUT_ERROR : Bool;
+         PUT_COM_START : Bool;
+         ID : Word;
+         GET_STATUS : Word;
+         GET_STAT_SAVE : Word;
+         PUT_STATUS : Word;
+         PUT_STAT_SAVE : Word;
+      END_STRUCT;
+      Statistic : Struct
+         GET_NDR : Int;
+         GET_ERROR : Int;
+         PUT_DONE : Int;
+         PUT_ERROR : Int;
+      END_STRUCT;
+      PLC_GET_3 {InstructionName := 'GET'; LibVersion := '1.3'} : GET;
+      PLC_GET_2 {InstructionName := 'GET'; LibVersion := '1.3'} : GET;
+      PLC_GET_1 {InstructionName := 'GET'; LibVersion := '1.3'} : GET;
+      PLC_PUT_2 {InstructionName := 'PUT'; LibVersion := '1.3'} : PUT;
+      PLC_PUT_1 {InstructionName := 'PUT'; LibVersion := '1.3'} : PUT;
+      STAT0 : Bool;
+      PLC2_COM : Struct
+         GET_REQ : Bool;
+         GET_BUSY : Bool;
+         GET_NDR : Bool;
+         GET_ERROR : Bool;
+         GET_COM_START : Bool;   // Pos flank
+         PUT_REQ : Bool;
+         PUT_BUSY : Bool;
+         PUT_DONE : Bool;
+         PUT_ERROR : Bool;
+         PUT_COM_START : Bool;
+         ID : Word;
+         GET_STATUS : Word;
+         GET_STAT_SAVE : Word;
+         PUT_STATUS : Word;
+         PUT_STAT_SAVE : Word;
+      END_STRUCT;
+      PLC3_COM : Struct
+         GET_REQ : Bool;
+         GET_BUSY : Bool;
+         GET_NDR : Bool;
+         GET_ERROR : Bool;
+         GET_COM_START : Bool;   // Pos flank
+         PUT_REQ : Bool;
+         PUT_BUSY : Bool;
+         PUT_DONE : Bool;
+         PUT_ERROR : Bool;
+         PUT_COM_START : Bool;
+         ID : Word;
+         GET_STATUS : Word;
+         GET_STAT_SAVE : Word;
+         PUT_STATUS : Word;
+         PUT_STAT_SAVE : Word;
+      END_STRUCT;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Set Connection ID for Communication Blocks
+      L W#16#100;
+      T #PLC1_COM.ID;
+NETWORK
+TITLE = Clear GET request to start initial communication
+      U #INIT_COM;
+      R #PLC1_COM.GET_REQ;
+      R #PLC2_COM.GET_REQ;
+      R #PLC3_COM.GET_REQ;
+NETWORK
+TITLE = Clear PUT request to start initial communication
+      U #INIT_COM;
+      R #PLC1_COM.PUT_REQ;
+      R #PLC2_COM.PUT_REQ;
+NETWORK
+TITLE = Invoke GET function (number #1)
+      CALL #PLC_GET_1
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := #PLC1_COM.GET_REQ , 
+         ID                          := #PLC1_COM.ID , 
+         NDR                         := #PLC1_COM.GET_NDR , 
+         ERROR                       := #PLC1_COM.GET_ERROR , 
+         STATUS                      := #PLC1_COM.GET_STATUS , 
+         ADDR_1                      := P#DB201.DBX0.0 BYTE 110 , 
+         RD_1                        := P#DB200.DBX0.0 BYTE 110
+      );
+NETWORK
+TITLE = Sequencer initialized by clock marker
+//Start GET function with the rising edge of the clock marker if the GET function 
+//is not BUSY.
+//The REQ input parameter of the GET function is triggered with a rising edge and 
+//BUSY is set as long as the GET function is not completed!
+//      U     %M10.5
+      UN #PLC1_COM.GET_REQ;
+      UN #PLC2_COM.GET_REQ;
+      UN #PLC3_COM.GET_REQ;
+      UN #PLC1_COM.PUT_REQ;
+      UN #PLC2_COM.PUT_REQ;
+      S #PLC1_COM.GET_REQ;
+      U(;
+      O #PLC1_COM.GET_ERROR;
+      O #PLC1_COM.GET_NDR;
+      );
+      R #PLC1_COM.GET_REQ;
+NETWORK
+TITLE = Evaluate STATUS information of the GET function
+//If ERROR occured then save STATUS!
+      U #PLC1_COM.GET_ERROR;
+      SPBNB _003;
+      L #PLC1_COM.GET_STATUS;
+      T #PLC1_COM.GET_STAT_SAVE;
+_003:      NOP 0;
+NETWORK
+TITLE = Invoke GET function (number #2)
+      CALL #PLC_GET_2
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := #PLC2_COM.GET_REQ , 
+         ID                          := #PLC1_COM.ID , 
+         NDR                         := #PLC2_COM.GET_NDR , 
+         ERROR                       := #PLC2_COM.GET_ERROR , 
+         STATUS                      := #PLC2_COM.GET_STATUS , 
+         ADDR_1                      := P#DB201.DBX160.0 BYTE 160 , 
+         RD_1                        := P#DB200.DBX160.0 BYTE 160
+      );
+NETWORK
+TITLE = Sequencer initialized by GET#1
+//Start GET function with the rising edge of the clock marker if the GET function 
+//is not BUSY.
+//The REQ input parameter of the GET function is triggered with a rising edge and 
+//BUSY is set as long as the GET function is not completed!
+      U #PLC1_COM.GET_NDR;
+      UN #PLC1_COM.GET_REQ;
+      UN #PLC2_COM.GET_REQ;
+      UN #PLC3_COM.GET_REQ;
+      UN #PLC1_COM.PUT_REQ;
+      UN #PLC2_COM.PUT_REQ;
+      S #PLC2_COM.GET_REQ;
+      U(;
+      O #PLC2_COM.GET_ERROR;
+      O #PLC2_COM.GET_NDR;
+      );
+      R #PLC2_COM.GET_REQ;
+NETWORK
+TITLE = Evaluate STATUS information of the GET function
+//If ERROR occured then save STATUS!
+      U #PLC2_COM.GET_ERROR;
+      SPBNB _005;
+      L #PLC2_COM.GET_STATUS;
+      T #PLC2_COM.GET_STAT_SAVE;
+_005:      NOP 0;
+NETWORK
+TITLE = Invoke GET function (number #3)
+      CALL #PLC_GET_3
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := #PLC3_COM.GET_REQ , 
+         ID                          := #PLC1_COM.ID , 
+         NDR                         := #PLC3_COM.GET_NDR , 
+         ERROR                       := #PLC3_COM.GET_ERROR , 
+         STATUS                      := #PLC3_COM.GET_STATUS , 
+         ADDR_1                      := P#DB201.DBX320.0 BYTE 80 , 
+         RD_1                        := P#DB200.DBX320.0 BYTE 80
+      );
+NETWORK
+TITLE = Sequencer initialized by GET#2
+//Start GET function with the rising edge of the clock marker if the GET function 
+//is not BUSY.
+//The REQ input parameter of the GET function is triggered with a rising edge and 
+//BUSY is set as long as the GET function is not completed!
+      U #PLC2_COM.GET_NDR;
+      UN #PLC1_COM.GET_REQ;
+      UN #PLC2_COM.GET_REQ;
+      UN #PLC3_COM.GET_REQ;
+      UN #PLC1_COM.PUT_REQ;
+      UN #PLC2_COM.PUT_REQ;
+      S #PLC3_COM.GET_REQ;
+      U(;
+      O #PLC3_COM.GET_ERROR;
+      O #PLC3_COM.GET_NDR;
+      );
+      R #PLC3_COM.GET_REQ;
+NETWORK
+TITLE = Evaluate STATUS information of the GET function
+//If ERROR occured then save STATUS!
+      U #PLC3_COM.GET_ERROR;
+      SPBNB _007;
+      L #PLC3_COM.GET_STATUS;
+      T #PLC3_COM.GET_STAT_SAVE;
+_007:      NOP 0;
+NETWORK
+TITLE = Invoke PUT function (number #4)
+      CALL #PLC_PUT_1
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := #PLC1_COM.PUT_REQ , 
+         ID                          := #PLC1_COM.ID , 
+         DONE                        := #PLC1_COM.PUT_DONE , 
+         ERROR                       := #PLC1_COM.PUT_ERROR , 
+         STATUS                      := #PLC1_COM.PUT_STATUS , 
+         ADDR_1                      := P#DB200.DBX0.0 BYTE 160 , 
+         SD_1                        := P#DB201.DBX0.0 BYTE 160
+      );
+NETWORK
+TITLE = Sequencer initialized by GET#3
+//Start GET function with the rising edge of the clock marker if the GET function 
+//is not BUSY.
+//The REQ input parameter of the GET function is triggered with a rising edge and 
+//BUSY is set as long as the GET function is not completed!
+      U #PLC3_COM.GET_NDR;
+      UN #PLC1_COM.PUT_REQ;
+      UN #PLC2_COM.PUT_REQ;
+      UN #PLC1_COM.GET_REQ;
+      UN #PLC2_COM.GET_REQ;
+      UN #PLC3_COM.GET_REQ;
+      S #PLC1_COM.PUT_REQ;
+      U(;
+      O #PLC1_COM.PUT_ERROR;
+      O #PLC1_COM.PUT_DONE;
+      );
+      R #PLC1_COM.PUT_REQ;
+//      U     #PLC1_COM.PUT_REQ
+//      =     %M5.3
+NETWORK
+TITLE = Evaluate STATUS information of the PUT function
+//If ERROR occured then save STATUS, 
+//if DONE signals completion then reset BUSY bit for the next cycle!
+      U #PLC1_COM.PUT_ERROR;
+      SPBNB _009;
+      L #PLC1_COM.PUT_STATUS;
+      T #PLC1_COM.PUT_STAT_SAVE;
+_009:      NOP 0;
+NETWORK
+TITLE = Invoke PUT function (number #5)
+      CALL #PLC_PUT_2
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := #PLC2_COM.PUT_REQ , 
+         ID                          := #PLC1_COM.ID , 
+         DONE                        := #PLC2_COM.PUT_DONE , 
+         ERROR                       := #PLC2_COM.PUT_ERROR , 
+         STATUS                      := #PLC2_COM.PUT_STATUS , 
+         ADDR_1                      := P#DB200.DBX160.0 BYTE 80 , 
+         SD_1                        := P#DB201.DBX160.0 BYTE 80
+      );
+NETWORK
+TITLE = Sequencer initialized by PUT_1
+//Start GET function with the rising edge of the clock marker if the GET function 
+//is not BUSY.
+//The REQ input parameter of the GET function is triggered with a rising edge and 
+//BUSY is set as long as the GET function is not completed!
+      U #PLC1_COM.PUT_DONE;
+      UN #PLC1_COM.PUT_REQ;
+      UN #PLC2_COM.PUT_REQ;
+      UN #PLC1_COM.GET_REQ;
+      UN #PLC2_COM.GET_REQ;
+      UN #PLC3_COM.GET_REQ;
+      S #PLC2_COM.PUT_REQ;
+      U(;
+      O #PLC2_COM.PUT_ERROR;
+      O #PLC2_COM.PUT_DONE;
+      );
+      R #PLC2_COM.PUT_REQ;
+NETWORK
+TITLE = Evaluate STATUS information of the PUT function
+//If ERROR occured then save STATUS, 
+//if DONE signals completion then reset BUSY bit for the next cycle!
+      U #PLC2_COM.PUT_ERROR;
+      SPBNB _00b;
+      L #PLC2_COM.PUT_STATUS;
+      T #PLC1_COM.PUT_STAT_SAVE;
+_00b:      NOP 0;
+END_FUNCTION_BLOCK
+

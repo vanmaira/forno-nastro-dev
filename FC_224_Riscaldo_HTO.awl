@@ -1,0 +1,523 @@
+﻿FUNCTION "FC_224_Riscaldo_HTO" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_SetDepressore : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Abilitazione riscaldo e ventole
+      U "eSel_Riscaldo_HTO";
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z1_HTO;
+      L 300.0;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z2_HTO;
+      L 300.0;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO;
+      L 300.0;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z4_HTO;
+      L 300.0;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO;
+      L 300.0;
+      >R;
+      );
+      = "mRiscaldoAbilitato_HTO";
+      = "aVentoleZC_HTO";
+NETWORK
+TITLE = Aspirazione 1 fumi bruciatori 
+      U "eSel_Riscaldo_HTO";
+      UN "DB_210_Allarmi".allarmi._00;
+      UN "DB_210_Allarmi".allarmi._0I;
+      UN "DB_210_Allarmi".allarmi._5D;
+      = "aAlim_Aspiratore1FumiBRU_HTO";
+NETWORK
+TITLE = Aspirazione 2 fumi bruciatori 
+      U "eSel_Riscaldo_HTO";
+      UN "DB_210_Allarmi".allarmi._00;//00:Mancanza alimentazione
+      UN "DB_210_Allarmi".allarmi._0I;//0I:Emergenza  HTO
+      UN "DB_210_Allarmi".allarmi._5E;//5E:Termico aspiratore fumi 2 lato DX HTO, A1.1-61Q2
+      = "aAlim_Aspiratore2FumiBRU_HTO";
+NETWORK
+TITLE = Aspiratore fumi campana
+      U "eSel_Riscaldo_HTO";
+      UN "DB_210_Allarmi".allarmi._11;
+      UN "DB_210_Allarmi".allarmi._5F;
+      = "DB_301_DatiPerSafety".dbx_ConsAspFumiCampana_HTO;
+NETWORK
+TITLE = Abiltiazione bruciatori
+      U "eSel_Riscaldo_HTO";
+      U "mRiscaldoAbilitato_HTO";
+      UN "DB_210_Allarmi".allarmi._00;
+      UN "DB_210_Allarmi".allarmi._0I;
+      UN "DB_210_Allarmi".allarmi._11;
+      UN "DB_210_Allarmi".allarmi._5D;
+      UN "DB_210_Allarmi".allarmi._5E;
+      UN "DB_210_Allarmi".allarmi._66;
+      UN "DB_210_Allarmi".allarmi._67;
+      UN "DB_210_Allarmi".allarmi._68;
+      UN "DB_210_Allarmi".allarmi._69;
+      UN "DB_210_Allarmi".allarmi._6A;
+      UN "DB_210_Allarmi".allarmi._6B;
+      UN "DB_210_Allarmi".allarmi._6C;
+      UN "DB_210_Allarmi".allarmi._6D;
+      UN "DB_210_Allarmi".allarmi._6E;
+      UN "DB_210_Allarmi".allarmi._6F;
+      UN "DB_210_Allarmi".allarmi._7S;
+      UN "DB_210_Allarmi".allarmi._7Z;
+      UN "DB_210_Allarmi".allarmi._86;
+      UN "DB_210_Allarmi".allarmi._8F;
+      UN "DB_210_Allarmi".allarmi._8M;
+      U(;
+      O "aPompaVelo1_VO";
+      O "aPompaVelo2_VO";
+      UN(;
+      U "tNonFlussoSicPompaVelo1_VO";
+      U "tNonFlussoSicPompaVelo2_VO";
+      );
+      O "DB_219_HMI".dbx_SvincolaVeli_HTO;
+      );
+      = "mAbilitaBruciatori_HTO";
+NETWORK
+TITLE = Set depressore
+      L "DB_214_DatiSistema".dbd_TempLimit_BR_HTO;
+      L 10.0;
+      -R;
+      T #tmp_SetDepressore;
+
+      U(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z1_HTO;
+      L #tmp_SetDepressore;
+      <=R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z2_HTO;
+      L #tmp_SetDepressore;
+      <=R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO;
+      L #tmp_SetDepressore;
+      <=R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z4_HTO;
+      L #tmp_SetDepressore;
+      <=R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO;
+      L #tmp_SetDepressore;
+      <=R;
+      );
+      S "mStartDepressore_HTO";
+NETWORK
+TITLE = Reset depressore
+      U(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z1_HTO;
+      L "DB_214_DatiSistema".dbd_TempLimit_BR_HTO;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z2_HTO;
+      L "DB_214_DatiSistema".dbd_TempLimit_BR_HTO;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO;
+      L "DB_214_DatiSistema".dbd_TempLimit_BR_HTO;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z4_HTO;
+      L "DB_214_DatiSistema".dbd_TempLimit_BR_HTO;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO;
+      L "DB_214_DatiSistema".dbd_TempLimit_BR_HTO;
+      >R;
+      );
+      R "mStartDepressore_HTO";
+NETWORK
+TITLE = Uscita depressore
+      U "mStartDepressore_HTO";
+      = "aEv_Depressore_HTO";
+NETWORK
+TITLE = Comando riscaldo bruciatori zona 1
+      U "mAbilitaBruciatori_HTO";
+      U "DB_218_PID".PULSEGEN_Z1_HTO.QPOS_P;
+      UN "DB_210_Allarmi".allarmi._18;
+      UN "DB_210_Allarmi".allarmi._50;
+      UN "DB_210_Allarmi".allarmi._51;
+      UN "DB_210_Allarmi".allarmi._7P;
+      UN "DB_210_Allarmi".allarmi._7Q;
+      UN "DB_210_Allarmi".allarmi._7R;
+      UN "DB_210_Allarmi".allarmi._7S;
+      = "aStartBRU_Z1_HTO";
+NETWORK
+TITLE = Comando raffreddamento bruciatori zona 1
+      SET;
+      = "mAbilitaRaffrZ1_HTO";
+
+      U "mAbilitaBruciatori_HTO";
+      U "mAbilitaRaffrZ1_HTO";
+      U "DB_212_Bande".dbx_B_TempZ1HTO_Raff;
+      UN "DB_210_Allarmi".allarmi._18;
+      UN "DB_210_Allarmi".allarmi._7Q;
+      = "aRaff_BRU_Z1_HTO";
+NETWORK
+TITLE = Comando riscaldo bruciatori zona 2
+      U "mAbilitaBruciatori_HTO";
+      U "DB_218_PID".PULSEGEN_Z2_HTO.QPOS_P;
+      UN "DB_210_Allarmi".allarmi._19;
+      UN "DB_210_Allarmi".allarmi._53;
+      UN "DB_210_Allarmi".allarmi._7W;
+      UN "DB_210_Allarmi".allarmi._7X;
+      UN "DB_210_Allarmi".allarmi._7Y;
+      UN "DB_210_Allarmi".allarmi._7Z;
+      = "aStartBRU_Z2_HTO";
+NETWORK
+TITLE = Comando raffreddamento bruciatori zona 2
+      SET;
+      = "mAbilitaRaffrZ2_HTO";
+
+      U "mAbilitaBruciatori_HTO";
+      U "mAbilitaRaffrZ2_HTO";
+      U "DB_212_Bande".dbx_B_TempZ2HTO_Raff;
+      UN "DB_210_Allarmi".allarmi._19;
+      UN "DB_210_Allarmi".allarmi._7X;
+      = "aRaff_BRU_Z2_HTO";
+NETWORK
+TITLE = Comando riscaldo bruciatori zona 3
+      U "mAbilitaBruciatori_HTO";
+      U "DB_218_PID".PULSEGEN_Z3_HTO.QPOS_P;
+      UN "DB_210_Allarmi".allarmi._1A;
+      UN "DB_210_Allarmi".allarmi._54;
+      UN "DB_210_Allarmi".allarmi._83;
+      UN "DB_210_Allarmi".allarmi._84;
+      UN "DB_210_Allarmi".allarmi._85;
+      UN "DB_210_Allarmi".allarmi._86;
+      = "aStartBRU_Z3_HTO";
+NETWORK
+TITLE = Comando raffreddamento bruciatori zona 3
+      SET;
+      = "mAbilitaRaffrZ3_HTO";
+
+      U "mAbilitaBruciatori_HTO";
+      U "mAbilitaRaffrZ3_HTO";
+      U "DB_212_Bande".dbx_B_TempZ3HTO_Raff;
+      UN "DB_210_Allarmi".allarmi._1A;
+      UN "DB_210_Allarmi".allarmi._84;
+      = "aRaff_BRU_Z3_HTO";
+NETWORK
+TITLE = Comando riscaldo bruciatori zona 4
+      U "mAbilitaBruciatori_HTO";
+      U "DB_218_PID".PULSEGEN_Z4_HTO.QPOS_P;
+      UN "DB_210_Allarmi".allarmi._1B;
+      UN "DB_210_Allarmi".allarmi._55;
+      UN "DB_210_Allarmi".allarmi._8C;
+      UN "DB_210_Allarmi".allarmi._8D;
+      UN "DB_210_Allarmi".allarmi._8E;
+      UN "DB_210_Allarmi".allarmi._8F;
+      = "aStartBRU_Z4_HTO";
+NETWORK
+TITLE = Comando raffreddamento bruciatori zona 4
+      SET;
+      = "mAbilitaRaffrZ4_HTO";
+
+      U "mAbilitaBruciatori_HTO";
+      U "mAbilitaRaffrZ4_HTO";
+      U "DB_212_Bande".dbx_B_TempZ4HTO_Raff;
+      UN "DB_210_Allarmi".allarmi._1B;
+      UN "DB_210_Allarmi".allarmi._8D;
+      = "aRaff_BRU_Z4_HTO";
+NETWORK
+TITLE = Comando riscaldo bruciatori zona 5
+      U "mAbilitaBruciatori_HTO";
+      U "DB_218_PID".PULSEGEN_Z5_HTO.QPOS_P;
+      UN "DB_210_Allarmi".allarmi._1C;
+      UN "DB_210_Allarmi".allarmi._56;
+      UN "DB_210_Allarmi".allarmi._8J;
+      UN "DB_210_Allarmi".allarmi._8K;
+      UN "DB_210_Allarmi".allarmi._8L;
+      UN "DB_210_Allarmi".allarmi._8M;
+      = "aStartBRU_Z5_HTO";
+NETWORK
+TITLE = Comando raffreddamento bruciatori zona 5
+      SET;
+      = "mAbilitaRaffrZ5_HTO";
+
+      U "mAbilitaBruciatori_HTO";
+      U "mAbilitaRaffrZ5_HTO";
+      U "DB_212_Bande".dbx_B_TempZ5HTO_Raff;
+      UN "DB_210_Allarmi".allarmi._1C;//1C:230V Bruciatori Z5 HTO, A1.1-83Q5
+      UN "DB_210_Allarmi".allarmi._8K;//8K:Rottura termocoppia Z5 HTO, 1H-619B9/10
+      = "aRaff_BRU_Z5_HTO";
+
+NETWORK
+TITLE = Riarmo bruciatori  Z1 
+      U "eAll_BRU1_Z1_HTO";
+      O "eAll_BRU2_Z1_HTO";
+      O "eAll_BRU3_Z1_HTO";
+      O "eAll_BRU4_Z1_HTO";
+      O "eAll_BRU5_Z1_HTO";
+      O "eAll_BRU6_Z1_HTO";
+      O "eAll_BRU7_Z1_HTO";
+      O "eAll_BRU8_Z1_HTO";
+      O "eAll_BRU9_Z1_HTO";
+      O "eAll_BRU10_Z1_HTO";
+      L s5t#5s;
+      SE "t_AttesaRiarmoZ1_HTO";
+
+      U "t_AttesaRiarmoZ1_HTO";
+      UN "mNumMaxBruciatori_Z1_HTO";
+      L S5T#5S;
+      SV "tRiarmoBruciatoriZ1_HTO";
+
+      U "tRiarmoBruciatoriZ1_HTO";
+      FN "mfnt_RiarmoBruciatoriZ1";
+      S "mNumMaxBruciatori_Z1_HTO";
+
+      U(;
+      U "DB_210_Allarmi".allarmi._30;
+      O "DB_210_Allarmi".allarmi._31;
+      O "DB_210_Allarmi".allarmi._32;
+      O "DB_210_Allarmi".allarmi._33;
+      O "DB_210_Allarmi".allarmi._34;
+      O "DB_210_Allarmi".allarmi._35;
+      O "DB_210_Allarmi".allarmi._36;
+      O "DB_210_Allarmi".allarmi._37;
+      O "DB_210_Allarmi".allarmi._38;
+      O "DB_210_Allarmi".allarmi._39;
+      );
+      U(;
+      U "ePul_RiarmoBruciatori_HTO";
+      O "DB_219_HMI".dbx_PulRiarmoBruciatori;
+      );
+      O(;
+      U "tRiarmoBruciatoriZ1_HTO";
+      UN "mNumMaxBruciatori_Z1_HTO";
+      );
+      = "aRiarmo_BRU_Z1_HTO";
+
+      UN "aRiarmo_BRU_Z1_HTO";
+      L S5T#6m;
+      SE "tResetNumeroMaxRiarmiZ1_HTO";
+
+      U "tResetNumeroMaxRiarmiZ1_HTO";
+      R "mNumMaxBruciatori_Z1_HTO";
+NETWORK
+TITLE = Riarmo bruciatori  Z2 
+      U "eAll_BRU11_Z2_HTO";
+      O "eAll_BRU12_Z2_HTO";
+      O "eAll_BRU13_Z2_HTO";
+      O "eAll_BRU14_Z2_HTO";
+      O "eAll_BRU15_Z2_HTO";
+      O "eAll_BRU16_Z2_HTO";
+      O "eAll_BRU17_Z2_HTO";
+      O "eAll_BRU18_Z2_HTO";
+      O "eAll_BRU19_Z2_HTO";
+      O "eAll_BRU20_Z2_HTO";
+      L s5t#5s;
+      SE "t_AttesaRiarmoZ2_HTO";
+
+      U "t_AttesaRiarmoZ2_HTO";
+      UN "mNumMaxBruciatori_Z2_HTO";
+      L S5T#5S;
+      SV "tRiarmoBruciatoriZ2_HTO";
+
+      U "tRiarmoBruciatoriZ2_HTO";
+      FN "mfnt_RiarmoBruciatoriZ2";
+      S "mNumMaxBruciatori_Z2_HTO";
+
+      U(;
+      U "DB_210_Allarmi".allarmi._3A;
+      O "DB_210_Allarmi".allarmi._3B;
+      O "DB_210_Allarmi".allarmi._3C;
+      O "DB_210_Allarmi".allarmi._3D;
+      O "DB_210_Allarmi".allarmi._3E;
+      O "DB_210_Allarmi".allarmi._3F;
+      O "DB_210_Allarmi".allarmi._3G;
+      O "DB_210_Allarmi".allarmi._3H;
+      O "DB_210_Allarmi".allarmi._3I;
+      O "DB_210_Allarmi".allarmi._3J;
+      );
+      U(;
+      U "ePul_RiarmoBruciatori_HTO";
+      O "DB_219_HMI".dbx_PulRiarmoBruciatori;
+      );
+      O(;
+      U "tRiarmoBruciatoriZ2_HTO";
+      UN "mNumMaxBruciatori_Z2_HTO";
+      );
+      = "aRiarmo_BRU_Z2_HTO";
+
+      UN "aRiarmo_BRU_Z2_HTO";
+      L S5T#6m;
+      SE "tResetNumeroMaxRiarmiZ2_HTO";
+
+      U "tResetNumeroMaxRiarmiZ2_HTO";
+      R "mNumMaxBruciatori_Z2_HTO";
+NETWORK
+TITLE = Riarmo bruciatori  Z3
+      U "eAll_BRU21_Z3_HTO";
+      O "eAll_BRU22_Z3_HTO";
+      O "eAll_BRU23_Z3_HTO";
+      O "eAll_BRU24_Z3_HTO";
+      O "eAll_BRU25_Z3_HTO";
+      O "eAll_BRU26_Z3_HTO";
+      O "eAll_BRU27_Z3_HTO";
+      O "eAll_BRU28_Z3_HTO";
+      L s5t#5s;
+      SE "t_AttesaRiarmoZ3_HTO";
+
+      U "t_AttesaRiarmoZ3_HTO";
+      UN "mNumMaxBruciatori_Z3_HTO";
+      L S5T#5S;
+      SV "tRiarmoBruciatoriZ3_HTO";
+
+      U "tRiarmoBruciatoriZ3_HTO";
+      FN "mfnt_RiarmoBruciatoriZ3";
+      S "mNumMaxBruciatori_Z3_HTO";
+
+      U(;
+      U "DB_210_Allarmi".allarmi._3K;
+      O "DB_210_Allarmi".allarmi._3L;
+      O "DB_210_Allarmi".allarmi._3M;
+      O "DB_210_Allarmi".allarmi._3N;
+      O "DB_210_Allarmi".allarmi._3O;
+      O "DB_210_Allarmi".allarmi._3Q;
+      O "DB_210_Allarmi".allarmi._3R;
+      O "DB_210_Allarmi".allarmi._3S;
+      );
+      U(;
+      U "ePul_RiarmoBruciatori_HTO";
+      O "DB_219_HMI".dbx_PulRiarmoBruciatori;
+      );
+      O(;
+      U "tRiarmoBruciatoriZ3_HTO";
+      UN "mNumMaxBruciatori_Z3_HTO";
+      );
+      = "aRiarmo_BRU_Z3_HTO";
+
+      UN "aRiarmo_BRU_Z3_HTO";
+      L S5T#6m;
+      SE "tResetNumeroMaxRiarmiZ3_HTO";
+
+      U "tResetNumeroMaxRiarmiZ3_HTO";
+      R "mNumMaxBruciatori_Z3_HTO";
+NETWORK
+TITLE = Riarmo bruciatori  Z4
+      U "eAll_BRU29_Z4_HTO";
+      O "eAll_BRU30_Z4_HTO";
+      O "eAll_BRU31_Z4_HTO";
+      O "eAll_BRU32_Z4_HTO";
+      O "eAll_BRU33_Z4_HTO";
+      O "eAll_BRU34_Z4_HTO";
+      L s5t#5s;
+      SE "t_AttesaRiarmoZ4_HTO";
+
+      U "t_AttesaRiarmoZ4_HTO";
+      UN "mNumMaxBruciatori_Z4_HTO";
+      L S5T#5S;
+      SV "tRiarmoBruciatoriZ4_HTO";
+
+      U "tRiarmoBruciatoriZ4_HTO";
+      FN "mfnt_RiarmoBruciatoriZ4";
+      S "mNumMaxBruciatori_Z4_HTO";
+
+      U(;
+      O "DB_210_Allarmi".allarmi._3T;
+      O "DB_210_Allarmi".allarmi._3U;
+      O "DB_210_Allarmi".allarmi._3V;
+      O "DB_210_Allarmi".allarmi._3W;
+      O "DB_210_Allarmi".allarmi._3X;
+      O "DB_210_Allarmi".allarmi._3Y;
+      );
+      U(;
+      U "ePul_RiarmoBruciatori_HTO";
+      O "DB_219_HMI".dbx_PulRiarmoBruciatori;
+      );
+      O(;
+      U "tRiarmoBruciatoriZ4_HTO";
+      UN "mNumMaxBruciatori_Z4_HTO";
+      );
+      = "aRiarmo_BRU_Z4_HTO";
+
+      UN "aRiarmo_BRU_Z4_HTO";
+      L S5T#6m;
+      SE "tResetNumeroMaxRiarmiZ4_HTO";
+
+      U "tResetNumeroMaxRiarmiZ4_HTO";
+      R "mNumMaxBruciatori_Z4_HTO";
+NETWORK
+TITLE = Riarmo bruciatori  Z5
+      U "eAll_BRU35_Z5_HTO";
+      O "eAll_BRU36_Z5_HTO";
+      O "eAll_BRU37_Z5_HTO";
+      O "eAll_BRU38_Z5_HTO";
+      O "eAll_BRU39_Z5_HTO";
+      O "eAll_BRU40_Z5_HTO";
+      O "eAll_BRU41_Z5_HTO";
+      O "eAll_BRU42_Z5_HTO";
+      L s5t#5s;
+      SE "t_AttesaRiarmoZ5_HTO";
+
+      U "t_AttesaRiarmoZ5_HTO";
+      UN "mNumMaxBruciatori_Z5_HTO";
+      L S5T#5S;
+      SV "tRiarmoBruciatoriZ5_HTO";
+
+      U "tRiarmoBruciatoriZ5_HTO";
+      FN "mfnt_RiarmoBruciatoriZ5";
+      S "mNumMaxBruciatori_Z5_HTO";
+
+      U(;
+      O "DB_210_Allarmi".allarmi._3Z;
+      O "DB_210_Allarmi".allarmi._40;
+      O "DB_210_Allarmi".allarmi._41;
+      O "DB_210_Allarmi".allarmi._42;
+      O "DB_210_Allarmi".allarmi._43;
+      O "DB_210_Allarmi".allarmi._44;
+      O "DB_210_Allarmi".allarmi._45;
+      O "DB_210_Allarmi".allarmi._46;
+      );
+      U(;
+      U "ePul_RiarmoBruciatori_HTO";
+      O "DB_219_HMI".dbx_PulRiarmoBruciatori;
+      );
+      O(;
+      U "tRiarmoBruciatoriZ5_HTO";
+      UN "mNumMaxBruciatori_Z5_HTO";
+      );
+      = "aRiarmo_BRU_Z5_HTO";
+
+      UN "aRiarmo_BRU_Z5_HTO";
+      L S5T#6m;
+      SE "tResetNumeroMaxRiarmiZ5_HTO";
+
+      U "tResetNumeroMaxRiarmiZ5_HTO";
+      R "mNumMaxBruciatori_Z5_HTO";
+NETWORK
+TITLE = Reset pulsante da HMI riarmo bruciatori
+      U "DB_219_HMI".dbx_PulRiarmoBruciatori;
+      L s5t#2s;
+      SE "tResetPulRiarmoBruciatori_HTO";
+      U "tResetPulRiarmoBruciatori_HTO";
+      R "DB_219_HMI".dbx_PulRiarmoBruciatori;
+END_FUNCTION
+

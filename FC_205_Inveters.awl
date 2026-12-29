@@ -1,0 +1,1075 @@
+﻿FUNCTION "FC_205_Inveters" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_ResetGoodDrive : Bool;
+      tmp_StopGoodDrive : Bool;
+      tmp_StartGoodDrive : Bool;
+      tmp_InversioneGoodDrive : Bool;
+      tmp_Int : Int;
+      tmp_Bool : Bool;
+      tmp_Enable_HTO : Bool;
+      tmp_Enable_NTO : Bool;
+      tmp_InRunningHz : Real;
+      tmp_OutRunningRPM : Int;
+      tmp_Frequenza : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Enable
+      UN "DB_210_Allarmi".allarmi._0I;
+      = #tmp_Enable_HTO;
+
+      UN "DB_210_Allarmi".allarmi._0I;
+      = #tmp_Enable_NTO;
+
+//Reset inverter
+      U "mResetAllarmi_HTO";
+      L s5t#2s;
+      SV "tResetInverter";
+      U "tResetInverter";
+      = #tmp_ResetGoodDrive;
+NETWORK
+TITLE = VentolaZ1 +A1.2-58K1
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_214_DatiSistema".dbd_SetVentola_Z1_HTO , 
+         HI_IN                       := 1500.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 5000 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".Uscite.Set_Frequenza , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      U "mRiscaldoAbilitato_HTO";
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StartGoodDrive;
+
+      UN #tmp_StartGoodDrive;
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StopGoodDrive;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_ResetGoodDrive , 
+         Enable_2                    := #tmp_StopGoodDrive , 
+         Enable_3                    := #tmp_StartGoodDrive , 
+         Enable_4                    := #tmp_InversioneGoodDrive , 
+         Enable_5                    := false , 
+         Enable_6                    := false , 
+         Enable_7                    := false , 
+         Enable_8                    := false , 
+         Enable_9                    := false , 
+         Enable_10                   := false , 
+         Value_1                     := 7 , 
+         Value_2                     := 5 , 
+         Value_3                     := 1 , 
+         Value_4                     := 2 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".Uscite.Comandi
+      );
+
+//Decodifica stato inverter
+      L "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".Ingressi.Stato;
+      L 1;
+      ==I;
+      = "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".DecodStati.Avanti_Run;
+
+      L "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".Ingressi.Stato;
+      L 2;
+      ==I;
+      = "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".DecodStati.Indietro_Run;
+
+      U(;
+      L "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".Ingressi.Stato;
+      L 3;
+      ==I;
+      );
+      O(;
+      L "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".Ingressi.Stato;
+      L 5;
+      ==I;
+      );
+      = "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".DecodStati.Fermo;
+
+      L "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".Ingressi.Stato;
+      L 4;
+      ==I;
+      = "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".DecodStati.Fault;
+
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".Uscite , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := P#A3032.0 BYTE 18
+      );
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := P#E3032.0 BYTE 18 , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_221_Inverters"."VentolaZ1_+A1.2-58K1".Ingressi
+      );
+
+NETWORK
+TITLE = VibratoreCarico_WCF2_+B1.3-67K1
+      L 100.0;
+      U "tStartVib_CarAuto_WCF2";
+      SPBN M001;
+      L "DB_215_DatiDiLavoro".dbd_SetVibratoreCarico_WCF2;
+M001:      T #tmp_Frequenza;
+
+
+      CALL "Fc_802_Convertor"
+      (  IN                          := #tmp_Frequenza , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 5000 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".Uscite.Set_Frequenza , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      U "mStartVib_CarMan_WCF2";
+      O "mStartVib_CarAuto_WCF2";
+      UN #tmp_ResetGoodDrive;
+      UN #tmp_InversioneGoodDrive;
+      = #tmp_StartGoodDrive;
+
+      UN #tmp_StartGoodDrive;
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StopGoodDrive;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_ResetGoodDrive , 
+         Enable_2                    := #tmp_StopGoodDrive , 
+         Enable_3                    := #tmp_StartGoodDrive , 
+         Enable_4                    := #tmp_InversioneGoodDrive , 
+         Enable_5                    := false , 
+         Enable_6                    := false , 
+         Enable_7                    := false , 
+         Enable_8                    := false , 
+         Enable_9                    := false , 
+         Enable_10                   := false , 
+         Value_1                     := 7 , 
+         Value_2                     := 5 , 
+         Value_3                     := 1 , 
+         Value_4                     := 2 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".Uscite.Comandi
+      );
+
+//Decodifica stato inverter
+      L "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".Ingressi.Stato;
+      L 1;
+      ==I;
+      = "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".DecodStati.Avanti_Run;
+
+      L "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".Ingressi.Stato;
+      L 2;
+      ==I;
+      = "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".DecodStati.Indietro_Run;
+
+      U(;
+      L "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".Ingressi.Stato;
+      L 3;
+      ==I;
+      );
+      O(;
+      L "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".Ingressi.Stato;
+      L 5;
+      ==I;
+      );
+      = "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".DecodStati.Fermo;
+
+      L "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".Ingressi.Stato;
+      L 4;
+      ==I;
+      = "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".DecodStati.Fault;
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".Uscite , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := P#A3000.0 BYTE 18
+      );
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := P#E3000.0 BYTE 18 , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_221_Inverters"."VibratoreCarico_WCF2_+B1.3-67K1".Ingressi
+      );
+NETWORK
+TITLE = VibratoreCarico_NTO_+B1.4-68K1
+      L 100.0;
+      U "tStartVib_CarAuto_NTO";
+      SPBN M002;
+      L "DB_215_DatiDiLavoro".dbd_SetVibratoreCarico_NTO;
+M002:      T #tmp_Frequenza;
+
+
+      CALL "Fc_802_Convertor"
+      (  IN                          := #tmp_Frequenza , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 5000 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".Uscite.Set_Frequenza , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      U "mStartVib_CarMan_NTO";
+      O "mStartVib_CarAuto_NTO";
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P25;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P26;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Cancello;
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StartGoodDrive;
+
+      CLR;
+      = #tmp_InversioneGoodDrive;
+
+      UN #tmp_StartGoodDrive;
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StopGoodDrive;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_ResetGoodDrive , 
+         Enable_2                    := #tmp_StopGoodDrive , 
+         Enable_3                    := #tmp_StartGoodDrive , 
+         Enable_4                    := #tmp_InversioneGoodDrive , 
+         Enable_5                    := false , 
+         Enable_6                    := false , 
+         Enable_7                    := false , 
+         Enable_8                    := false , 
+         Enable_9                    := false , 
+         Enable_10                   := false , 
+         Value_1                     := 7 , 
+         Value_2                     := 5 , 
+         Value_3                     := 1 , 
+         Value_4                     := 2 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".Uscite.Comandi
+      );
+
+//Decodifica stato inverter
+      L "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".Ingressi.Stato;
+      L 1;
+      ==I;
+      = "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".DecodStati.Avanti_Run;
+
+      L "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".Ingressi.Stato;
+      L 2;
+      ==I;
+      = "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".DecodStati.Indietro_Run;
+
+      U(;
+      L "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".Ingressi.Stato;
+      L 3;
+      ==I;
+      );
+      O(;
+      L "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".Ingressi.Stato;
+      L 5;
+      ==I;
+      );
+      = "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".DecodStati.Fermo;
+
+      L "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".Ingressi.Stato;
+      L 4;
+      ==I;
+      = "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".DecodStati.Fault;
+
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".Uscite , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := P#A3100.0 BYTE 18
+      );
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := P#E3100.0 BYTE 18 , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_221_Inverters"."VibratoreCarico_NTO_+B1.4-68K1".Ingressi
+      );
+
+NETWORK
+TITLE = Inverter scaletta VO +B1.11-283K1
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_215_DatiDiLavoro".dbd_SetVelocitàScaletta_VO , 
+         HI_IN                       := 712.48 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 5000 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".Uscite.Set_Frequenza , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      U "mScalettaManAv_VO";
+      O "mScalettaAuto_VO";
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StartGoodDrive;
+
+      U "mScalettaManInd_VO";
+      UN #tmp_ResetGoodDrive;
+      = #tmp_InversioneGoodDrive;
+
+      UN #tmp_StartGoodDrive;
+      UN #tmp_InversioneGoodDrive;
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StopGoodDrive;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_ResetGoodDrive , 
+         Enable_2                    := #tmp_StopGoodDrive , 
+         Enable_3                    := #tmp_StartGoodDrive , 
+         Enable_4                    := #tmp_InversioneGoodDrive , 
+         Enable_5                    := false , 
+         Enable_6                    := false , 
+         Enable_7                    := false , 
+         Enable_8                    := false , 
+         Enable_9                    := false , 
+         Enable_10                   := false , 
+         Value_1                     := 7 , 
+         Value_2                     := 5 , 
+         Value_3                     := 1 , 
+         Value_4                     := 2 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".Uscite.Comandi
+      );
+
+//Decodifica stato inverter
+      L "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".Ingressi.Stato;
+      L 1;
+      ==I;
+      = "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".DecodStati.Avanti_Run;
+
+      L "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".Ingressi.Stato;
+      L 2;
+      ==I;
+      = "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".DecodStati.Indietro_Run;
+
+      U(;
+      L "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".Ingressi.Stato;
+      L 3;
+      ==I;
+      );
+      O(;
+      L "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".Ingressi.Stato;
+      L 5;
+      ==I;
+      );
+      = "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".DecodStati.Fermo;
+
+      L "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".Ingressi.Stato;
+      L 4;
+      ==I;
+      = "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".DecodStati.Fault;
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".Uscite , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := P#A3200.0 BYTE 18
+      );
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := P#E3200.0 BYTE 18 , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_221_Inverters"."Scaletta_VO_+B1.11-283K1".Ingressi
+      );
+
+NETWORK
+TITLE = Inverter agitatore VO +B1.11-284K1
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_215_DatiDiLavoro".dbd_SetVelAgitatori_VO , 
+         HI_IN                       := 960.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 5000 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Uscite.Set_Frequenza , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      U "mStartAgitatore_VO";
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StartGoodDrive;
+
+      UN "mStartAgitatore_VO";
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StopGoodDrive;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_ResetGoodDrive , 
+         Enable_2                    := #tmp_StopGoodDrive , 
+         Enable_3                    := #tmp_StartGoodDrive , 
+         Enable_4                    := #tmp_InversioneGoodDrive , 
+         Enable_5                    := false , 
+         Enable_6                    := false , 
+         Enable_7                    := false , 
+         Enable_8                    := false , 
+         Enable_9                    := false , 
+         Enable_10                   := false , 
+         Value_1                     := 7 , 
+         Value_2                     := 5 , 
+         Value_3                     := 1 , 
+         Value_4                     := 2 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Uscite.Comandi
+      );
+
+//Decodifica stato inverter
+      L "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Ingressi.Stato;
+      L 1;
+      ==I;
+      = "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".DecodStati.Avanti_Run;
+
+      L "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Ingressi.Stato;
+      L 2;
+      ==I;
+      = "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".DecodStati.Indietro_Run;
+
+      U(;
+      L "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Ingressi.Stato;
+      L 3;
+      ==I;
+      );
+      O(;
+      L "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Ingressi.Stato;
+      L 5;
+      ==I;
+      );
+      = "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".DecodStati.Fermo;
+
+      L "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Ingressi.Stato;
+      L 4;
+      ==I;
+      = "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".DecodStati.Fault;
+
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Uscite , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := P#A3300.0 BYTE 18
+      );
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := P#E3300.0 BYTE 18 , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_221_Inverters"."Agitatore_VO_+B1.11-284K1".Ingressi
+      );
+
+NETWORK
+TITLE = Inverter nastro NTO +A2.2-69k1
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_NTO , 
+         HI_IN                       := 538.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 16384 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.Speed_Setpoint , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+
+// Signals always TRUE
+      SET;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Do_not_disable_RFG;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Enable_RFG;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Enable_setpoint;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Control_via_PLC;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Enable_Operation;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.OFF2;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.OFF3;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Control_via_PLC;
+
+// Signals always FALSE
+
+      CLR;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Reserved_Bit_8;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Reserved_Bit_9;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.MOP_up;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.MOP_down;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Reserved_Bit_15;
+
+// Fault acknowledge
+      U "mResetAllarmi_NTO";
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.Acknowledge;
+
+// Start
+      U(;
+      U "mNastroAuto_NTO";
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P25;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P26;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Cancello;
+      );
+      O "mNastroMan_NTO";
+      U #tmp_Enable_NTO;
+      = "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.ON_OFF1;
+
+// Write: Send data
+
+      CALL DPWR_DAT
+      {ptr_type := 'Variant', laddr_type := 'HW_IO'}
+      (  LADDR                       := "c0295-02h-69k1~Interfaccia_PROFINET~Telegramma_standard_1" , 
+         RECORD                      := P#DB221.DBX190.0 WORD 2 , 
+         RET_VAL                     := #tmp_Int
+      );
+
+// Read: Recive data
+      CALL DPRD_DAT
+      {ptr_type := 'Variant', laddr_type := 'HW_IO'}
+      (  LADDR                       := "c0295-02h-69k1~Interfaccia_PROFINET~Telegramma_standard_1" , 
+         RET_VAL                     := #tmp_Int , 
+         RECORD                      := P#DB221.DBX194.0 WORD 2
+      );
+
+
+NETWORK
+TITLE = Inveter ventola 1 raffreddamento NTO +A2.2-72K1
+      U "DB_219_HMI".dbx_Ventola1Raff_Ind;
+      L s5t#10s;
+      SE "tVentolaRaff1_Ind";
+
+      UN "DB_219_HMI".dbx_Ventola1Raff_Ind;
+      L s5t#10s;
+      SE "tVentolaRaff1_Av";
+
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_215_DatiDiLavoro".dbd_SetVelocitàRaff_1_NTO , 
+         HI_IN                       := 1500.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 5000 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Uscite.Set_Frequenza , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      U "eSel_Raffreddamento_NTO";
+      U #tmp_Enable_NTO;
+      U "tVentolaRaff1_Av";
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StartGoodDrive;
+
+      U "eSel_Raffreddamento_NTO";
+      U #tmp_Enable_NTO;
+      U "tVentolaRaff1_Ind";
+      UN #tmp_ResetGoodDrive;
+      = #tmp_InversioneGoodDrive;
+
+      UN #tmp_ResetGoodDrive;
+      UN #tmp_StartGoodDrive;
+      UN #tmp_InversioneGoodDrive;
+      = #tmp_StopGoodDrive;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_ResetGoodDrive , 
+         Enable_2                    := #tmp_StopGoodDrive , 
+         Enable_3                    := #tmp_StartGoodDrive , 
+         Enable_4                    := #tmp_InversioneGoodDrive , 
+         Enable_5                    := false , 
+         Enable_6                    := false , 
+         Enable_7                    := false , 
+         Enable_8                    := false , 
+         Enable_9                    := false , 
+         Enable_10                   := false , 
+         Value_1                     := 7 , 
+         Value_2                     := 5 , 
+         Value_3                     := 1 , 
+         Value_4                     := 2 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Uscite.Comandi
+      );
+
+//Decodifica stato inverter
+      L "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Ingressi.Stato;
+      L 1;
+      ==I;
+      = "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".DecodStati.Avanti_Run;
+
+      L "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Ingressi.Stato;
+      L 2;
+      ==I;
+      = "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".DecodStati.Indietro_Run;
+
+      U(;
+      L "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Ingressi.Stato;
+      L 3;
+      ==I;
+      );
+      O(;
+      L "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Ingressi.Stato;
+      L 5;
+      ==I;
+      );
+      = "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".DecodStati.Fermo;
+
+      L "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Ingressi.Stato;
+      L 4;
+      ==I;
+      = "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".DecodStati.Fault;
+
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Uscite , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := P#A3400.0 BYTE 18
+      );
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := P#E3400.0 BYTE 18 , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Ingressi
+      );
+
+      L "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Ingressi.RunningHZ;
+      ITD;
+      DTR;
+      T #tmp_InRunningHz;
+
+      CALL "Fc_802_Convertor"
+      (  IN                          := #tmp_InRunningHz , 
+         HI_IN                       := 5000.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 1500 , 
+         LO_OUT                      := 0 , 
+         OUT                         := #tmp_OutRunningRPM , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      L #tmp_OutRunningRPM;
+      ITD;
+      DTR;
+      ABS;
+      RND;
+      T "DB_215_DatiDiLavoro".dbw_VelocitàRaff1_NTO;
+NETWORK
+TITLE = Inveter ventola 2 raffreddamento NTO +A2.2-73K1
+      U "DB_219_HMI".dbx_Ventola2Raff_Ind;
+      L s5t#10s;
+      SE "tVentolaRaff2_Ind";
+
+      UN "DB_219_HMI".dbx_Ventola2Raff_Ind;
+      L s5t#10s;
+      SE "tVentolaRaff2_Av";
+
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_215_DatiDiLavoro".dbd_SetVelocitàRaff_2_NTO , 
+         HI_IN                       := 1500.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 5000 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".Uscite.Set_Frequenza , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      U "eSel_Raffreddamento_NTO";
+      U "tVentolaRaff2_Av";
+      U #tmp_Enable_NTO;
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StartGoodDrive;
+
+      U "eSel_Raffreddamento_NTO";
+      U "tVentolaRaff2_Ind";
+      U #tmp_Enable_NTO;
+      UN #tmp_ResetGoodDrive;
+      = #tmp_InversioneGoodDrive;
+
+      UN #tmp_ResetGoodDrive;
+      UN #tmp_StartGoodDrive;
+      UN #tmp_InversioneGoodDrive;
+      = #tmp_StopGoodDrive;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_ResetGoodDrive , 
+         Enable_2                    := #tmp_StopGoodDrive , 
+         Enable_3                    := #tmp_StartGoodDrive , 
+         Enable_4                    := #tmp_InversioneGoodDrive , 
+         Enable_5                    := false , 
+         Enable_6                    := false , 
+         Enable_7                    := false , 
+         Enable_8                    := false , 
+         Enable_9                    := false , 
+         Enable_10                   := false , 
+         Value_1                     := 7 , 
+         Value_2                     := 5 , 
+         Value_3                     := 1 , 
+         Value_4                     := 2 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".Uscite.Comandi
+      );
+
+//Decodifica stato inverter
+      L "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".Ingressi.Stato;
+      L 1;
+      ==I;
+      = "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".DecodStati.Avanti_Run;
+
+      L "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".Ingressi.Stato;
+      L 2;
+      ==I;
+      = "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".DecodStati.Indietro_Run;
+
+      U(;
+      L "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".Ingressi.Stato;
+      L 3;
+      ==I;
+      );
+      O(;
+      L "DB_221_Inverters"."Raffreddamento_1_NTO_+A2.2-72K1".Ingressi.Stato;
+      L 5;
+      ==I;
+      );
+      = "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".DecodStati.Fermo;
+
+      L "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".Ingressi.Stato;
+      L 4;
+      ==I;
+      = "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".DecodStati.Fault;
+
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".Uscite , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := P#A3500.0 BYTE 18
+      );
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := P#E3500.0 BYTE 18 , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".Ingressi
+      );
+
+      L "DB_221_Inverters"."Raffreddamento_2_NTO_+A2.2-73K1".Ingressi.RunningHZ;
+      ITD;
+      DTR;
+      T #tmp_InRunningHz;
+
+      CALL "Fc_802_Convertor"
+      (  IN                          := #tmp_InRunningHz , 
+         HI_IN                       := 5000.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 1500 , 
+         LO_OUT                      := 0 , 
+         OUT                         := #tmp_OutRunningRPM , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      L #tmp_OutRunningRPM;
+      ITD;
+      DTR;
+      ABS;
+      RND;
+      T "DB_215_DatiDiLavoro".dbw_VelocitàRaff2_NTO;
+NETWORK
+TITLE = Inverter scaletta vasca acqua +B2.11-222K1
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_215_DatiDiLavoro".dbd_SetVelocitàScaletta_VA , 
+         HI_IN                       := 739.2 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 5000 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".Uscite.Set_Frequenza , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      U "mScalettaManAv_VA";
+      O "mScalettaAuto_VA";
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P25;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P26;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Cancello;
+      UN "mScalettaManInd_VA";
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StartGoodDrive;
+
+      U "mScalettaManInd_VA";
+      UN #tmp_ResetGoodDrive;
+      = #tmp_InversioneGoodDrive;
+
+//      UN    "mScalettaManAv_VA"
+//      UN    "mScalettaAuto_VA"
+//      UN    "mScalettaManInd_VA"
+      UN #tmp_ResetGoodDrive;
+      UN #tmp_StartGoodDrive;
+      UN #tmp_InversioneGoodDrive;
+      = #tmp_StopGoodDrive;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_ResetGoodDrive , 
+         Enable_2                    := #tmp_StopGoodDrive , 
+         Enable_3                    := #tmp_StartGoodDrive , 
+         Enable_4                    := #tmp_InversioneGoodDrive , 
+         Enable_5                    := false , 
+         Enable_6                    := false , 
+         Enable_7                    := false , 
+         Enable_8                    := false , 
+         Enable_9                    := false , 
+         Enable_10                   := false , 
+         Value_1                     := 7 , 
+         Value_2                     := 5 , 
+         Value_3                     := 1 , 
+         Value_4                     := 2 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".Uscite.Comandi
+      );
+
+//Decodifica stato inverter
+      L "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".Ingressi.Stato;
+      L 1;
+      ==I;
+      = "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".DecodStati.Avanti_Run;
+
+      L "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".Ingressi.Stato;
+      L 2;
+      ==I;
+      = "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".DecodStati.Indietro_Run;
+
+      U(;
+      L "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".Ingressi.Stato;
+      L 3;
+      ==I;
+      );
+      O(;
+      L "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".Ingressi.Stato;
+      L 5;
+      ==I;
+      );
+      = "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".DecodStati.Fermo;
+
+      L "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".Ingressi.Stato;
+      L 4;
+      ==I;
+      = "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".DecodStati.Fault;
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".Uscite , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := P#A3600.0 BYTE 18
+      );
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := P#E3600.0 BYTE 18 , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_221_Inverters"."Scaletta_VA_+B2.11-222K1".Ingressi
+      );
+
+NETWORK
+TITLE = Inverter agitatore acqua +B2.11-224K1
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_215_DatiDiLavoro".dbd_SetVelAgitatori_VA , 
+         HI_IN                       := 960.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 5000 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Uscite.Set_Frequenza , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      U "mStartAgitatore_VA";
+      UN #tmp_ResetGoodDrive;
+      UN #tmp_InversioneGoodDrive;
+      = #tmp_StartGoodDrive;
+
+      UN #tmp_StartGoodDrive;
+      UN #tmp_InversioneGoodDrive;
+      UN #tmp_ResetGoodDrive;
+      = #tmp_StopGoodDrive;
+
+      CALL "FC_819_Switch10Int"
+      (  Enable_1                    := #tmp_ResetGoodDrive , 
+         Enable_2                    := #tmp_StopGoodDrive , 
+         Enable_3                    := #tmp_StartGoodDrive , 
+         Enable_4                    := #tmp_InversioneGoodDrive , 
+         Enable_5                    := false , 
+         Enable_6                    := false , 
+         Enable_7                    := false , 
+         Enable_8                    := false , 
+         Enable_9                    := false , 
+         Enable_10                   := false , 
+         Value_1                     := 7 , 
+         Value_2                     := 5 , 
+         Value_3                     := 1 , 
+         Value_4                     := 2 , 
+         Value_5                     := 0 , 
+         Value_6                     := 0 , 
+         Value_7                     := 0 , 
+         Value_8                     := 0 , 
+         Value_9                     := 0 , 
+         Value_10                    := 0 , 
+         Value                       := "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Uscite.Comandi
+      );
+
+//Decodifica stato inverter
+      L "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Ingressi.Stato;
+      L 1;
+      ==I;
+      = "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".DecodStati.Avanti_Run;
+
+      L "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Ingressi.Stato;
+      L 2;
+      ==I;
+      = "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".DecodStati.Indietro_Run;
+
+      U(;
+      L "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Ingressi.Stato;
+      L 3;
+      ==I;
+      );
+      O(;
+      L "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Ingressi.Stato;
+      L 5;
+      ==I;
+      );
+      = "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".DecodStati.Fermo;
+
+      L "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Ingressi.Stato;
+      L 4;
+      ==I;
+      = "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".DecodStati.Fault;
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Uscite , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := P#A3700.0 BYTE 18
+      );
+
+      CALL BLKMOV
+      {blk_type := 'Variant'}
+      (  SRCBLK                      := P#E3700.0 BYTE 18 , 
+         RET_VAL                     := #tmp_Int , 
+         DSTBLK                      := "DB_221_Inverters"."Agitatore_VA_+B2.11-224K1".Ingressi
+      );
+
+
+NETWORK
+TITLE = Inverter nastro di scarico +A2.2-74K1
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_SC , 
+         HI_IN                       := 483.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 16384 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.Speed_Setpoint , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+
+// Signals always TRUE
+      SET;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Do_not_disable_RFG;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Enable_RFG;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Enable_setpoint;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Control_via_PLC;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Enable_Operation;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.OFF2;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.OFF3;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Control_via_PLC;
+
+// Signals always FALSE
+
+      CLR;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Reserved_Bit_8;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Reserved_Bit_9;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.MOP_up;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.MOP_down;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Reserved_Bit_15;
+
+// Fault acknowledge
+      U "mResetAllarmi_NTO";
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.Acknowledge;
+
+// Start
+      U "mNastroAuto_SC";
+      O "mNastroMan_SC";
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P25;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P26;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Cancello;
+      = "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send.STW_1.ON_OFF1;
+
+// Write: Send data
+
+      CALL DPWR_DAT
+      {ptr_type := 'Variant', laddr_type := 'HW_IO'}
+      (  LADDR                       := "c0295-02h-74k1~Interfaccia_PROFINET~Telegramma_standard_1" , 
+         RECORD                      := "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Send , 
+         RET_VAL                     := #tmp_Int
+      );
+
+// Read: Recive data
+      CALL DPRD_DAT
+      {ptr_type := 'Variant', laddr_type := 'HW_IO'}
+      (  LADDR                       := "c0295-02h-74k1~Interfaccia_PROFINET~Telegramma_standard_1" , 
+         RET_VAL                     := #tmp_Int , 
+         RECORD                      := "DB_221_Inverters"."NastroScarico_+A2.2-74K1".Receive
+      );
+
+END_FUNCTION
+

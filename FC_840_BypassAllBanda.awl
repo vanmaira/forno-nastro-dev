@@ -1,0 +1,100 @@
+﻿FUNCTION "FC_840_BypassAllBanda" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      I_SP : Real;
+      I_PV : Real;
+      I_ScanTime : Time;
+      I_MinRidDelta : Real;   // Minima riduzione di delta temperatura
+      I_Conteggio1S : Bool;
+      I_BandaSup : Bool;
+      I_BandaInf : Bool;
+   END_VAR
+
+   VAR_IN_OUT 
+      IO_SP_Old : Real;
+      IO_Delta_Old : Real;
+      IO_T_ParzialeScan : Time;
+      IO_BypassAttivo : Bool;
+   END_VAR
+
+   VAR_TEMP 
+      tmp_SetModificato : Bool;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Abilitazione bypass
+      CLR;
+      = #tmp_SetModificato;
+
+      L #I_SP;
+      L #IO_SP_Old;
+      <>R;
+      SPBN M001;
+      S #IO_BypassAttivo;
+      = #tmp_SetModificato;
+
+      L #I_SP;
+      L #I_PV;
+      -R;
+      ABS;
+      T #IO_Delta_Old;
+
+M001:      NOP 0;
+NETWORK
+TITLE = Carica tempo
+      U #tmp_SetModificato;
+      ON #IO_BypassAttivo;
+      SPBN M004;
+      L #I_ScanTime;
+      T #IO_T_ParzialeScan;
+M004:      NOP 0;
+NETWORK
+TITLE = Verifica Delta Temperatura 
+      U #IO_BypassAttivo;
+      U #I_Conteggio1S;
+      SPBN M002;
+      L #IO_T_ParzialeScan;
+      L DINT#0;
+      <=D;
+      SPB M002;
+      TAK;
+      L T#1S;
+      -D;
+      T #IO_T_ParzialeScan;
+M002:      NOP 0;
+
+      U(;
+      L #IO_T_ParzialeScan;
+      L DINT#0;
+      <=D;
+      );
+      U #IO_BypassAttivo;
+      SPBN M003;
+      L #I_SP;
+      L #I_PV;
+      -R;
+      ABS;
+      L #IO_Delta_Old;
+      >=R;
+      R #IO_BypassAttivo;
+      TAK;
+      T #IO_Delta_Old;
+
+      L #I_ScanTime;
+      T #IO_T_ParzialeScan;
+M003:      NOP 0;
+
+NETWORK
+TITLE = Banda raggiunta
+      UN #I_BandaSup;
+      UN #I_BandaInf;
+      R #IO_BypassAttivo;
+NETWORK
+TITLE = Setpoint old
+      L #I_SP;
+      T #IO_SP_Old;
+END_FUNCTION
+

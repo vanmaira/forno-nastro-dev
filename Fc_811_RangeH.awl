@@ -1,0 +1,90 @@
+﻿FUNCTION "Fc_811_RangeH" : Void
+TITLE = Band controll between a PV and a SP
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      SP : Real;   // Setpoint
+      PV : Real;   // Valore di processo
+      BS : Real;   // Valore banda superiore
+      BI : Real;   // Valore banda inferiore
+      HS : Real;   // Valore isteresi per banda superiore
+      HI : Real;   // Valore isteresi per banda inferiore
+   END_VAR
+
+   VAR_IN_OUT 
+      b_BS : Bool;   // Superata banda superiore
+      b_BI : Bool;   // Superata banda inferiore
+   END_VAR
+
+   VAR_TEMP 
+      SBS : Real;
+      RBS : Real;
+      SBI : Real;
+      RBI : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Calcolo banda superiore con isteresi
+      L #BS;
+      L #HS;
+      +R;
+      T #SBS;
+
+      L #BS;
+      L #HS;
+      -R;
+      T #RBS;
+NETWORK
+TITLE = Control high band
+      L #PV;
+      L #SP;
+      >=R;
+      SPBN M001;
+      -R;
+      ABS;//per numeri negativi
+      L #SBS;
+      >=R;
+      S #b_BS;
+M001:      NOP 0;
+
+      L #PV;
+      L #SP;
+      -R;
+      L #RBS;
+      <=R;
+      R #b_BS;
+NETWORK
+TITLE = Calcolo banda inferiore con isteresi
+      L #BI;
+      L #HI;
+      +R;
+      T #SBI;
+
+      L #BI;
+      L #HI;
+      -R;
+      T #RBI;
+NETWORK
+TITLE = Control low band
+//  Band control  
+      L #PV;
+      L #SP;
+      <=R;
+      SPBN M003;
+      -R;
+      ABS;//per numeri negativi
+      L #SBI;
+      >=R;
+      S #b_BI;
+M003:      NOP 0;
+
+      L #SP;
+      L #PV;
+      -R;
+      L #RBI;
+      <=R;
+      R #b_BI;
+END_FUNCTION
+

@@ -1,0 +1,218 @@
+﻿FUNCTION "FC_234_Riscaldo_NTO" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Abilitazione riscaldo e ventole
+      U "eSel_Riscaldo_NTO";
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z1_NTO;
+      L 300.0;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z2_NTO;
+      L 300.0;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z3_NTO;
+      L 300.0;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z4_NTO;
+      L 300.0;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z5_NTO;
+      L 300.0;
+      >R;
+      );
+      O(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z6_NTO;
+      L 300.0;
+      >R;
+      );
+      = "aVentoleZC_NTO";
+NETWORK
+TITLE = Abiltiazione riscaldo
+      U "eSel_Riscaldo_NTO";
+      U "aVentoleZC_NTO";
+      UN "DB_210_Allarmi".allarmi._00;
+      UN "DB_210_Allarmi".allarmi._0I;
+      UN "DB_210_Allarmi".allarmi._MZ;
+      UN "DB_210_Allarmi".allarmi._N0;
+      UN "DB_210_Allarmi".allarmi._N6;
+      UN "DB_210_Allarmi".allarmi._N7;
+      UN "DB_210_Allarmi".allarmi._ND;
+      UN "DB_210_Allarmi".allarmi._NE;
+      UN "DB_210_Allarmi".allarmi._NK;
+      UN "DB_210_Allarmi".allarmi._NL;
+      UN "DB_210_Allarmi".allarmi._NR;
+      UN "DB_210_Allarmi".allarmi._NS;
+      UN "DB_210_Allarmi".allarmi._NY;
+      UN "DB_210_Allarmi".allarmi._NZ;
+      = "mAbilitaRiscaldo_NTO";
+NETWORK
+TITLE = Riscaldo Z1
+      U "mAbilitaRiscaldo_NTO";
+      UN "DB_210_Allarmi".allarmi._JZ;
+      UN "DB_210_Allarmi".allarmi._MX;
+      UN "DB_210_Allarmi".allarmi._MY;
+      UN "DB_210_Allarmi".allarmi._MZ;
+      UN "DB_210_Allarmi".allarmi._N0;
+      UN "DB_210_Allarmi".allarmi._KU;
+      = "mAbRiscaldo_Z1_NTO";
+
+      U "mAbRiscaldo_Z1_NTO";
+      L s5t#5s;
+      SA "tAbRiscaldo_Z1_NTO";
+
+      U "tAbRiscaldo_Z1_NTO";
+      = "aAlim_Riscaldo_Z1_NTO";
+
+      U "mAbRiscaldo_Z1_NTO";
+      L S5T#5S;
+      SE "tEnRiscalo_Z1_NTO";
+
+      U "tEnRiscalo_Z1_NTO";
+      U "DB_218_PID".PULSEGEN_Z1_NTO.QPOS_P;
+      = "aEnable_SCR_Z1_NTO";
+NETWORK
+TITLE = Riscaldo Z2
+//Start SCR
+      U "mAbilitaRiscaldo_NTO";
+      UN "DB_210_Allarmi".allarmi._K0;
+      UN "DB_210_Allarmi".allarmi._N4;
+      UN "DB_210_Allarmi".allarmi._N5;
+      UN "DB_210_Allarmi".allarmi._N6;
+      UN "DB_210_Allarmi".allarmi._N7;
+      UN "DB_210_Allarmi".allarmi._KV;
+      = "mAbRiscaldo_Z2_NTO";
+
+      U "mAbRiscaldo_Z2_NTO";
+      L s5t#5s;
+      SA "tAbRiscaldo_Z2_NTO";
+
+      U "tAbRiscaldo_Z2_NTO";
+      = "aAlim_Riscaldo_Z2_NTO";
+
+      U "mAbRiscaldo_Z2_NTO";
+      L S5T#5S;
+      SE "tEnRiscalo_Z2_NTO";
+
+      U "tEnRiscalo_Z2_NTO";
+      U "DB_218_PID".PULSEGEN_Z2_NTO.QPOS_P;
+      = "aEnable_SCR_Z2_NTO";
+NETWORK
+TITLE = Riscaldo Z3
+//Start SCR
+      U "mAbilitaRiscaldo_NTO";
+      UN "DB_210_Allarmi".allarmi._K1;
+      UN "DB_210_Allarmi".allarmi._NB;
+      UN "DB_210_Allarmi".allarmi._NC;
+      UN "DB_210_Allarmi".allarmi._ND;
+      UN "DB_210_Allarmi".allarmi._NE;
+      UN "DB_210_Allarmi".allarmi._KW;
+      = "mAbRiscaldo_Z3_NTO";
+
+      U "mAbRiscaldo_Z3_NTO";
+      L s5t#5s;
+      SA "tAbRiscaldo_Z3_NTO";
+
+      U "tAbRiscaldo_Z3_NTO";
+      = "aAlim_Riscaldo_Z3_NTO";
+
+      U "mAbRiscaldo_Z3_NTO";
+      L S5T#5S;
+      SE "tEnRiscalo_Z3_NTO";
+
+      U "tEnRiscalo_Z3_NTO";
+      U "DB_218_PID".PULSEGEN_Z3_NTO.QPOS_P;
+      = "aEnable_SCR_Z3_NTO";
+NETWORK
+TITLE = Riscaldo Z4
+//Start SCR
+      U "mAbilitaRiscaldo_NTO";
+      UN "DB_210_Allarmi".allarmi._K2;
+      UN "DB_210_Allarmi".allarmi._NI;
+      UN "DB_210_Allarmi".allarmi._NJ;
+      UN "DB_210_Allarmi".allarmi._NK;
+      UN "DB_210_Allarmi".allarmi._NL;
+      UN "DB_210_Allarmi".allarmi._NJ;
+      UN "DB_210_Allarmi".allarmi._KX;
+      = "mAbRiscaldo_Z4_NTO";
+
+      U "mAbRiscaldo_Z4_NTO";
+      L s5t#5s;
+      SA "tAbRiscaldo_Z4_NTO";
+
+      U "tAbRiscaldo_Z4_NTO";
+      = "aAlim_Riscaldo_Z4_NTO";
+
+      U "mAbRiscaldo_Z4_NTO";
+      L S5T#5S;
+      SE "tEnRiscalo_Z4_NTO";
+
+      U "tEnRiscalo_Z4_NTO";
+      U "DB_218_PID".PULSEGEN_Z4_NTO.QPOS_P;
+      = "aEnable_SCR_Z4_NTO";
+NETWORK
+TITLE = Riscaldo Z5
+//Start SCR
+      U "mAbilitaRiscaldo_NTO";
+      UN "DB_210_Allarmi".allarmi._K3;
+      UN "DB_210_Allarmi".allarmi._NP;
+      UN "DB_210_Allarmi".allarmi._NQ;
+      UN "DB_210_Allarmi".allarmi._NR;
+      UN "DB_210_Allarmi".allarmi._NS;
+      UN "DB_210_Allarmi".allarmi._NQ;
+      UN "DB_210_Allarmi".allarmi._KY;
+      = "mAbRiscaldo_Z5_NTO";
+
+      U "mAbRiscaldo_Z5_NTO";
+      L s5t#5s;
+      SA "tAbRiscaldo_Z5_NTO";
+
+      U "tAbRiscaldo_Z5_NTO";
+      = "aAlim_Riscaldo_Z5_NTO";
+
+      U "mAbRiscaldo_Z5_NTO";
+      L S5T#5S;
+      SE "tEnRiscalo_Z5_NTO";
+
+      U "tEnRiscalo_Z5_NTO";
+      U "DB_218_PID".PULSEGEN_Z5_NTO.QPOS_P;
+      = "aEnable_SCR_Z5_NTO";
+NETWORK
+TITLE = Riscaldo Z6
+//Start SCR
+      U "mAbilitaRiscaldo_NTO";
+      UN "DB_210_Allarmi".allarmi._K4;
+      UN "DB_210_Allarmi".allarmi._NW;
+      UN "DB_210_Allarmi".allarmi._NX;
+      UN "DB_210_Allarmi".allarmi._NY;
+      UN "DB_210_Allarmi".allarmi._NZ;
+      UN "DB_210_Allarmi".allarmi._NX;
+      UN "DB_210_Allarmi".allarmi._KZ;
+      = "mAbRiscaldo_Z6_NTO";
+
+      U "mAbRiscaldo_Z6_NTO";
+      L s5t#5s;
+      SA "tAbRiscaldo_Z6_NTO";
+
+      U "tAbRiscaldo_Z6_NTO";
+      = "aAlim_Riscaldo_Z6_NTO";
+
+      U "mAbRiscaldo_Z6_NTO";
+      L S5T#5S;
+      SE "tEnRiscalo_Z6_NTO";
+
+      U "tEnRiscalo_Z6_NTO";
+      U "DB_218_PID".PULSEGEN_Z6_NTO.QPOS_P;
+      = "aEnable_SCR_Z6_NTO";
+END_FUNCTION
+

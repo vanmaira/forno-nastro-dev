@@ -1,0 +1,49 @@
+﻿FUNCTION "FC_251_ScalScar" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Stop scaletta scarico
+      O "DB_210_Allarmi".allarmi._00;
+      O "DB_210_Allarmi".allarmi._0I;
+      O "DB_210_Allarmi".allarmi._LM;
+      O "DB_210_Allarmi".allarmi._LN;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M2;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M3;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M4;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M5;
+      = "mStopScalettaScarico";
+NETWORK
+TITLE = Scaletta automatico
+      U "t_StartMovimenti";
+      O "mAvvioAuto_NS";
+      O "mAvvioAutoScal_VA";
+      U "eSel_AutoManPC";
+      U "eFc_NastroScarico_Ind_NTO";
+      UN "eFc_NastroScarico_Av_NTO";
+//      U     "mVibrInLinea_NTO"
+      S "mScalScaricoAuto";
+
+      ON "ePul_Movimenti_Stop";
+      O "ePul_Stop_Produzione";
+      O "mStopScalettaScarico";
+      ON "mNastroScaricoIndietro_NTO";
+      O "mNastroScaricoAvanti_NTO";
+      O "eSel_ScalScar_Avanti";
+      R "mScalScaricoAuto";
+NETWORK
+TITLE = Scaletta manuale
+      U "eSel_ScalScar_Avanti";
+      UN "mStopScalettaScarico";
+      = "mScalScaricoMan";
+NETWORK
+TITLE = Comando usita
+      U "mScalScaricoAuto";
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P25;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P26;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Cancello;
+      O "mScalScaricoMan";
+      = "aScalettaScarPezzi";
+END_FUNCTION
+

@@ -1,0 +1,176 @@
+﻿FUNCTION "FC_380_Vibratori_Scambi" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_Int : Int;
+      tmp_bool : Bool;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Stop vibratori carico HTO
+      U "DB_210_Allarmi".allarmi._00;
+      O "DB_210_Allarmi".allarmi._0I;
+      O "DB_210_Allarmi".allarmi._51;
+      O "DB_210_Allarmi".allarmi._7A;
+      O "DB_300_DatiDaSafety".dbx_Allarme_91;
+      O "DB_300_DatiDaSafety".dbx_Allarme_92;
+      = "mStopVibratoriCarico_HTO";
+NETWORK
+TITLE = Vibratore carico HTO
+//Comando manuale vibratore
+      U "eSel_Vibratore1Car_Man";
+      UN "eSel_Auto/Man_HTO";
+      UN "eSel_AutoManPC";
+      UN "mStopVibratoriCarico_HTO";
+      = "mStartVib1_CarMan_HTO";
+
+//Comando automatico vibratore
+      U "t_StartMovimenti";
+      S "mStartVib1_CarAuto_HTO";
+
+      UN "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      O "eSel_Vibratore1Car_Man";
+      ON "mNastroAuto_HTO";
+      ON "ePul_Movimenti_Stop";
+      O "ePul_Stop_Produzione";
+      O "mStopVibratoriCarico_HTO";
+      R "mStartVib1_CarAuto_HTO";
+
+//Comando start vibratore
+      U "mStartVib1_CarMan_HTO";
+      O "mStartVib1_CarAuto_HTO";
+      UN "mStopVibratoriCarico_HTO";
+      = "aVibro1_Carico_HTO";
+
+      CALL "Fc_802_Convertor"
+      (  IN                          := "DB_215_DatiDiLavoro".dbd_SetVibratoreCarico_HTO , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 27648 , 
+         LO_OUT                      := 0 , 
+         OUT                         := "aw_Velocità_Vibro1Carico_HTO" , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_bool
+      );
+NETWORK
+TITLE = Vibratore carico WCF 2
+//Stop vibratore
+      U "DB_210_Allarmi".allarmi._00;
+      O "DB_210_Allarmi".allarmi._0I;
+      O "DB_210_Allarmi".allarmi._AC;
+      O "DB_210_Allarmi".allarmi._AD;
+      O "DB_210_Allarmi".allarmi._AE;
+      O "DB_300_DatiDaSafety".dbx_Allarme_93;
+      O "DB_300_DatiDaSafety".dbx_Allarme_94;
+      = "mStopVibratoriCarico_WCF2";
+
+//Comando manuale vibratore
+      UN "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      UN "eSel_VibratoreCarWCF2_Auto";
+      UN "mStopVibratoriCarico_WCF2";
+      = "mStartVib_CarMan_WCF2";
+
+//Comando automatico vibratore
+      U "t_StartMovimenti";
+      S "mStartVib_CarAuto_WCF2";
+
+      UN "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      ON "ePul_Movimenti_Stop";
+      O "ePul_Stop_Produzione";
+      ON "eSel_VibratoreCarWCF2_Auto";
+      ON "DB_227_WCF2".Da_Lavatrice_WCF2.dbx_AvanzamentoAttivo;
+      O "mStopVibratoriCarico_WCF2";
+      R "mStartVib_CarAuto_WCF2";
+
+      U "mStartVib_CarAuto_WCF2";
+      L S5T#5S;
+      SE "tStartVib_CarAuto_WCF2";
+NETWORK
+TITLE = Vibratore carico NTO
+//Stop vibratore
+      U "DB_210_Allarmi".allarmi._00;
+      O "DB_210_Allarmi".allarmi._0I;
+      O "DB_210_Allarmi".allarmi._L1;
+      O "DB_210_Allarmi".allarmi._L2;
+      O "DB_210_Allarmi".allarmi._IR;
+      O "DB_210_Allarmi".allarmi._M0;
+      O "DB_210_Allarmi".allarmi._M1;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M0;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M1;
+      = "mStopVibratoriCarico_NTO";
+
+//Comando manuale vibratore
+      UN "eSel_VibratoreCarNTO_Auto";
+      UN "eSel_Auto/Man_HTO";
+      UN "mStopVibratoriCarico_NTO";
+      = "mStartVib_CarMan_NTO";
+
+//Posizione vibratore
+      U "t_StartMovimenti";
+      U "eSel_Auto/Man_HTO";
+      U "eSel_AutoManPC";
+      U "eFc_VibCaricoForno_InLinea_NTO";
+      UN "DB_300_DatiDaSafety".dbx_Fc_VibCaricoForno_Ruotato90_NTO;
+      S "mVibrInLinea_NTO";
+
+      U "t_StartMovimenti";
+      U "eSel_Auto/Man_HTO";
+      U "eSel_AutoManPC";
+      U "DB_300_DatiDaSafety".dbx_Fc_VibCaricoForno_Ruotato90_NTO;
+      UN "eFc_VibCaricoForno_InLinea_NTO";
+      S "mVibrRuotato90_NTO";
+
+//Spostamento vibratore in fase di utilizzo
+      U "mVibrInLinea_NTO";
+      UN "eFc_VibCaricoForno_InLinea_NTO";
+      L s5t#2S;
+      SE "tVibrNonInLinea_NTO";
+      U "tVibrNonInLinea_NTO";
+      R "mVibrInLinea_NTO";
+      = "mAll_VibratoreNonInLinea_NTO";
+
+      U "mVibrRuotato90_NTO";
+      UN "DB_300_DatiDaSafety".dbx_Fc_VibCaricoForno_Ruotato90_NTO;
+      L s5t#2S;
+      SE "tVibrNonRuotato_NTO";
+      U "tVibrNonRuotato_NTO";
+      R "mVibrRuotato90_NTO";
+      = "mAll_VibratoreNonRuotato90_NTO";
+
+//Comando automatico vibratore
+      U "t_StartMovimenti";
+      S "mStartVib_CarAuto_NTO";
+
+      UN "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      ON "eSel_VibratoreCarNTO_Auto";
+      ON "ePul_Movimenti_Stop";
+      O "ePul_Stop_Produzione";
+      R "mVibrRuotato90_NTO";
+      R "mVibrInLinea_NTO";
+
+      UN "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      ON "eSel_VibratoreCarNTO_Auto";
+      O "ePul_Stop_Produzione";
+      ON "ePul_Movimenti_Stop";
+      O(;
+      U "mVibrInLinea_NTO";
+      UN "mNastroAuto_NTO";
+      );
+      O "mStopVibratoriCarico_NTO";
+      R "mStartVib_CarAuto_NTO";
+
+      U "mStartVib_CarAuto_NTO";
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P25;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Scar_P26;
+      UN "DB_300_DatiDaSafety".dbx_IntBloccoMov_Cancello;
+      L S5T#5S;
+      SE "tStartVib_CarAuto_NTO";
+END_FUNCTION
+

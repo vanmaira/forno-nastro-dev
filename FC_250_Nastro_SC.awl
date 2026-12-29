@@ -1,0 +1,109 @@
+﻿FUNCTION "FC_250_Nastro_SC" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Allarmi per stop nastro
+      O "DB_210_Allarmi".allarmi._00;
+      O "DB_210_Allarmi".allarmi._0I;
+
+      O "DB_210_Allarmi".allarmi._PP;
+      O "DB_210_Allarmi".allarmi._PQ;
+      O "DB_210_Allarmi".allarmi._QY;
+      O "DB_210_Allarmi".allarmi._M4;
+//      O     "DB_300_DatiDaSafety".dbx_Allarme_M2
+      O "DB_300_DatiDaSafety".dbx_Allarme_M3;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M4;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M5;
+      ON "DB_300_DatiDaSafety".dbx_CmdUscitaMovimenti_NTO;
+      = "mStopNastro_SC";
+NETWORK
+TITLE = Posizione nastro di scarico
+      U "t_StartMovimenti";
+      O "mAvvioAuto_NS";
+      O "mAvvioAutoScal_VA";
+      U "eFc_NastroScarico_Ind_NTO";
+      UN "eFc_NastroScarico_Av_NTO";
+      UN "eSel_Nastro_Man_SC";
+      S "mNastroScaricoIndietro_NTO";
+      R "mNastroScaricoAvanti_NTO";
+
+      U "t_StartMovimenti";
+      O "mAvvioAuto_NS";
+      O "mAvvioAutoScal_VA";
+      U "eFc_NastroScarico_Av_NTO";
+      UN "eFc_NastroScarico_Ind_NTO";
+      UN "eSel_Nastro_Man_SC";
+      S "mNastroScaricoAvanti_NTO";
+      R "mNastroScaricoIndietro_NTO";
+
+      UN "DB_210_Allarmi".allarmi._M3;
+      = "aEv_TrasNastroScar_NTO";
+NETWORK
+TITLE = Scambio al volo
+      U "mNastroScaricoIndietro_NTO";
+      U "mNastroAuto_SC";
+      UN "eFc_NastroScarico_Ind_NTO";
+      U "eFc_NastroScarico_Av_NTO";
+      FP "mFpt_NastroScaricoAvanti_NTO";
+      S "mAvvioAutoScal_VA";
+
+      U "mNastroScaricoAvanti_NTO";
+      U "mScalettaAuto_VA";
+      UN "eFc_NastroScarico_Av_NTO";
+      U "eFc_NastroScarico_Ind_NTO";
+      FP "mFpt_NastroScaricoIndietro_NTO";
+      S "mAvvioAuto_NS";
+
+      U "mAvvioAutoScal_VA";
+      O "mAvvioAuto_NS";
+      L s5t#5s;
+      SE "tResetAvvii_Auto";
+
+      U "tResetAvvii_Auto";
+      R "mAvvioAutoScal_VA";
+      R "mAvvioAuto_NS";
+NETWORK
+TITLE = Scaletta automatico
+      U "t_StartMovimenti";
+      O "mAvvioAuto_NS";
+      O "mAvvioAutoScal_VA";
+      U "eSel_AutoManPC";
+      U "eFc_NastroScarico_Ind_NTO";
+      UN "eFc_NastroScarico_Av_NTO";
+//      U     "mVibrInLinea_NTO"
+      S "mNastroAuto_SC";
+      R "mScalettaAuto_VA";
+
+      ON "ePul_Movimenti_Stop";
+      O "ePul_Stop_Produzione";
+      O "mStopNastro_SC";
+      O "eSel_Nastro_Man_SC";
+      ON "mNastroScaricoIndietro_NTO";
+      O "mNastroScaricoAvanti_NTO";
+      ON "mScalScaricoAuto";
+      R "mNastroAuto_SC";
+
+      U "mNastroScaricoIndietro_NTO";
+      UN "eFc_NastroScarico_Ind_NTO";
+      L s5t#15s;
+      SE "tNastroDiScaricoInd_NTO";
+      U "tNastroDiScaricoInd_NTO";
+      R "mNastroScaricoIndietro_NTO";
+      = "mAll_NastroScaricoIndietro_NTO";
+
+      U "mNastroScaricoAvanti_NTO";
+      UN "eFc_NastroScarico_Av_NTO";
+      L s5t#15s;
+      SE "tNastroDiScaricoAv_NTO";
+      U "tNastroDiScaricoAv_NTO";
+      R "mNastroScaricoAvanti_NTO";
+      = "mAll_NastroScaricoAvanti_NTO";
+NETWORK
+TITLE = Scaletta manuale avanti indietro
+      U "eSel_Nastro_Man_SC";
+      UN "mStopNastro_SC";
+      = "mNastroMan_SC";
+END_FUNCTION
+

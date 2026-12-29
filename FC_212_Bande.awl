@@ -1,0 +1,1645 @@
+﻿FUNCTION "FC_212_Bande" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_Bool : Bool;
+      tmp_Sup_RaffVO : Bool;
+      tmp_Inf_RaffVO : Bool;
+      tmp_Sup_RaffVA : Bool;
+      tmp_Inf_RaffVa : Bool;
+      tmp_Real_IOLINK : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Banda ammoniaca Z3
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetFlussoNH3_Z3 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlussoNH3_Z3_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAlta_FlNH3_Z3_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaAlta_FlNH3_Z3_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_FlNH3_Z3_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_B_Bassa_FlNH3_Z3_HTO
+      );
+NETWORK
+TITLE = Banda ammoniaca Z5
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetFlussoNH3_Z5 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlussoNH3_Z5_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAlta_FlNH3_Z5_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaAlta_FlNH3_Z5_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_FlNH3_Z5_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_B_Bassa_FlNH3_Z5_HTO
+      );
+NETWORK
+TITLE = Sovratemperatura asciugatura nastro HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Sovratemp_ASCNastro_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_SovratempASCNastro_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_Sovratemp_ASC_Nastro_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Sovratemperatura canale Z1 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Sovratemp_H2O_Canale1_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_TempH2O_Canale_Z1_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_Sovratemp_Canale_Z1_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Sovratemperatura canale Z2 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Sovratemp_H2O_Canale2_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_TempH2O_Canale_Z2_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_Sovratemp_Canale_Z2_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Banda velocità nastro HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_HTO , 
+         PV                          := "DB_800_Conteggio_HTO".Velocità , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaBassaVelNastro_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaVelNastro_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_VelNastro_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_B_Bassa_VelNastro_HTO
+      );
+NETWORK
+TITLE = Banda temperatura 1 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z1_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z1_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z1_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z1_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z1_HTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_HTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z1_HTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z1_HTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z1_HTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z1_HTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_HTO_Z1.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_HTO_Z1.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_HTO_Z1.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_HTO_Z1.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Banda temperatura 2 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z2_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z2_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z2_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z2_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z2_HTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_HTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z2_HTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z2_HTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z2_HTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z2_HTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_HTO_Z2.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_HTO_Z2.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_HTO_Z2.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_HTO_Z2.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Banda temperatura 3 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z3_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z3_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z3_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z3_HTO
+      );
+
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_HTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z3_HTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z3_HTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z3_HTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_HTO_Z3.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_HTO_Z3.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_HTO_Z3.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_HTO_Z3.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Banda temperatura 4 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z4_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z4_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z4_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z4_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z4_HTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_HTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z4_HTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z4_HTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z4_HTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z4_HTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_HTO_Z4.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_HTO_Z4.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_HTO_Z4.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_HTO_Z4.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Banda temperatura 5 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z5_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z5_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z5_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z5_HTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_HTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z5_HTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z5_HTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z5_HTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_HTO_Z5.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_HTO_Z5.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_HTO_Z5.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_HTO_Z5.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Temperatura minore a 750° da regolazione Z3 HTO
+//      CALL  "Fc_811_RangeH"
+//         SP   :="DB_214_DatiSistema".dbd_TempMin750_Z3_HTO
+//         PV   :="DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO
+//         BS   :=0.0
+//         BI   :=0.0
+//         HS   :=0.0
+//         HI   :=0.0
+//         b_BS :="DB_212_Bande".dbx_TempMin750_DaReg_Z3_HTO
+//         b_BI :=#tmp_Bool
+NETWORK
+TITLE = Temperatura minore a 750° da sicurezza Z3 HTO
+//      CALL  "Fc_811_RangeH"
+//         SP   :="DB_214_DatiSistema".dbd_TempMin750_Z3_HTO
+//         PV   :="DB_215_DatiDiLavoro".dbd_TCSicZ3_HTO
+//         BS   :=0.0
+//         BI   :=0.0
+//         HS   :=0.0
+//         HI   :=0.0
+//         b_BS :="DB_212_Bande".dbx_TempMin750_DaSic_Z3_HTO
+//         b_BI :=#tmp_Bool
+NETWORK
+TITLE = Temperatura minore a 750° Z5 HTO
+//      CALL  "Fc_811_RangeH"
+//         SP   :="DB_214_DatiSistema".dbd_TempMin750_Z5_HTO
+//         PV   :="DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO
+//         BS   :=0.0
+//         BI   :=0.0
+//         HS   :=0.0
+//         HI   :=0.0
+//         b_BS :="DB_212_Bande".dbx_TempMin750_DaReg_Z5_HTO
+//         b_BI :=#tmp_Bool
+NETWORK
+TITLE = Temperatura minore a 750° da sicurezza Z5 HTO
+//      CALL  "Fc_811_RangeH"
+//         SP   :="DB_214_DatiSistema".dbd_TempMin750_Z5_HTO
+//         PV   :="DB_215_DatiDiLavoro".dbd_TCSicZ5_HTO
+//         BS   :=0.0
+//         BI   :=0.0
+//         HS   :=0.0
+//         HI   :=0.0
+//         b_BS :="DB_212_Bande".dbx_TempMin750_DaSic_Z5_HTO
+//         b_BI :=#tmp_Bool
+NETWORK
+TITLE = Vibrazione Z1 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_SetAlVibrVentola_Z1_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_VibZ1_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_Vibrazione_Z1_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Vibrazione Z2 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_SetAlVibrVentola_Z2_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_VibZ2_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_Vibrazione_Z2_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Vibrazione Z3 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_SetAlVibrVentola_Z3_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_VibZ3_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_Vibrazione_Z3_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Vibrazione Z4 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_SetAlVibrVentola_Z4_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_VibZ4_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_Vibrazione_Z4_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Vibrazione Z5 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_SetAlVibrVentola_Z5_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_VibZ5_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_Vibrazione_Z5_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Banda PC Z3 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetPotCarbZ3_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_PC_Z3_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAlta_PC_Z3_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassa_PC_Z3_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_PC_Z3_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_B_Bassa_PC_Z3_HTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetPotCarbZ3_HTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_PC_Z3_HTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandPC_Z3_HTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_B_Alta_PC_Z3_HTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_B_Bassa_PC_Z3_HTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".PC_HTO_Z3.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".PC_HTO_Z3.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".PC_HTO_Z3.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".PC_HTO_Z3.IO_BypassAttivo
+      );
+
+NETWORK
+TITLE = Banda PC Z5 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetPotCarbZ5_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_PC_Z5_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAlta_PC_Z5_HTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassa_PC_Z5_HTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_PC_Z5_HTO , 
+         b_BI                        := "DB_212_Bande".dbx_B_Bassa_PC_Z5_HTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetPotCarbZ5_HTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_PC_Z5_HTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandPC_Z5_HTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_B_Alta_PC_Z5_HTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_B_Bassa_PC_Z5_HTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".PC_HTO_Z5.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".PC_HTO_Z5.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".PC_HTO_Z5.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".PC_HTO_Z5.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Limite volts sonda Z3
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_mVoltsSondaDopoLavaggio_Z3 , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_OUT_mV_sondaO2_Z3_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_MaxmVSonda_Z3_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Limite volts sonda Z5
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_mVoltsSondaDopoLavaggio_Z5 , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_OUT_mV_sondaO2_Z5_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_MaxmVSonda_Z5_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Sovratemperatura regolazione VO
+//      CALL  "Fc_811_RangeH"
+//         SP   :="DB_214_DatiSistema".dbd_Sovratemp_VO
+//         PV   :="DB_215_DatiDiLavoro".dbd_TcReg_VO
+//         BS   :=0.0
+//         BI   :=0.0
+//         HS   :=0.0
+//         HI   :=0.0
+//         b_BS :="DB_212_Bande".dbx_SovratempReg_VO
+//         b_BI :=#tmp_Bool
+NETWORK
+TITLE = Sovratemperatura sicurezza VO
+//      CALL  "Fc_811_RangeH"
+//         SP   :="DB_214_DatiSistema".dbd_Sovratemp_VO
+//         PV   :="DB_215_DatiDiLavoro".dbd_TCSic_VO
+//         BS   :=0.0
+//         BI   :=0.0
+//         HS   :=0.0
+//         HI   :=0.0
+//         b_BS :="DB_212_Bande".dbx_SovratempSic_VO
+//         b_BI :=#tmp_Bool
+NETWORK
+TITLE = Banda temperatura VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperaturaVO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_VO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_VO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_VO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_VO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_VO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperaturaVO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_VO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBand_VO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_VO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_VO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_VO.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_VO.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_VO.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_VO.IO_BypassAttivo
+      );
+
+NETWORK
+TITLE = Start raffreddamento Z1 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z1_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaRaffZ1_HTO , 
+         BI                          := 0.0 , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_B_TempZ1HTO_Raff , 
+         b_BI                        := #tmp_Bool
+      );
+
+
+NETWORK
+TITLE = Start raffreddamento Z2 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z2_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaRaffZ2_HTO , 
+         BI                          := 0.0 , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_B_TempZ2HTO_Raff , 
+         b_BI                        := #tmp_Bool
+      );
+
+
+NETWORK
+TITLE = Start raffreddamento Z3 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaRaffZ3_HTO , 
+         BI                          := 0.0 , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_B_TempZ3HTO_Raff , 
+         b_BI                        := #tmp_Bool
+      );
+
+
+NETWORK
+TITLE = Start raffreddamento Z4 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z4_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaRaffZ4_HTO , 
+         BI                          := 0.0 , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_B_TempZ4HTO_Raff , 
+         b_BI                        := #tmp_Bool
+      );
+
+
+NETWORK
+TITLE = Start raffreddamento Z5 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaRaffZ5_HTO , 
+         BI                          := 0.0 , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_B_TempZ5HTO_Raff , 
+         b_BI                        := #tmp_Bool
+      );
+
+
+NETWORK
+TITLE = Massima potenza asciugatura nastro HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := 100.0 , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_MaxPotenzaAsc_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Temperatura arricchimento Z3 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_SetTempArricchZ3_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_TempDiArricOk_Z3_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+
+
+NETWORK
+TITLE = Temperatura arricchimento Z5 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_SetTempArricchZ5_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_TempDiArricOk_Z5_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Banda stop temperatura Z1 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_HTO , 
+         BS                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ1HTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ1HTO_Bassa
+      );
+NETWORK
+TITLE = Banda stop temperatura Z2 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_HTO , 
+         BS                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ2HTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ2HTO_Bassa
+      );
+NETWORK
+TITLE = Banda stop temperatura Z3 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_HTO , 
+         BS                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ3HTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ3HTO_Bassa
+      );
+NETWORK
+TITLE = Banda stop temperatura Z4 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_HTO , 
+         BS                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ4HTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ4HTO_Bassa
+      );
+NETWORK
+TITLE = Banda stop temperatura Z5 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_HTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_HTO , 
+         BS                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_223_Ricetta_HTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ5HTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ5HTO_Bassa
+      );
+NETWORK
+TITLE = Banda aria regolazione PC Z3 senza massflow HTO 
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetPotCarbZ3_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_PC_Z3_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAria_Z3_HTO , 
+         BI                          := 0.0 , 
+         HS                          := 0.001 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_AltaPerAriaReg_PC_Z3_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Banda aria regolazione PC Z5 senza massflow HTO 
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetPotCarbZ5_HTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_PC_Z5_HTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAria_Z5_HTO , 
+         BI                          := 0.0 , 
+         HS                          := 0.001 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_AltaPerAriaReg_PC_Z5_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Banda riscaldo VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperaturaVO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_VO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAlta_Risc_VO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassa_Risc_VO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BAltaRisc_VO , 
+         b_BI                        := "DB_212_Bande".dbx_BBassaRisc_VO
+      );
+
+      U "DB_212_Bande".dbx_BBassaRisc_VO;
+      S "mRegRiscaldo_VO";
+
+      U "DB_212_Bande".dbx_BAltaRisc_VO;
+      O "DB_212_Bande".dbx_BAltaRaff_VO;
+      R "mRegRiscaldo_VO";
+NETWORK
+TITLE = Banda raffreddamento VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperaturaVO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_VO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAlta_Raff_VO , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Sup_RaffVO , 
+         b_BI                        := #tmp_Inf_RaffVO
+      );
+
+      U #tmp_Inf_RaffVO;
+      R "DB_212_Bande".dbx_BAltaRaff_VO;
+
+      U #tmp_Sup_RaffVO;
+      S "DB_212_Bande".dbx_BAltaRaff_VO;
+NETWORK
+TITLE = Sovratemperatura canale NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Sovratemp_H2O_Canale_NTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_SovratempCanale_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_Sovratemp_Canale_NTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Banda velocità nastro NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_NTO , 
+         PV                          := "DB_803_Conteggio_NTO".Velocità , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaBassaVelNastro_NTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaVelNastro_NTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_B_Alta_VelNastro_NTO , 
+         b_BI                        := "DB_212_Bande".dbx_B_Bassa_VelNastro_NTO
+      );
+NETWORK
+TITLE = Banda temperatura regolazione  Z1 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_NTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z1_NTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z1_NTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z1_NTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z1_NTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z1_NTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_NTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z1_NTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z1_NTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z1_NTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z1_NTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_NTO_Z1.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_NTO_Z1.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_NTO_Z1.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_NTO_Z1.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Banda temperatura regolazione  Z2 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_NTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z2_NTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z2_NTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z2_NTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z2_NTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z2_NTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_NTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z2_NTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z2_NTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z2_NTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z2_NTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_NTO_Z2.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_NTO_Z2.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_NTO_Z2.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_NTO_Z2.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Banda temperatura regolazione  Z3 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_NTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z3_NTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z3_NTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z3_NTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z3_NTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z3_NTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_NTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z3_NTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z3_NTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z3_NTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z3_NTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_NTO_Z3.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_NTO_Z3.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_NTO_Z3.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_NTO_Z3.IO_BypassAttivo
+      );
+
+NETWORK
+TITLE = Banda temperatura regolazione  Z4 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_NTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z4_NTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z4_NTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z4_NTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z4_NTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z4_NTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_NTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z4_NTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z4_NTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z4_NTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z4_NTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_NTO_Z4.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_NTO_Z4.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_NTO_Z4.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_NTO_Z4.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Banda temperatura regolazione  Z5 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_NTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z5_NTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z5_NTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z5_NTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z5_NTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z5_NTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_NTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z5_NTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z5_NTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z5_NTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z5_NTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_NTO_Z5.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_NTO_Z5.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_NTO_Z5.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_NTO_Z5.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Banda temperatura regolazione  Z6 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z6_NTO , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_TcReg_Z6_NTO , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_Z6_NTO , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_Z6_NTO , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_Z6_NTO , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_Z6_NTO
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z6_NTO , 
+         I_PV                        := "DB_215_DatiDiLavoro".dbd_TcReg_Z6_NTO , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBandTemp_Z6_NTO , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_Z6_NTO , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_Z6_NTO , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_NTO_Z6.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_NTO_Z6.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_NTO_Z6.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_NTO_Z6.IO_BypassAttivo
+      );
+NETWORK
+TITLE = Banda stop temperatura Z1 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_NTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_NTO , 
+         BS                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ1NTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ1NTO_Bassa
+      );
+NETWORK
+TITLE = Banda stop temperatura Z2 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_NTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_NTO , 
+         BS                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ2NTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ2NTO_Bassa
+      );
+NETWORK
+TITLE = Banda stop temperatura Z3 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_NTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_NTO , 
+         BS                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ3NTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ3NTO_Bassa
+      );
+NETWORK
+TITLE = Banda stop temperatura Z4 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_NTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_NTO , 
+         BS                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ4NTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ4NTO_Bassa
+      );
+NETWORK
+TITLE = Banda stop temperatura Z5 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_NTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_NTO , 
+         BS                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ5NTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ5NTO_Bassa
+      );
+NETWORK
+TITLE = Banda stop temperatura Z6 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z6_NTO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z6_NTO , 
+         BS                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Alta , 
+         BI                          := "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Bassa , 
+         HS                          := 0.5 , 
+         HI                          := 0.5 , 
+         b_BS                        := "DB_212_Bande".dbx_BStop_TempZ6NTO_Alta , 
+         b_BI                        := "DB_212_Bande".dbx_BStop_TempZ6NTO_Bassa
+      );
+NETWORK
+TITLE = Sovratemperatura VA
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Sovratemp_VA , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_TemperaturaVA , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempVA , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Banda temperatura VA
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperaturaVA , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_TemperaturaVA , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAltaTemp_VA , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassaTemp_VA , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BandaAlta_VA , 
+         b_BI                        := "DB_212_Bande".dbx_BandaBassa_VA
+      );
+
+      CALL "FC_840_BypassAllBanda"
+      (  I_SP                        := "DB_215_DatiDiLavoro".dbd_SetTemperaturaVA , 
+         I_PV                        := "DB_217_ValoriAnalogici".dbd_TemperaturaVA , 
+         I_ScanTime                  := "DB_214_DatiSistema".dbd_T_ScanAb_AllBand_VA , 
+         I_MinRidDelta               := 0.0 , 
+         I_Conteggio1S               := "mFp_lock_1Hz" , 
+         I_BandaSup                  := "DB_212_Bande".dbx_BandaAlta_VA , 
+         I_BandaInf                  := "DB_212_Bande".dbx_BandaBassa_VA , 
+         IO_SP_Old                   := "DB_261_BypassAllBanda".Temp_VA.IO_SP_Old , 
+         IO_Delta_Old                := "DB_261_BypassAllBanda".Temp_VA.IO_Delta_Old , 
+         IO_T_ParzialeScan           := "DB_261_BypassAllBanda".Temp_VA.IO_T_ParzialeScan , 
+         IO_BypassAttivo             := "DB_261_BypassAllBanda".Temp_VA.IO_BypassAttivo
+      );
+
+NETWORK
+TITLE = Banda riscaldo VA
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperaturaVA , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_TemperaturaVA , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAlta_Risc_VA , 
+         BI                          := "DB_214_DatiSistema".dbd_BandaBassa_Risc_VA , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_BAltaRisc_VA , 
+         b_BI                        := "DB_212_Bande".dbx_BBassaRisc_VA
+      );
+
+      U "DB_212_Bande".dbx_BBassaRisc_VA;
+      S "mRegRiscaldo_VA";
+
+      U "DB_212_Bande".dbx_BAltaRisc_VA;
+      O "DB_212_Bande".dbx_BAltaRaff_VA;
+      R "mRegRiscaldo_VA";
+NETWORK
+TITLE = Banda raffreddamento VA
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_215_DatiDiLavoro".dbd_SetTemperaturaVA , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_TemperaturaVA , 
+         BS                          := "DB_214_DatiSistema".dbd_BandaAlta_Raff_VA , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Sup_RaffVA , 
+         b_BI                        := #tmp_Inf_RaffVa
+      );
+
+      U #tmp_Inf_RaffVa;
+      R "DB_212_Bande".dbx_BAltaRaff_VA;
+
+      U #tmp_Sup_RaffVA;
+      S "DB_212_Bande".dbx_BAltaRaff_VA;
+NETWORK
+TITLE = Minimo flusso acqua ventola Z1 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ1_HTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z1_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ1_HTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z1 HTO
+      L "DB_214_DatiSistema".VentolaZ1_HTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z1_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ1_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z2 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ2_HTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z2_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ2_HTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z2 HTO
+      L "DB_214_DatiSistema".VentolaZ2_HTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z2_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ2_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z3 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ3_HTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z3_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ3_HTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z3 HTO
+      L "DB_214_DatiSistema".VentolaZ3_HTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z3_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ3_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z4 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ4_HTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z4_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ4_HTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z4 HTO
+      L "DB_214_DatiSistema".VentolaZ4_HTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z4_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ4_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z5 HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ5_HTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z5_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ5_HTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z5 HTO
+      L "DB_214_DatiSistema".VentolaZ5_HTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z5_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ5_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z1 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ1_NTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z1_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ1_NTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z1 NTO
+      L "DB_214_DatiSistema".VentolaZ1_NTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z1_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ1_NTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z2 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ2_NTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z2_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ2_NTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z2 NTO
+      L "DB_214_DatiSistema".VentolaZ2_NTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z2_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ2_NTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z3 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ3_NTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z3_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ3_NTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z3 NTO
+      L "DB_214_DatiSistema".VentolaZ3_NTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z3_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ3_NTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z4 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ4_NTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z4_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ4_NTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z4 NTO
+      L "DB_214_DatiSistema".VentolaZ4_NTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z4_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ4_NTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z5 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ5_NTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z5_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ5_NTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z5 NTO
+      L "DB_214_DatiSistema".VentolaZ5_NTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z5_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ5_NTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua ventola Z6 NTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".VentolaZ6_NTO_W.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z6_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoVentolaZ6_NTO
+      );
+NETWORK
+TITLE = Sovratemperatura acqua ventola Z6 NTO
+      L "DB_214_DatiSistema".VentolaZ6_NTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z6_NTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaVentolaZ6_NTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minimo flusso acqua di rinvio HTO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Pr_OlioScamb1_VO.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_RulloDiRinvio_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinimoFlussoAcquaRinvio_HTO
+      );
+NETWORK
+TITLE = Sovratemperatura flusso acqua di rinvio HTO
+      L "DB_214_DatiSistema".RulloRinvio_HTO_W.dbw_SP2;
+      ITD;
+      DTR;
+      T #tmp_Real_IOLINK;
+
+      CALL "Fc_811_RangeH"
+      (  SP                          := #tmp_Real_IOLINK , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlH2O_RulloDiRinvio_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_SovratempAcquaRinvio_HTO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minima pressione olio scambiatore 1 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Pr_OlioScamb1_VO.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PROlioScambiatore1_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinPrOlioScambiatore1_VO
+      );
+NETWORK
+TITLE = Minima pressione acqua scambiatore 1 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Pr_AcquaScamb1_VO.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore1_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinPrAcquaScambiatore1_VO
+      );
+NETWORK
+TITLE = Minima pressione olio scambiatore 2 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Pr_OlioScamb2_VO.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PROlioScambiatore2_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinPrOlioScambiatore2_VO
+      );
+NETWORK
+TITLE = Minima pressione acqua scambiatore 2 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Pr_AcquaScamb2_VO.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore2_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinPrAcquaScambiatore2_VO
+      );
+NETWORK
+TITLE = Minima pressione olio velo 1 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Pr_Velo1_VO.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PRPompaVelo1_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinPrOlioVelo1_VO
+      );
+NETWORK
+TITLE = Minima pressione olio velo 2 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Pr_Velo2_VO.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PRPompaVelo2_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinPrOlioVelo2_VO
+      );
+NETWORK
+TITLE = Minima pressione olio ricircolo VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Pr_Ricircolo_VO.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PROlioPompaRicircolo_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinPrRicircolo_VO
+      );
+NETWORK
+TITLE = Minimo flusso acqua scambiatore 1 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".FlussoScambiatore1_VO.dbd_SP1 , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_FlussoScambiatore1_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinFlAcquaScamb1_VO
+      );
+NETWORK
+TITLE = Minimo flusso acqua scambiatore 2 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".FlussoScambiatore2_VO.dbd_SP1 , 
+         PV                          := "DB_215_DatiDiLavoro".dbd_FlussoScambiatore2_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinFlAcquaScamb2_VO
+      );
+NETWORK
+TITLE = Minimo flusso acqua pompa VA
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Fl_AcquaScamb_VA.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_FlAcquaRicRaff_VA , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinFlAcquaRicRaff_VA
+      );
+NETWORK
+TITLE = Pressione acqua scambiatore VA
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".Pr_AcquaDiRaffScamb_VA.dbd_SP1 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PrAcquaScambiatore_VA , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande".dbx_MinPrAcquaScambiatore_VA
+      );
+NETWORK
+TITLE = Massima pressione azoto 
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Pr_Max_Azoto , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_Pr_Azoto_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande"."dbx-_PrMaxAzoto" , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minima pressione azoto 
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Pr_Min_Azoto , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_Pr_Azoto_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande"."dbx-_PrMinAzoto"
+      );
+NETWORK
+TITLE = Massima pressione aria
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Pr_Max_Aria , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_Pr_Aria_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande"."dbx-_PrMaxAria" , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minima pressione aria
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Pr_Min_Aria , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_Pr_Aria_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande"."dbx-_PrMinAria"
+      );
+NETWORK
+TITLE = Massima pressione metano
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Pr_Max_Metano , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_Pr_Metano_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande"."dbx-_PrMaxMetano" , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minima pressione aria
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Pr_Min_Metano , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_Pr_Metano_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande"."dbx-_PrMinMetano"
+      );
+NETWORK
+TITLE = Massima pressione ammoniaca
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Pr_Max_NH3 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_Pr_Ammoniaca_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande"."dbx-_PrMaxNH3" , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Minima pressione ammoniaca
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_Pr_Min_NH3 , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_Pr_Ammoniaca_HTO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := #tmp_Bool , 
+         b_BI                        := "DB_212_Bande"."dbx-_PrMinNH3"
+      );
+NETWORK
+TITLE = Massima pressione ricircolo VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_MaxPr_Ric_VO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PROlioPompaRicircolo_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_MaxPr_Ric_VO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Massima pressione velo basso VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_MaxPr_VeloBasso_VO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PRPompaVelo1_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_MaxPr_VeloBasso_VO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Massima pressione velo alto VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_MaxPr_VeloAlto_VO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PRPompaVelo2_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_MaxPr_VeloAlto_VO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Massima pressione scambiatore 1 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_MaxPr_Scamb1_VO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PROlioScambiatore1_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_MaxPr_Scamb1_VO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = Massima pressione scambiatore 2 VO
+      CALL "Fc_811_RangeH"
+      (  SP                          := "DB_214_DatiSistema".dbd_MaxPr_Scamb2_VO , 
+         PV                          := "DB_217_ValoriAnalogici".dbd_PROlioScambiatore2_VO , 
+         BS                          := 0.0 , 
+         BI                          := 0.0 , 
+         HS                          := 0.0 , 
+         HI                          := 0.0 , 
+         b_BS                        := "DB_212_Bande".dbx_MaxPr_Scamb2_VO , 
+         b_BI                        := #tmp_Bool
+      );
+NETWORK
+TITLE = 
+END_FUNCTION
+

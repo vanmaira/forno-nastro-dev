@@ -1,0 +1,365 @@
+﻿FUNCTION "FC_301_DatiPerSafety" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Dati per Safety
+      U "eSel_ResetEmergenza_HTO";
+      O "eSel_RiarmoEmergenzaPC";
+      = "DB_301_DatiPerSafety".dbx_SelResetEmergenza_HTO;
+
+      U "eSel_ResetEmergenza_NTO";
+      O "eSel_RiarmoEmergenzaPC";
+      = "DB_301_DatiPerSafety".dbx_SelResetEmergenza_NTO;
+
+      U "mResetAllarmi_HTO";
+      L s5t#2s;
+      SA "tPul_ResetAllarmi_HTO";
+      U "tPul_ResetAllarmi_HTO";
+      = "DB_301_DatiPerSafety".dbx_PulResetAllarmi_HTO;
+
+      U "mResetAllarmi_HTO";
+      L s5t#2s;
+      SA "tPul_ResetAllarmi_NTO";
+      U "tPul_ResetAllarmi_NTO";
+      = "DB_301_DatiPerSafety".dbx_PulResetAllarmi_NTO;
+
+      U "aEV_N2_Lavaggio1_HTO";
+      = "DB_301_DatiPerSafety".dbx_Ev_LavaggioN2_1;
+
+      U "aEV_N2_Lavaggio2_HTO";
+      = "DB_301_DatiPerSafety".dbx_Ev_LavaggioN2_2;
+
+      U "aAlim_Aspiratore1FumiBRU_HTO";
+      = "DB_301_DatiPerSafety".dbx_Aspirazione_Dx_ON_HTO;
+
+      U "aAlim_Aspiratore2FumiBRU_HTO";
+      = "DB_301_DatiPerSafety".dbx_Aspirazione_Sx_ON_HTO;
+
+      U "eSel_Riscaldo_HTO";
+      = "DB_301_DatiPerSafety".dbx_SelRiscaldo_HTO;
+
+      U "DB_210_Allarmi".allarmi._11;
+      = "DB_301_DatiPerSafety".dbx_Allarme11;
+
+      U "DB_210_Allarmi".allarmi._5H;
+      = "DB_301_DatiPerSafety".dbx_Allarme5H;
+
+      U "DB_210_Allarmi".allarmi._5J;
+      = "DB_301_DatiPerSafety".dbx_Allarme5J;
+
+      U "DB_210_Allarmi".allarmi._5K;
+      = "DB_301_DatiPerSafety".dbx_Allarme5K;
+
+      U "DB_210_Allarmi".allarmi._5L;
+      = "DB_301_DatiPerSafety".dbx_Allarme5L;
+
+      U "DB_210_Allarmi".allarmi._5M;
+      = "DB_301_DatiPerSafety".dbx_Allarme5M;
+
+      U "DB_210_Allarmi".allarmi._5N;
+      = "DB_301_DatiPerSafety".dbx_Allarme5N;
+
+      U "DB_210_Allarmi".allarmi._5O;
+      = "DB_301_DatiPerSafety".dbx_Allarme5O;
+
+      U "DB_210_Allarmi".allarmi._5Q;
+      = "DB_301_DatiPerSafety".dbx_Allarme5Q;
+
+      U "DB_210_Allarmi".allarmi._5P;
+      = "DB_301_DatiPerSafety".dbx_Allarme5P;
+
+      U "eSel_PilotaBarriera_HTO";
+      O "eSel_PilotaCampana_HTO";
+      = "DB_301_DatiPerSafety".dbx_SelPilotaBarriera_HTO;
+
+      U "DB_210_Allarmi".allarmi._5R;
+      = "DB_301_DatiPerSafety".dbx_Allarme5R;
+
+      U "DB_210_Allarmi".allarmi._5S;
+      = "DB_301_DatiPerSafety".dbx_Allarme5S;
+
+      U "DB_210_Allarmi".allarmi._23;
+      = "DB_301_DatiPerSafety".dbx_Allarme23;
+
+      U "DB_210_Allarmi".allarmi._84;
+      = "DB_301_DatiPerSafety".dbx_Allarme84;
+
+      U "DB_210_Allarmi".allarmi._86;
+      = "DB_301_DatiPerSafety".dbx_Allarme86;
+
+      U "DB_210_Allarmi".allarmi._8A;
+      = "DB_301_DatiPerSafety".dbx_Allarme8A;
+
+      U "DB_210_Allarmi".allarmi._8K;
+      = "DB_301_DatiPerSafety".dbx_Allarme8K;
+
+      U "DB_210_Allarmi".allarmi._8M;
+      = "DB_301_DatiPerSafety".dbx_Allarme8M;
+
+      U "DB_210_Allarmi".allarmi._8Q;
+      = "DB_301_DatiPerSafety".dbx_Allarme8Q;
+
+      U "DB_219_HMI".dbx_ForzaCentralina_HTO;
+      = "DB_301_DatiPerSafety".dbx_BypassLavaggioHTO;
+
+      U "DB_210_Allarmi".allarmi._5I;
+      = "DB_301_DatiPerSafety".dbx_Allarme5I;
+
+      U "eSel_Atmosfera_HTO";
+      = "DB_301_DatiPerSafety".dbx_SelAmtosfera_HTO;
+
+      U "mAilitaResetMovimenti";
+      U "DB_301_DatiPerSafety".dbx_SelResetEmergenza_HTO;
+      L s5t#5s;
+      SA "tResetMovimenti";
+      U "tResetMovimenti";
+      R "mAilitaResetMovimenti";
+
+
+      U "ePulRiarmoMovimenti_P1.1";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P1_1;
+
+      U "ePul_RiarmoMovimenti_P1_2";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P1_2;
+
+      U "ePul_RiarmoMovimenti_P1_3";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P1_3;
+
+      U "ePul_RiarmoMovimenti_P1_4";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P1_4;
+
+      U "ePul_RiarmoMovimenti_P1_5";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P1_5;
+
+      U "ePul_RiarmoMovimenti_P1_6";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P1_6;
+
+      U "ePul_RiarmoMovimenti_P1_12";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P1_12;
+
+      U "ePul_RiarmoMovimenti_P2_2";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P2_2;
+
+      U "ePul_RiarmoMovimenti_P2_3";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P2_3;
+
+      U "ePul_RiarmoMovimenti_P2_4";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P2_4;
+
+      U "ePul_RiarmoMovimenti_P2_5";
+      O "tResetMovimenti";
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P2_5;
+
+      U "ePul_RiarmoMovimenti_P2_6";
+      O "tResetMovimenti";
+
+      = "DB_301_DatiPerSafety".dbx_PulRiarmoMovimenti_P2_6;
+
+      L "ew_TC_Z1_HTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z1_HTO;
+
+      L "ew_TC_Z1_Sic_HTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z1_HTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z1_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z1_HTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z1_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z1_HTO;
+
+      L "ew_TC_Z2_HTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z2_HTO;
+
+      L "ew_TC_Z2_Sic_HTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z2_HTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z2_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z2_HTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z2_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z2_HTO;
+
+      L "ew_TC_Z3_HTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z3_HTO;
+
+      L "ew_TC_Z3_Sic_HTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z3_HTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z3_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z3_HTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z3_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z3_HTO;
+
+      L "ew_TC_Z4_HTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z4_HTO;
+
+      L "ew_TC_Z4_Sic_HTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z4_HTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z4_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z4_HTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z4_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z4_HTO;
+
+      L "ew_TC_Z5_HTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z5_HTO;
+
+      L "ew_TC_Z5_Sic_HTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z5_HTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z5_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z5_HTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z5_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z5_HTO;
+
+      L "ew_TC_Z1_NTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z1_NTO;
+
+      L "ew_TC_Z1_Sic_NTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z1_NTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z1_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z1_NTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z1_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z1_NTO;
+
+      L "ew_TC_Z2_NTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z2_NTO;
+
+      L "ew_TC_Z2_Sic_NTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z2_NTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z2_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z2_NTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z2_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z2_NTO;
+
+      L "ew_TC_Z3_NTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z3_NTO;
+
+      L "ew_TC_Z3_Sic_NTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z3_NTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z3_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z3_NTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z3_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z3_NTO;
+
+      L "ew_TC_Z4_NTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z4_NTO;
+
+      L "ew_TC_Z4_Sic_NTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z4_NTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z4_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z4_NTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z4_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z4_NTO;
+
+      L "ew_TC_Z5_NTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z5_NTO;
+
+      L "ew_TC_Z5_Sic_NTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z5_NTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z5_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z5_NTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z5_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z5_NTO;
+
+      L "ew_TC_Z6_NTO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_Z6_NTO;
+
+      L "ew_TC_Z6_Sic_NTO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_Z6_NTO;
+
+      L "DB_214_DatiSistema".dbd_DevTC_Z6_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_Z6_NTO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_Z6_NTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Sovratemp_Z6_NTO;
+
+      L "DB_214_DatiSistema".dbd_TempMin750_Z3_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Temp750_Z3_HTO;
+
+      L "DB_214_DatiSistema".dbd_TempMin750_Z5_HTO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_Temp750_Z5_HTO;
+
+      L "ew_TC_VO";
+      T "DB_301_DatiPerSafety".dbw_InTemp_VO;
+
+      L "ew_TC_Sic_VO";
+      T "DB_301_DatiPerSafety".dbw_SicTemp_VO;
+
+      L "DB_214_DatiSistema".dbd_Deviazione_VO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTemp_VO;
+
+      L "DB_214_DatiSistema".dbd_Sovratemp_VO;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_SovraTemp_VO;
+
+      L "DB_217_ValoriAnalogici".dbd_RegTemperaturaAsc_VA;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_RegTempASC_VA;
+
+      L "DB_217_ValoriAnalogici".dbd_SicTemperaturaAsc_VA;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_SicTempASC_VA;
+
+      L "DB_214_DatiSistema".dbd_DevPT100_ASC_VA;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_DevTempASC_VA;
+
+      L "DB_214_DatiSistema".dbd_SovratempSicAscPezzi_VA;
+      RND;
+      T "DB_301_DatiPerSafety".dbw_SovraTempASC_VA;
+
+
+
+END_FUNCTION
+

@@ -1,0 +1,131 @@
+﻿FUNCTION "FC_227_WCF2" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_Bool : Bool;
+      tmp_NDR : Bool;
+      tmp_Done : Bool;
+      tmp_Word : Word;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Gestione GET 1 
+      UN "mGet1_WCF2";
+      UN "mPut1_WCF2";
+      UN "DB_210_Allarmi".allarmi._E3;//E3:Comunicazione con WM-2
+      L S5T#500MS;
+      SE "tComWCF2";
+      U "tComWCF2";
+      S "mGet1_WCF2";
+NETWORK
+TITLE = GET 1
+      CALL GET, "DB_430_Get1_WCF2"
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := "mGet1_WCF2" , 
+         ID                          := 16#101 , 
+         NDR                         := #tmp_NDR , 
+         ERROR                       := #tmp_Bool , 
+         STATUS                      := #tmp_Word , 
+         ADDR_1                      := P#DB1500.DBX0.0 BYTE 90 , 
+         RD_1                        := P#DB227.DBX0.0 BYTE 90
+      );
+NETWORK
+TITLE = Gestione PUT 1
+      U #tmp_NDR;
+      S "mPut1_WCF2";
+
+      CALL PUT, "DB_431_Put1_WCF2"
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := "mPut1_WCF2" , 
+         ID                          := 16#101 , 
+         DONE                        := #tmp_Done , 
+         ERROR                       := #tmp_Bool , 
+         STATUS                      := #tmp_Word , 
+         ADDR_1                      := P#DB1501.DBX0.0 BYTE 30 , 
+         SD_1                        := P#DB227.DBX134.0 BYTE 30
+      );
+
+      U #tmp_Done;
+      O "DB_210_Allarmi".allarmi._E3;//E3:Comunicazione con WM-2
+      R "mPut1_WCF2";
+      R "mGet1_WCF2";
+NETWORK
+TITLE = Life bit
+      U "Clock_0.5Hz";
+      = "DB_227_WCF2".Per_Lavatrice_WCF2.dbx_LifeBit;
+NETWORK
+TITLE = Avanzamento nastro
+      U "mStartVib_CarAuto_NTO";
+      ON "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      UN "DB_300_DatiDaSafety".dbx_Allarme_93;
+      UN "DB_300_DatiDaSafety".dbx_Allarme_94;
+      UN "DB_300_DatiDaSafety".dbx_Allarme_M0;
+      UN "DB_300_DatiDaSafety".dbx_Allarme_M1;
+      = "DB_227_WCF2".Per_Lavatrice_WCF2.dbx_MarciaAvanzamentoNatro_1;
+NETWORK
+TITLE = Set velocità di avanzamento 
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàTraino_WCF2;
+      T "DB_227_WCF2".Per_Lavatrice_WCF2.dbd_Set_VelAvanzamento_1;
+NETWORK
+TITLE = Set temperature
+      L "DB_215_DatiDiLavoro".dbd_Set_T_Sgrassaggio_WCF2;
+      T "DB_227_WCF2".Per_Lavatrice_WCF2.dbd_Set_T_Sgrassaggio;
+
+      L "DB_215_DatiDiLavoro".dbd_Set_T_Risciacquo_WCF2;
+      T "DB_227_WCF2".Per_Lavatrice_WCF2.dbd_Set_T_Risciacquo;
+      L "DB_215_DatiDiLavoro".dbd_Set_T_Asciugatura_WCF2;
+      T "DB_227_WCF2".Per_Lavatrice_WCF2.dbd_Set_Asciugatura;
+NETWORK
+TITLE = Trasferimento dati attivi
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_PV_VelAvanzamento_Nastro1;
+      T "DB_215_DatiDiLavoro".dbd_PV_VelAvanzamento_WCF2;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_PV_TempSgrassaggio;
+      T "DB_215_DatiDiLavoro".dbd_PV_TempSgrassaggio_WCF2;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_PV_TempRisciacquo_Reg;
+      T "DB_215_DatiDiLavoro".dbd_PV_TempRisciacquo_Reg_WCF2;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_PV_TempAsciugatura;
+      T "DB_215_DatiDiLavoro".dbd_PV_TempAsciugatura_WCF2;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_Set_TempSgrassaggio;
+      T "DB_215_DatiDiLavoro".dbd_Set_TempSgrassaggio_WCF2;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_Set_TempRisciacquo;
+      T "DB_215_DatiDiLavoro".dbd_Set_TempRisciacquo_Reg_WCF2;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_Set_TempAsciugatura;
+      T "DB_215_DatiDiLavoro".dbd_Set_TempAsciugatura_WCF2;
+
+
+
+
+
+
+
+
+NETWORK
+TITLE = Allarmi
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_Allarmi1;
+      T %DB29.DBD74;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_Allarmi2;
+      T %DB29.DBD78;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_Allarmi3;
+      T %DB29.DBD82;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_Allarmi4;
+      T %DB29.DBD86;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_PreAllarmi1;
+      T %DB29.DBD90;
+
+      L "DB_227_WCF2".Da_Lavatrice_WCF2.dbd_PreAllarmi2;
+      T %DB29.DBD94;
+END_FUNCTION
+

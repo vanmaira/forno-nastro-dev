@@ -1,0 +1,451 @@
+﻿FUNCTION "FC_402_CicloWarmup_NTO" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      retValue : Int;
+      tmp_AbilitaStop_BandaAlta : Bool;
+      tmp_AbilitaStop_BandaBassa : Bool;
+      Add_Tmp : DInt;
+      tmp_NumSegPrecedente : DInt;
+      tmp_Precedente : Real;
+      tmp_ProgrammedCycleTime : Time;
+      tmp_ProgrammedSegmTime : Time;
+      tmp_RemainingSegmTime : Time;
+      tmp_RemainingCycleTime : Time;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Comandi ciclo termico riscaldo NTO
+      U(;
+      L "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Alta;
+      L 0.0;
+      >R;
+      );
+      = #tmp_AbilitaStop_BandaAlta;
+
+      U(;
+      L "DB_224_Ricetta_NTO".SegmentoAttuale[0].BandaStop_Bassa;
+      L 0.0;
+      >R;
+      );
+      = #tmp_AbilitaStop_BandaBassa;
+
+
+      U "DB_219_HMI".dbx_StopRisc_NTO;
+      O(;
+      U "DB_224_Ricetta_NTO".SegmentoAttuale[0].StopTemperatura;
+      U #tmp_AbilitaStop_BandaAlta;
+      U(;
+      U "DB_212_Bande".dbx_BStop_TempZ1NTO_Alta;
+      O "DB_212_Bande".dbx_BStop_TempZ2NTO_Alta;
+      O "DB_212_Bande".dbx_BStop_TempZ3NTO_Alta;
+      O "DB_212_Bande".dbx_BStop_TempZ4NTO_Alta;
+      O "DB_212_Bande".dbx_BStop_TempZ5NTO_Alta;
+      O "DB_212_Bande".dbx_BStop_TempZ6NTO_Alta;
+      );
+      );
+      O(;
+      U "DB_224_Ricetta_NTO".SegmentoAttuale[0].StopTemperatura;
+      U #tmp_AbilitaStop_BandaBassa;
+      U(;
+      U "DB_212_Bande".dbx_BStop_TempZ1NTO_Bassa;
+      O "DB_212_Bande".dbx_BStop_TempZ2NTO_Bassa;
+      O "DB_212_Bande".dbx_BStop_TempZ3NTO_Bassa;
+      O "DB_212_Bande".dbx_BStop_TempZ4NTO_Bassa;
+      O "DB_212_Bande".dbx_BStop_TempZ5NTO_Bassa;
+      O "DB_212_Bande".dbx_BStop_TempZ6NTO_Bassa;
+      );
+      );
+      = "DB_224_Ricetta_NTO".dbx_Stop;
+
+      U "DB_219_HMI".dbx_StartRisc_NTO;
+      U "DB_219_HMI".dbx_AbilitaWarmUP_NTO;
+      = "DB_224_Ricetta_NTO".dbx_Start;
+      R "DB_219_HMI".dbx_StopRisc_NTO;
+
+      U "DB_219_HMI".dbx_StartRisc_NTO;
+      L s5t#2s;
+      SE "t_StartRisc_NTO";
+
+      U "t_StartRisc_NTO";
+      R "DB_219_HMI".dbx_StartRisc_NTO;
+
+      U "DB_219_HMI".dbx_ResetRisc_NTO;
+      ON "DB_219_HMI".dbx_AbilitaWarmUP_NTO;
+      = "DB_224_Ricetta_NTO".dbx_Reset;
+      R "DB_219_HMI".dbx_ResetRisc_NTO;
+
+      U "DB_219_HMI".dbx_GoToEndRisc_NTO;
+      = "DB_224_Ricetta_NTO".dbx_GoToEnd;
+      R "DB_219_HMI".dbx_GoToEndRisc_NTO;
+
+      U "DB_219_HMI".dbx_NextSegRisc_NTO;
+      = "DB_224_Ricetta_NTO".dbx_GoToNextSegm;
+      R "DB_219_HMI".dbx_NextSegRisc_NTO;
+
+      U "DB_219_HMI".dbx_PrevSegRisc_NTO;
+      = "DB_224_Ricetta_NTO".dbx_GoToPrevSegm;
+      R "DB_219_HMI".dbx_PrevSegRisc_NTO;
+
+      UN "DB_219_HMI".dbx_WarmUpAbilitato_NTO;
+      R "DB_219_HMI".dbx_StopRisc_NTO;
+
+      SET;
+      = "DB_219_HMI".dbx_WarmUpCondOK_NTO;
+
+      U "DB_219_HMI".dbx_WarmUpPulAbilita_NTO;
+      U "DB_219_HMI".dbx_WarmUpCondOK_NTO;
+      = "DB_219_HMI".dbx_WarmUpAbilitato_NTO;
+NETWORK
+TITLE = Cilco termico NTO
+//Lunghezza segmento
+      L 50;
+      T "DB_224_Ricetta_NTO".dbw_SegLenght;
+
+//Indirizzo primo segmento 
+      L 0;
+      T "DB_224_Ricetta_NTO".dbd_AddFirstSegment;
+
+//Indirizzo segmento attuale 
+      L 1000;
+      T "DB_224_Ricetta_NTO".dbd_AddActualSegment;
+
+//Ofset tempo segmento
+      L 2;
+      T "DB_224_Ricetta_NTO".dbd_OffsetSegment;
+
+      CALL "Fc_806_Spezzate"
+      (  i_DBCycle                   := 224 , 
+         i_TInterrupt                := T#1S , 
+         i_SegLenght                 := "DB_224_Ricetta_NTO".dbw_SegLenght , 
+         i_AddFirstSegm              := "DB_224_Ricetta_NTO".dbd_AddFirstSegment , 
+         i_AddActualSegm             := "DB_224_Ricetta_NTO".dbd_AddActualSegment , 
+         i_OffsetSegTime             := "DB_224_Ricetta_NTO".dbd_OffsetSegment , 
+         i_OffsetSegType             := 0 , 
+         Ret_Val                     := #retValue , 
+         o_ProgrammedCycleTime       := #tmp_ProgrammedCycleTime , 
+         o_RemainingCycleTime        := #tmp_RemainingCycleTime , 
+         o_ProgrammedSegmTime        := #tmp_ProgrammedSegmTime , 
+         o_RemainingSegmTime         := #tmp_RemainingSegmTime , 
+         o_ProgrammedSegmNumber      := "DB_224_Ricetta_NTO".dbw_ProgrammedSegmNumber , 
+         o_ActualSegmNumber          := "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber , 
+         io_Start                    := "DB_224_Ricetta_NTO".dbx_Start , 
+         io_Stop                     := "DB_224_Ricetta_NTO".dbx_Stop , 
+         io_Reset                    := "DB_224_Ricetta_NTO".dbx_Reset , 
+         io_GoToEnd                  := "DB_224_Ricetta_NTO".dbx_GoToEnd , 
+         io_GoToNextSegm             := "DB_224_Ricetta_NTO".dbx_GoToNextSegm , 
+         io_GoToPrevSegm             := "DB_224_Ricetta_NTO".dbx_GoToPrevSegm , 
+         io_ShiftCycleTime           := "DB_224_Ricetta_NTO".dbx_ShiftCycleTime , 
+         io_IsInRun                  := "DB_224_Ricetta_NTO".dbx_CycleIsInRun , 
+         io_IsInStop                 := "DB_224_Ricetta_NTO".dbx_CycleIsInStop , 
+         io_IsInReset                := "DB_224_Ricetta_NTO".dbx_CycleInReset , 
+         io_IsInEnd                  := "DB_224_Ricetta_NTO".dbx_CycleInEnd , 
+         io_ActualCycleTime          := "DB_207_DatiRitentivi".dbd_ActualCycleTime_NTO , 
+         io_ActualSegmTime           := "DB_207_DatiRitentivi".dbd_ActualSegmentTime_NTO , 
+         io_ActualProcessTime        := "DB_207_DatiRitentivi".dbd_ActualProcessTime_NTO
+      );
+
+      L #tmp_ProgrammedCycleTime;
+//      L     60000
+//      /D
+      T "DB_224_Ricetta_NTO".dbd_ProgrammedCycleTime;
+
+      L #tmp_RemainingCycleTime;
+//      L     60000
+//      /D
+      T "DB_224_Ricetta_NTO".dbd_RemainingCycleTime;
+
+      L #tmp_ProgrammedSegmTime;
+//      L     60000
+//      /D
+      T "DB_224_Ricetta_NTO".dbd_ProgrammedSegmTime;
+
+      L #tmp_RemainingSegmTime;
+//      L     60000
+//      /D
+      T "DB_224_Ricetta_NTO".dbd_RemainingSegmTime;
+
+      L "DB_207_DatiRitentivi".dbd_ActualCycleTime_NTO;
+//      L     60000
+//      /D
+      T "DB_224_Ricetta_NTO".dbd_ActualCycleTime;
+
+      L "DB_207_DatiRitentivi".dbd_ActualSegmentTime_NTO;
+//      L     60000
+//      /D
+      T "DB_224_Ricetta_NTO".dbd_ActualSegmentTime;
+
+      L "DB_207_DatiRitentivi".dbd_ActualProcessTime_NTO;
+//      L     60000
+//      /D
+      T "DB_224_Ricetta_NTO".dbd_ActualProcessTime;
+
+
+NETWORK
+TITLE = Stato ciclo 
+//      SET
+//      R     "DB_219_HMI".dbx_CicleIsInRun_NTO
+//      R     "DB_219_HMI".dbx_CycleIsInStop_NTO
+//      R     "DB_219_HMI".dbx_CycleInReset_NTO
+//      R     "DB_219_HMI".dbx_CycleInEnd_NTO
+
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      UN "DB_224_Ricetta_NTO".dbx_CycleIsInStop;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInReset;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInEnd;
+      SPBN M005;
+      SET;
+      = "DB_219_HMI".dbx_CicleIsInRun_NTO;
+M005:      NOP 0;
+
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInStop;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInReset;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInEnd;
+      SPBN M006;
+      SET;
+      = "DB_219_HMI".dbx_CycleIsInStop_NTO;
+M006:      NOP 0;
+
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      UN "DB_224_Ricetta_NTO".dbx_CycleInReset;
+      U "DB_224_Ricetta_NTO".dbx_CycleInEnd;
+      SPBN M007;
+      SET;
+      = "DB_219_HMI".dbx_CycleInEnd_NTO;
+M007:      NOP 0;
+
+      ON "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      O "DB_224_Ricetta_NTO".dbx_CycleInReset;
+      SPBN M008;
+      SET;
+      = "DB_219_HMI".dbx_CycleInReset_NTO;
+M008:      NOP 0;
+NETWORK
+TITLE = Gestione Rampa Z1
+      L 0.0;
+      T #tmp_Precedente;
+
+// SE  "N°" segmento = 1.SP Precedente = 0
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 1;
+      ==I;
+      ON "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPB M011;
+
+// Trova setpoint segmento precedente
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 2;
+      -I;
+      T #tmp_NumSegPrecedente;
+
+      L "DB_224_Ricetta_NTO".Segmento[#tmp_NumSegPrecedente].Setpoint_Z1;
+      T #tmp_Precedente;
+
+M011:      NOP 0;
+      CALL "FC_801_SPRamp"
+      (  i_SP_1                      := #tmp_Precedente , 
+         i_SP_2                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].Setpoint_Z1 , 
+         i_Ramp                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].AbilitaRampa , 
+         i_ProgrammedTime            := #tmp_ProgrammedSegmTime , 
+         i_ActualTime                := "DB_207_DatiRitentivi".dbd_ActualSegmentTime_NTO , 
+         o_SP_Rampa                  := "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z1
+      );
+
+      U "DB_224_Ricetta_NTO".dbx_Reset;
+      SPBN M012;
+      L 0.0;
+      T "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z1;
+M012:      NOP 0;
+NETWORK
+TITLE = Gestione Rampa Z2
+      L 0.0;
+      T #tmp_Precedente;
+
+// SE  "N°" segmento = 1.SP Precedente = 0
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 1;
+      ==I;
+      ON "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPB M021;
+
+// Trova setpoint segmento precedente
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 2;
+      -I;
+      T #tmp_NumSegPrecedente;
+
+      L "DB_224_Ricetta_NTO".Segmento[#tmp_NumSegPrecedente].Setpoint_Z2;
+      T #tmp_Precedente;
+
+
+M021:      NOP 0;
+      CALL "FC_801_SPRamp"
+      (  i_SP_1                      := #tmp_Precedente , 
+         i_SP_2                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].Setpoint_Z2 , 
+         i_Ramp                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].AbilitaRampa , 
+         i_ProgrammedTime            := #tmp_ProgrammedSegmTime , 
+         i_ActualTime                := "DB_207_DatiRitentivi".dbd_ActualSegmentTime_NTO , 
+         o_SP_Rampa                  := "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z2
+      );
+
+      U "DB_224_Ricetta_NTO".dbx_Reset;
+      SPBN M022;
+      L 0.0;
+      T "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z2;
+M022:      NOP 0;
+NETWORK
+TITLE = Gestione Rampa Z3
+      L 0.0;
+      T #tmp_Precedente;
+
+// SE  "N°" segmento = 1.SP Precedente = 0
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 1;
+      ==I;
+      ON "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPB M031;
+
+// Trova setpoint segmento precedente
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 2;
+      -I;
+      T #tmp_NumSegPrecedente;
+
+      L "DB_224_Ricetta_NTO".Segmento[#tmp_NumSegPrecedente].Setpoint_Z3;
+      T #tmp_Precedente;
+
+M031:      NOP 0;
+      CALL "FC_801_SPRamp"
+      (  i_SP_1                      := #tmp_Precedente , 
+         i_SP_2                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].Setpoint_Z3 , 
+         i_Ramp                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].AbilitaRampa , 
+         i_ProgrammedTime            := #tmp_ProgrammedSegmTime , 
+         i_ActualTime                := "DB_207_DatiRitentivi".dbd_ActualSegmentTime_NTO , 
+         o_SP_Rampa                  := "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z3
+      );
+
+      U "DB_224_Ricetta_NTO".dbx_Reset;
+      SPBN M032;
+      L 0.0;
+      T "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z3;
+M032:      NOP 0;
+
+
+NETWORK
+TITLE = Gestione Rampa Z4
+      L 0.0;
+      T #tmp_Precedente;
+
+// SE  "N°" segmento = 1.SP Precedente = 0
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 1;
+      ==I;
+      ON "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPB M041;
+
+// Trova setpoint segmento precedente
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 2;
+      -I;
+      T #tmp_NumSegPrecedente;
+
+      L "DB_224_Ricetta_NTO".Segmento[#tmp_NumSegPrecedente].Setpoint_Z4;
+      T #tmp_Precedente;
+
+M041:      NOP 0;
+      CALL "FC_801_SPRamp"
+      (  i_SP_1                      := #tmp_Precedente , 
+         i_SP_2                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].Setpoint_Z4 , 
+         i_Ramp                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].AbilitaRampa , 
+         i_ProgrammedTime            := #tmp_ProgrammedSegmTime , 
+         i_ActualTime                := "DB_207_DatiRitentivi".dbd_ActualSegmentTime_NTO , 
+         o_SP_Rampa                  := "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z4
+      );
+
+      U "DB_224_Ricetta_NTO".dbx_Reset;
+      SPBN M042;
+      L 0.0;
+      T "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z4;
+M042:      NOP 0;
+
+
+NETWORK
+TITLE = Gestione Rampa Z5
+      L 0.0;
+      T #tmp_Precedente;
+
+// SE  "N°" segmento = 1.SP Precedente = 0
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 1;
+      ==I;
+      ON "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPB M051;
+
+// Trova setpoint segmento precedente
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 2;
+      -I;
+      T #tmp_NumSegPrecedente;
+
+      L "DB_224_Ricetta_NTO".Segmento[#tmp_NumSegPrecedente].Setpoint_Z5;
+      T #tmp_Precedente;
+
+M051:      NOP 0;
+      CALL "FC_801_SPRamp"
+      (  i_SP_1                      := #tmp_Precedente , 
+         i_SP_2                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].Setpoint_Z5 , 
+         i_Ramp                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].AbilitaRampa , 
+         i_ProgrammedTime            := #tmp_ProgrammedSegmTime , 
+         i_ActualTime                := "DB_207_DatiRitentivi".dbd_ActualSegmentTime_NTO , 
+         o_SP_Rampa                  := "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z5
+      );
+
+      U "DB_224_Ricetta_NTO".dbx_Reset;
+      SPBN M052;
+      L 0.0;
+      T "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z5;
+M052:      NOP 0;
+
+
+NETWORK
+TITLE = Gestione Rampa Z6
+      L 0.0;
+      T #tmp_Precedente;
+
+// SE  "N°" segmento = 1.SP Precedente = 0
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 1;
+      ==I;
+      ON "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPB M061;
+
+// Trova setpoint segmento precedente
+      L "DB_224_Ricetta_NTO".dbw_ActualSegmentNumber;
+      L 2;
+      -I;
+      T #tmp_NumSegPrecedente;
+
+      L "DB_224_Ricetta_NTO".Segmento[#tmp_NumSegPrecedente].Setpoint_Z6;
+      T #tmp_Precedente;
+
+
+M061:      NOP 0;
+      CALL "FC_801_SPRamp"
+      (  i_SP_1                      := #tmp_Precedente , 
+         i_SP_2                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].Setpoint_Z6 , 
+         i_Ramp                      := "DB_224_Ricetta_NTO".SegmentoAttuale[0].AbilitaRampa , 
+         i_ProgrammedTime            := #tmp_ProgrammedSegmTime , 
+         i_ActualTime                := "DB_207_DatiRitentivi".dbd_ActualSegmentTime_NTO , 
+         o_SP_Rampa                  := "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z6
+      );
+
+      U "DB_224_Ricetta_NTO".dbx_Reset;
+      SPBN M062;
+      L 0.0;
+      T "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z6;
+M062:      NOP 0;
+END_FUNCTION
+

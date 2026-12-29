@@ -1,0 +1,146 @@
+﻿FUNCTION_BLOCK "FB_832_Interpolazione_10_Punti"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+   VAR_INPUT 
+      inXvalue : Real;
+   END_VAR
+
+   VAR_OUTPUT 
+      OUT : Real;
+   END_VAR
+
+   VAR 
+      xValue : Array[0..#NumeroDiPunti] of Real;
+      yValue : Array[0..#NumeroDiPunti] of Real;
+      EnablePoint : Array[0..#NumeroDiPunti] of Bool;
+      FP_Enable1 {InstructionName := 'R_TRIG'; LibVersion := '1.0'} : R_TRIG;
+      FP_Enable2 {InstructionName := 'R_TRIG'; LibVersion := '1.0'} : R_TRIG;
+      FN_Enable1 {InstructionName := 'F_TRIG'; LibVersion := '1.0'} : F_TRIG;
+      FN_Enable2 {InstructionName := 'F_TRIG'; LibVersion := '1.0'} : F_TRIG;
+   END_VAR
+
+   VAR_TEMP 
+      index_Lin : Int;
+      index_CalcoloLin : Int;
+      index_Sel : Int;
+      index_RimSel : Int;
+   END_VAR
+
+   VAR CONSTANT 
+      NumeroDiPunti : Int := 9;
+   END_VAR
+
+
+BEGIN
+	//Necessario abilitare almeno i primi due punti
+	#FP_Enable1(CLK := #EnablePoint[0]);
+	#FN_Enable1(CLK := #EnablePoint[0]);
+	#FP_Enable2(CLK := #EnablePoint[1]);
+	#FN_Enable2(CLK := #EnablePoint[1]);
+	
+	IF #FP_Enable1.Q
+	    OR #FP_Enable2.Q
+	THEN
+	    #EnablePoint[0] := 1;
+	    #EnablePoint[1] := 1;
+	END_IF;
+	
+	IF #FN_Enable1.Q
+	    OR #FN_Enable2.Q
+	THEN
+	    #EnablePoint[0] := 0;
+	    #EnablePoint[1] := 0;
+	END_IF;
+	
+	
+	//Inizializzazioni
+	#index_Lin := 0;
+	#index_Sel := 0;
+	#index_RimSel := 0;
+	
+	
+	//Programmazione punti insufficienti
+	IF #NumeroDiPunti = 0
+	THEN
+	    #OUT := 0;
+	END_IF;
+	
+	//Valore d'ingresso inferiore al punto minimo di correzione
+	IF #NumeroDiPunti > 0
+	    AND #inXvalue <= #xValue[0]
+	THEN
+	    #OUT := "FC_852 - (P) FCHelpCalculate"(in := #inXvalue,
+	                                           xn := #xValue[0],
+	                                           xm := #xValue[1],
+	                                           yn := #yValue[0],
+	                                           ym := #yValue[1]);
+	END_IF;
+	
+	//Valore d'ingresso superiore al punto massimo di correzione
+	// IF #NumeroDiPunti > 0
+	//     AND #inXvalue >= #xValue[#NumeroDiPunti]
+	// THEN
+	//     #OUT := "FC_852 - (P) FCHelpCalculate"(in := #inXvalue,
+	//                                            xn := #xValue[#NumeroDiPunti - 1],
+	//                                            xm := #xValue[#NumeroDiPunti],
+	//                                            yn := #yValue[#NumeroDiPunti - 1],
+	//                                            ym := #yValue[#NumeroDiPunti]);
+	// END_IF;
+	
+	
+	//Nessun punto abilitato
+	IF NOT #EnablePoint[0]
+	THEN
+	    #OUT := #inXvalue;
+	END_IF;
+	
+	//Selezione sequenziale
+	FOR #index_Sel := 0 TO #NumeroDiPunti DO
+	    IF NOT #EnablePoint[#index_Sel]
+	    THEN
+	        #index_RimSel := #index_Sel;
+	        FOR #index_RimSel := #index_RimSel TO #NumeroDiPunti DO
+	            #EnablePoint[#index_RimSel] := 0;
+	        END_FOR;
+	        EXIT;
+	    END_IF;
+	END_FOR;
+	
+	//Calcolo linearizzazione
+	IF #NumeroDiPunti > 0
+	    AND #inXvalue > #xValue[0]
+	//    AND #inXvalue < #xValue[#NumeroDiPunti]
+	    AND  #EnablePoint[0] 
+	THEN
+	    FOR #index_Lin := 0 TO #NumeroDiPunti - 1  DO
+	        
+	        IF #EnablePoint[#index_Lin+1]
+	            AND  #inXvalue <= #xValue[#index_Lin + 1]
+	            AND #inXvalue > #xValue[#index_Lin]
+	        THEN
+	            #index_CalcoloLin := #index_Lin;
+	        END_IF;
+	        
+	    END_FOR;
+	    
+	    #OUT := "FC_852 - (P) FCHelpCalculate"(in := #inXvalue,
+	                                           xn := #xValue[#index_CalcoloLin],
+	                                           xm := #xValue[#index_CalcoloLin + 1],
+	                                           yn := #yValue[#index_CalcoloLin],
+	                                           ym := #yValue[#index_CalcoloLin + 1]);
+	    
+	
+	END_IF;
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+END_FUNCTION_BLOCK
+

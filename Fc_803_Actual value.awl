@@ -1,0 +1,141 @@
+﻿FUNCTION "Fc_803_Actual value" : Void
+TITLE = ACTCUAL VALUE
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+//INGRESSI:
+//IN    :ingresso analogico da convertire, INT
+//HI_IN :limite massimo in ingresso, INT
+//LO_IN :limite minimo in ingresso, INT
+//HI_OUT:limite massimo su scala di uscita, REAL
+//LO_OUT:limite minimo su scala di uscita, REAL
+//COMP  :valore di compensazione, REAL
+// 
+//USCITE:
+//OUT   :valore d'uscita, REAL
+//ERR   :persenza di un errore, BOOL
+//C_ERR :codice d'errore, INT
+//
+//FUNZIONAMENTO:
+//Il blocco converte un valore d'ingresso "INT" in un valore su scala lineare 
+//"REAL"
+//
+//Con il superamento dei limiti d'ingresso il blocco restituisce il valore 9999
+   VAR_INPUT 
+      IN : Int;   // Ingresso analogico
+      HI_IN : Int;   // Limite dell'ingresso. Per letture ingressi analogici va impostato a 27648
+      LO_IN : Int;   // Limite dell'ingresso. Per letture ingressi analogici va impostato a -27648
+      HI_OUT : Real;   // Limite dell'uscita in unità di misura. Per lettura TC va impostato a 2765
+      LO_OUT : Real;   // Limite dell'uscita in unità di misura. Per lettura TC va impostato a -2765
+      COMP : Real;   // Valore di compensazione
+   END_VAR
+
+   VAR_OUTPUT 
+      OUT : Real;   // Valore di uscita convertito e compensato
+      C_ERR : Int;   // Codice di errore
+      ERR : Bool;   // Bit di errore 1=errore
+   END_VAR
+
+   VAR_TEMP 
+      Result_Parziale : Real;
+      Result_Parziale_1 : Real;
+      Result_Parziale_2 : Real;
+      Result_Parziale_3 : Real;
+      IN_Reale : Real;
+      HI_IN_Reale : Real;
+      LO_IN_Reale : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Conversione ingressi in un numero reale
+//Conversione dell'ingresso  
+      L #IN;
+      ITD;
+      DTR;
+      T #IN_Reale;
+
+//Conversione del limite alto d'ingresso
+      L #HI_IN;
+      ITD;
+      DTR;
+      T #HI_IN_Reale;
+
+//Conversione del limite basso d'ingresso
+      L #LO_IN;
+      ITD;
+      DTR;
+      T #LO_IN_Reale;
+NETWORK
+TITLE = Verifica di errore
+      L #IN_Reale;
+      L 32511.0;
+      >R;
+      SPB H_IN;
+      L #IN_Reale;
+      L -4865.0;
+      <R;
+      SPB L_IN;
+      SPA OK;
+H_IN:      L 99990.0;// DA VALUTARE!!!!!!!!!!!!!!!
+      T #OUT;
+      L 1;
+      T #C_ERR;
+      SET;
+      = #ERR;
+      SPA FINE;
+L_IN:      L 99990.0;// DA VALUTARE!!!!!!!!!!!!!!!
+      T #OUT;
+      L -1;
+      T #C_ERR;
+      SET;
+      = #ERR;
+      SPA FINE;
+OK:      CLR;
+      = #ERR;
+      L 0;
+      T #C_ERR;
+NETWORK
+TITLE = Calcolo valore uscita
+      L #IN_Reale;
+      L #LO_IN_Reale;
+      -R;
+      T #Result_Parziale;
+
+      L #HI_IN_Reale;
+      L #LO_IN_Reale;
+      -R;
+      T #Result_Parziale_1;
+
+      L #Result_Parziale;
+      L #Result_Parziale_1;
+      /R;
+      T #Result_Parziale_2;
+
+      L #HI_OUT;
+      L #LO_OUT;
+      -R;
+      T #Result_Parziale_3;
+
+      L #Result_Parziale_2;
+      L #Result_Parziale_3;
+      *R;
+      L #LO_OUT;
+      +R;
+      L #COMP;
+      +R;
+      T #OUT;
+FINE:      NOP 0;
+
+      U(;
+      L #OUT;
+      L #LO_OUT;
+      <R;
+      );
+      UN #ERR;
+      SPBN M001;
+      L #LO_OUT;
+      T #OUT;
+M001:      NOP 0;
+END_FUNCTION
+

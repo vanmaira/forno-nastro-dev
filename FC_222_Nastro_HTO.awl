@@ -1,0 +1,118 @@
+﻿FUNCTION "FC_222_Nastro_HTO" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Pulsanti start movimenti 
+      U "mStartLineaDaPul_BloccoMov";
+      L s5t#5s;
+      SE "tStartLineaDaPul_BloccoMov";
+
+      U "tStartLineaDaPul_BloccoMov";
+      R "mStartLineaDaPul_BloccoMov";
+
+      U "ePul_Movimenti_Start";
+      O "ePul_Start_Produzione";
+      O "mStartLineaDaPul_BloccoMov";
+      L s5t#5S;
+      SA "t_StartMovimenti";
+
+NETWORK
+TITLE = Allarmi per stop nastro
+      O "DB_210_Allarmi".allarmi._00;
+      O "DB_210_Allarmi".allarmi._05;
+      O "DB_210_Allarmi".allarmi._06;
+      O "DB_210_Allarmi".allarmi._07;
+      O "DB_210_Allarmi".allarmi._08;
+      O "DB_210_Allarmi".allarmi._09;
+      O "DB_210_Allarmi".allarmi._0A;
+      O "DB_210_Allarmi".allarmi._0I;
+      O "DB_210_Allarmi".allarmi._4M;
+      O "DB_210_Allarmi".allarmi._4S;
+      O "DB_210_Allarmi".allarmi._58;
+      O "DB_210_Allarmi".allarmi._7C;
+      O "DB_210_Allarmi".allarmi._7D;
+      O "DB_210_Allarmi".allarmi._7L;
+      O "DB_300_DatiDaSafety".dbx_Allarme_91;
+      O "DB_300_DatiDaSafety".dbx_Allarme_92;
+      ON "aCons_AscNastro_HTO";
+      ON "DB_300_DatiDaSafety".dbx_CmdUscitaMovimenti_HTO;
+      = "mStopNastro_HTO";
+NETWORK
+TITLE = Nastro in automatico HTO
+      U "t_StartMovimenti";
+      U "eSel_Auto/Man_HTO";
+      U "eSel_AutoManPC";
+      UN "eSel_TrainoForno_Man_HTO";
+      S "mNastroAuto_HTO";
+
+      U(;
+      U(;
+      UN "aPompaVelo1_VO";
+      UN "aPompaVelo2_VO";
+      );
+      O(;
+      U "tNonFlussoSicPompaVelo1_VO";
+      U "tNonFlussoSicPompaVelo2_VO";
+      );
+      UN "DB_219_HMI".dbx_SvincolaVeli_HTO;
+      );
+      ON "ePul_Movimenti_Stop";
+      O "ePul_Stop_Produzione";
+      ON "mScalettaAuto_VO";
+      ON "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      O "mStopNastro_HTO";
+      O "eSel_TrainoForno_Man_HTO";
+      O "DB_210_Allarmi".allarmi._CY;
+      O "DB_210_Allarmi".allarmi._CZ;
+      O "DB_213_TimerData".tAllarme7H_ON.dbx_FineTimer;
+      O "DB_213_TimerData".tAllarme7J_ON.dbx_FineTimer;
+      R "mNastroAuto_HTO";
+NETWORK
+TITLE = Nastro in manuale HTO
+      UN "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      U "eSel_TrainoForno_Man_HTO";
+      UN "mStopNastro_HTO";
+      = "mNastroMan_HTO";
+NETWORK
+TITLE = Abilita asciugatura nastro
+      U "DB_219_HMI".dbx_StartRiscaldoNastro_HTO;
+      UN "DB_210_Allarmi".allarmi._4P;
+      UN "DB_210_Allarmi".allarmi._58;
+      = "aCons_AscNastro_HTO";
+
+      UN "aCons_AscNastro_HTO";
+      = "DB_213_TimerData".tDelayVentASC_Nastro_HTO.dbx_StartTimer;
+
+      CALL "Fc_800_TimerSE"
+      (  Tempo_Iniziale              := "DB_214_DatiSistema".dbd_SetDalay_VentAscNastro_Off , 
+         dbx_StartTimer              := "DB_213_TimerData".tDelayVentASC_Nastro_HTO.dbx_StartTimer , 
+         dbx_Conteggio1S             := "mFp_lock_1Hz" , 
+         dbx_FineTimer               := "DB_213_TimerData".tDelayVentASC_Nastro_HTO.dbx_FineTimer , 
+         Tempo_Parziale              := "DB_213_TimerData".tDelayVentASC_Nastro_HTO.dbd_TempoParziale
+      );
+
+      UN "DB_213_TimerData".tDelayVentASC_Nastro_HTO.dbx_FineTimer;
+      UN "DB_210_Allarmi".allarmi._58;
+      = "aAlim_SoffianteAsciugaturaNastro_HTO";
+
+      U "aCons_AscNastro_HTO";
+      U "DB_218_PID".PULSEGEN_ASC_Nastro.QPOS_P;
+      = "aReg_Gr1_AscNastro_HTO";
+NETWORK
+TITLE = Velocità nastro HTO
+      CALL "FB_800_ContConRV3100_1024", "DB_800_Conteggio_HTO"
+      (  Conteggio                   := "DB_217_ValoriAnalogici".dbd_EncoderNastro_HTO , 
+         K_Conversione               := 0.349 , 
+         Clock_1S                    := "mFp_lock_1Hz"
+      );
+
+      L 7700.0;
+      L "DB_800_Conteggio_HTO".Velocità;
+      /R;
+      T "DB_215_DatiDiLavoro".dbd_PerNastro_HTO;
+END_FUNCTION
+

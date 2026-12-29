@@ -1,0 +1,54 @@
+﻿FUNCTION "Fc_807_TimerSI" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+//Riproduzione temporizzatore SE
+//Il tempo deve essere caricato in formato TIME.
+//ATTENZIONE: il blocco deve essere richiamato ogni secondo!
+   VAR_INPUT 
+      Tempo_Iniziale : Time;   // Tempo iniziale
+      dbx_StartTimer : Bool;   // Start timer
+      dbx_Conteggio1ds : Bool;   // Fronte ogni decimo
+   END_VAR
+
+   VAR_OUTPUT 
+      dbx_FineTimer : Bool;   // Fine timer
+   END_VAR
+
+   VAR_IN_OUT 
+      Tempo_Parziale : Time;   // Tempo parziale
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Carica temporizzatore
+      UN #dbx_StartTimer;
+      SPBN M001;
+      L #Tempo_Iniziale;
+      T #Tempo_Parziale;
+M001:      NOP 0;
+NETWORK
+TITLE = Conta temporizzatore
+      U #dbx_StartTimer;
+      U #dbx_Conteggio1ds;
+      SPBN M002;
+      L #Tempo_Parziale;
+      L DINT#0;
+      <=D;
+      SPB M002;
+      TAK;
+      L T#100MS;
+      -D;
+      T #Tempo_Parziale;
+M002:      NOP 0;
+
+      U #dbx_StartTimer;
+      U(;
+      L #Tempo_Parziale;
+      L DINT#0;
+      >D;
+      );
+      = #dbx_FineTimer;
+      BEA;
+END_FUNCTION
+

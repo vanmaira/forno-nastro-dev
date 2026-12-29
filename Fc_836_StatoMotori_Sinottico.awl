@@ -1,0 +1,26 @@
+﻿FUNCTION "Fc_836_StatoMotori_Sinottico" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      In_bAttivo : Bool;
+      In_bAllarme : Bool;
+   END_VAR
+
+   VAR_OUTPUT 
+      Out_Stato : Int;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = 
+      L 0;
+      U #In_bAttivo;
+      SPBN M001;
+      L 1;
+M001:      U #In_bAllarme;
+      SPBN M002;
+      L 2;
+M002:      T #Out_Stato;
+END_FUNCTION
+

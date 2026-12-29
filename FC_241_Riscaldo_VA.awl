@@ -1,0 +1,130 @@
+﻿FUNCTION "FC_241_Riscaldo_VA" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_Ab_Pompa : Bool;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Comando agitatore
+      U "eSel_Alimentazione_VA";
+      UN "eSel_EsclusioneAgitatori_VA";
+      UN "DB_210_Allarmi".allarmi._PM;
+      UN "DB_210_Allarmi".allarmi._PN;
+      UN "DB_210_Allarmi".allarmi._QI;
+      UN "DB_210_Allarmi".allarmi._QJ;
+      UN "DB_210_Allarmi".allarmi._QK;
+      UN "DB_210_Allarmi".allarmi._QL;
+      UN "DB_210_Allarmi".allarmi._QZ;
+      UN "DB_210_Allarmi".allarmi._RM;
+      = "mStartAgitatore_VA";
+NETWORK
+TITLE = Pompa acqua
+      U(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z6_NTO;
+      L 300.0;
+      >=R;
+      );
+      S "mStartRicircoloPerTemp_VA";
+
+      U(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z6_NTO;
+      L 298.0;
+      <=R;
+      );
+      R "mStartRicircoloPerTemp_VA";
+
+      U(;
+      U "eSel_Riscaldo_VA";
+      O "mStartRicircoloPerTemp_VA";
+      );
+      U "eSel_Alimentazione_VA";
+      UN "eSel_EsclusionePompa_VA";
+      UN "DB_210_Allarmi".allarmi._RM;
+      UN "DB_210_Allarmi".allarmi._QR;
+      UN "DB_210_Allarmi".allarmi._QV;
+      = #tmp_Ab_Pompa;
+
+      U "DB_212_Bande".dbx_BAltaRaff_VA;
+      L s5t#5s;
+      SA "tEv_CircuitoRaff_VA";
+      U "tEv_CircuitoRaff_VA";
+      = "aEV_AcquaRaff_Scamb_VA";
+      = "aEv_CircuitoRaff_VA";
+
+      UN "DB_212_Bande".dbx_BAltaRaff_VA;
+      L s5t#5s;
+      SA "tEv_CircuitoRicircolo_VA";
+      U "tEv_CircuitoRicircolo_VA";
+      NOT;
+      = "aEv_CircuitoRicircolo_VA";
+
+      U "eFc_EvCircuitoRaff_Ap_VA";
+      UN "eFc_EvCircuitoRaff_Ch_VA";
+      O(;
+      U "eFc_EvCircuitoRic_Ap_VA";
+      UN "eFc_EvCircuitoRic_Ch_VA";
+      );
+      U #tmp_Ab_Pompa;
+      L s5t#5s;
+      SE "tPompaON_VA";
+
+      U "tPompaON_VA";
+      L s5t#5s;
+      SA "tPompa_VA";
+      U "tPompa_VA";
+      = "aPompa_VA";
+NETWORK
+TITLE = Riscaldo vasca acqua
+      U "eSel_Alimentazione_VA";
+      U "eSel_Riscaldo_VA";
+      UN "DB_210_Allarmi".allarmi._11;
+      UN "DB_210_Allarmi".allarmi._RM;
+      UN "DB_210_Allarmi".allarmi._R5;
+      UN "DB_210_Allarmi".allarmi._RP;
+      = "aRiscaldo_VA";
+
+      U "aRiscaldo_VA";
+      U "mRegRiscaldo_VA";
+      = "aRegRiscaldo_VA";
+NETWORK
+TITLE = Riscaldo asciugatura
+      U "mScalettaAuto_VA";
+      O "mScalettaManAv_VA";
+      U "eSel_Alimentazione_VA";
+      UN "DB_210_Allarmi".allarmi._00;
+      UN "DB_210_Allarmi".allarmi._0I;
+      UN "DB_210_Allarmi".allarmi._QW;
+      NOT;
+      = "DB_213_TimerData".tDelayVentASC_Pezzi.dbx_StartTimer;
+
+      CALL "Fc_800_TimerSE"
+      (  Tempo_Iniziale              := "DB_214_DatiSistema".dbd_SetDalay_VentAscPezzi_Off , 
+         dbx_StartTimer              := "DB_213_TimerData".tDelayVentASC_Pezzi.dbx_StartTimer , 
+         dbx_Conteggio1S             := "mFp_lock_1Hz" , 
+         dbx_FineTimer               := "DB_213_TimerData".tDelayVentASC_Pezzi.dbx_FineTimer , 
+         Tempo_Parziale              := "DB_213_TimerData".tDelayVentASC_Pezzi.dbd_TempoParziale
+      );
+
+      UN "DB_213_TimerData".tDelayVentASC_Pezzi.dbx_FineTimer;
+      UN "DB_210_Allarmi".allarmi._QW;
+      = "aVentolaAsc_VA";
+NETWORK
+TITLE = Alimentazione riscaldo asciugatura pezzi
+      U "mScalettaAuto_VA";
+      O "mScalettaManAv_VA";
+      U "aVentolaAsc_VA";
+      UN "DB_210_Allarmi".allarmi._R1;
+      UN "DB_210_Allarmi".allarmi._R6;
+      UN "DB_210_Allarmi".allarmi._R7;
+      UN "DB_210_Allarmi".allarmi._RQ;
+      UN "DB_210_Allarmi".allarmi._RR;
+      = "aSic_RiscAsc_VA";
+
+      U "aSic_RiscAsc_VA";
+      U "DB_218_PID".PULSEGEN_ASC.QPOS_P;
+      = "aEnable_SCR_ASC";
+END_FUNCTION
+

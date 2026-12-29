@@ -1,0 +1,124 @@
+﻿FUNCTION "Fc_804_QuitAlarms" : Void
+TITLE = Fc Manage siren and lamp ( Cieffe's Library )
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+   VAR_INPUT 
+      IN_ANY : DB_ANY;
+      Lunghezza : DInt;
+      Partenza : DInt;
+      b_Reset_Alarms : Bool;
+      b_Quit_Siren : Bool;
+   END_VAR
+
+   VAR_IN_OUT 
+      b_Siren : Bool;
+      b_Lamp : Bool;
+      NumberOfActiveAlarms : Int;
+   END_VAR
+
+   VAR_TEMP 
+      Tmp_DB_Number : Int;
+      Tmp_Index_Partenza : DInt;
+      Tmp_Index_Lunghezza : DInt;
+      Tmp_Alarm_Addess : DInt;
+      Tmp_ResetAlarms : Bool;
+      Tmp_CountActiveAlarms : Int;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = CHECK ANY PARAMETER ( if it's a DB )
+// Rileva fronte positivo continua ciclo   Carica l'indirizzo iniziale del parametro ANY  test Da controllare :   cosa sono JU - JC nuovi comandi di salto per 1500 ????   Diego  test       L     #IN_ANY  test       LAR1  test       // I it isn't a DB go to ERR  test      L B [ AR1 , P#1.0 ]  test       L     B#16#19  test       <>I  test       SPB   ERR  test       // Find out DB number  test       L W [ AR1 , P#8.0 ]  test       T     #Tmp_DB_Number  
+      L #IN_ANY;
+      T #Tmp_DB_Number;
+NETWORK
+TITLE = FIND NUMBER OF ACTIVE ALARMS
+// Rileva fronte positivo continua ciclo   Continua ciclo  
+      U #b_Reset_Alarms;
+      = #Tmp_ResetAlarms;
+// Init
+      L 0;
+      T #Tmp_CountActiveAlarms;
+
+// Find DB's alarms
+      AUF DB[ #Tmp_DB_Number];
+
+// Find number of active alarms, and reset alarms
+      L #Lunghezza;
+      T #Tmp_Index_Lunghezza;
+
+      L #Partenza;
+      T #Tmp_Index_Partenza;
+
+
+M004:      U DBX[ #Tmp_Index_Partenza];
+      SPBN M002;
+      L #Tmp_CountActiveAlarms;
+      L 1;
+      +I;
+      T #Tmp_CountActiveAlarms;
+M002:      U #Tmp_ResetAlarms;
+      R DBX[ #Tmp_Index_Partenza];
+
+      L #Tmp_Index_Lunghezza;
+      L 0;
+      >D;
+      SPBN M003;
+      L #Tmp_Index_Lunghezza;
+      L 1;
+      -D;
+      T #Tmp_Index_Lunghezza;
+
+      L #Tmp_Index_Partenza;
+      L 1;
+      +D;
+      T #Tmp_Index_Partenza;
+      SPA M004;
+M003:      NOP 0;
+
+
+
+//Lop1: T     #Tmp_Index_Partenza
+//      L     DINT#1
+//      -D
+//      T     #Tmp_Alarm_Addess
+//      U DBX [ #Tmp_Alarm_Addess]
+//      SPBN  M001
+//      L     #Tmp_CountActiveAlarms
+//      L     1
+//      +I
+//      T     #Tmp_CountActiveAlarms
+//M001: U     #Tmp_ResetAlarms
+//      R DBX [ #Tmp_Alarm_Addess]
+//      L     #Tmp_Index_Partenza
+//      LOOP  Lop1
+NETWORK
+TITLE = SIRENA AND LAMP
+// Sirena   Sirena allarme   Siren  
+      L #NumberOfActiveAlarms;
+      L #Tmp_CountActiveAlarms;
+      <I;
+      T #NumberOfActiveAlarms;
+      S #b_Siren;
+
+      U #b_Quit_Siren;
+      R #b_Siren;
+
+// Lamp
+      L 0;
+      >I;
+      = #b_Lamp;
+
+      BEA;
+NETWORK
+TITLE = ERROR
+ERR:      SET;
+      S #b_Siren;
+      S #b_Lamp;
+
+      L 32765;
+      T #NumberOfActiveAlarms;
+
+END_FUNCTION
+

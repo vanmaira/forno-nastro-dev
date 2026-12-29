@@ -1,0 +1,178 @@
+﻿FUNCTION "FC_819_Switch10Int" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      Enable_1 : Bool;
+      Enable_2 : Bool;
+      Enable_3 : Bool;
+      Enable_4 : Bool;
+      Enable_5 : Bool;
+      Enable_6 : Bool;
+      Enable_7 : Bool;
+      Enable_8 : Bool;
+      Enable_9 : Bool;
+      Enable_10 : Bool;
+      Value_1 : Int;
+      Value_2 : Int;
+      Value_3 : Int;
+      Value_4 : Int;
+      Value_5 : Int;
+      Value_6 : Int;
+      Value_7 : Int;
+      Value_8 : Int;
+      Value_9 : Int;
+      Value_10 : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      Value : Int;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = VALORE 1
+      L #Value_1;
+      U #Enable_1;
+      UN #Enable_2;
+      UN #Enable_3;
+      UN #Enable_4;
+      UN #Enable_5;
+      UN #Enable_6;
+      UN #Enable_7;
+      UN #Enable_8;
+      UN #Enable_9;
+      UN #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE 2
+      L #Value_2;
+      UN #Enable_1;
+      U #Enable_2;
+      UN #Enable_3;
+      UN #Enable_4;
+      UN #Enable_5;
+      UN #Enable_6;
+      UN #Enable_7;
+      UN #Enable_8;
+      UN #Enable_9;
+      UN #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE 3
+      L #Value_3;
+      UN #Enable_1;
+      UN #Enable_2;
+      U #Enable_3;
+      UN #Enable_4;
+      UN #Enable_5;
+      UN #Enable_6;
+      UN #Enable_7;
+      UN #Enable_8;
+      UN #Enable_9;
+      UN #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE 4
+      L #Value_4;
+      UN #Enable_1;
+      UN #Enable_2;
+      UN #Enable_3;
+      U #Enable_4;
+      UN #Enable_5;
+      UN #Enable_6;
+      UN #Enable_7;
+      UN #Enable_8;
+      UN #Enable_9;
+      UN #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE 5
+      L #Value_5;
+      UN #Enable_1;
+      UN #Enable_2;
+      UN #Enable_3;
+      UN #Enable_4;
+      U #Enable_5;
+      UN #Enable_6;
+      UN #Enable_7;
+      UN #Enable_8;
+      UN #Enable_9;
+      UN #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE 6
+      L #Value_6;
+      UN #Enable_1;
+      UN #Enable_2;
+      UN #Enable_3;
+      UN #Enable_4;
+      UN #Enable_5;
+      U #Enable_6;
+      UN #Enable_7;
+      UN #Enable_8;
+      UN #Enable_9;
+      UN #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE 7
+      L #Value_7;
+      UN #Enable_1;
+      UN #Enable_2;
+      UN #Enable_3;
+      UN #Enable_4;
+      UN #Enable_5;
+      UN #Enable_6;
+      U #Enable_7;
+      UN #Enable_8;
+      UN #Enable_9;
+      UN #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE 8
+      L #Value_8;
+      UN #Enable_1;
+      UN #Enable_2;
+      UN #Enable_3;
+      UN #Enable_4;
+      UN #Enable_5;
+      UN #Enable_6;
+      UN #Enable_7;
+      U #Enable_8;
+      UN #Enable_9;
+      UN #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE 9
+      L #Value_9;
+      UN #Enable_1;
+      UN #Enable_2;
+      UN #Enable_3;
+      UN #Enable_4;
+      UN #Enable_5;
+      UN #Enable_6;
+      UN #Enable_7;
+      UN #Enable_8;
+      U #Enable_9;
+      UN #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE 10
+      L #Value_10;
+      UN #Enable_1;
+      UN #Enable_2;
+      UN #Enable_3;
+      UN #Enable_4;
+      UN #Enable_5;
+      UN #Enable_6;
+      UN #Enable_7;
+      UN #Enable_8;
+      UN #Enable_9;
+      U #Enable_10;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE SELEZIONATO
+      L 0;
+ENDE:      T #Value;
+END_FUNCTION
+

@@ -1,0 +1,987 @@
+﻿FUNCTION "FC_215_DatiAttuali" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_SogliaStopGradienteSalita : Real;
+      tmp_Tracking_0 : Bool;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Soglia gradiente di salita
+      L "DB_214_DatiSistema".dbd_SogliaGradienteSalita_HTO;
+      L 5.0;
+      +R;
+      T #tmp_SogliaStopGradienteSalita;
+
+      O(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_HTO;
+      L "DB_214_DatiSistema".dbd_SogliaGradienteSalita_HTO;
+      <R;
+      );
+      O(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_HTO;
+      L "DB_214_DatiSistema".dbd_SogliaGradienteSalita_HTO;
+      <R;
+      );
+      O(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_HTO;
+      L "DB_214_DatiSistema".dbd_SogliaGradienteSalita_HTO;
+      <R;
+      );
+      O(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_HTO;
+      L "DB_214_DatiSistema".dbd_SogliaGradienteSalita_HTO;
+      <R;
+      );
+      O(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_HTO;
+      L "DB_214_DatiSistema".dbd_SogliaGradienteSalita_HTO;
+      <R;
+      );
+      S "mAb_RampaDiSalita_HTO";
+
+
+      U(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_HTO;
+      L #tmp_SogliaStopGradienteSalita;
+      >R;
+      );
+      U(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_HTO;
+      L #tmp_SogliaStopGradienteSalita;
+      >R;
+      );
+      O(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_HTO;
+      L #tmp_SogliaStopGradienteSalita;
+      >R;
+      );
+      U(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_HTO;
+      L #tmp_SogliaStopGradienteSalita;
+      >R;
+      );
+      U(;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_HTO;
+      L #tmp_SogliaStopGradienteSalita;
+      >R;
+      );
+      R "mAb_RampaDiSalita_HTO";
+NETWORK
+TITLE = Set temperatura Z1 HTO
+      CALL "FC_862_Rampa"
+      (  i_SP_Attuale                := "DB_214_DatiSistema".dbd_SetpointZ1_HTO , 
+         i_Ramp                      := "mAb_RampaDiSalita_HTO" , 
+         i_GradienteOra              := "DB_214_DatiSistema".dbd_GradOriario_HTO , 
+         i_ClockSecondo              := "mFp_lock_1Hz" , 
+         o_SP_Rampa                  := "DB_215_DatiDiLavoro".dbd_SetParz_TempZ1_HTO
+      );
+
+      L "DB_215_DatiDiLavoro".dbd_SetParz_TempZ1_HTO;
+      U "DB_223_Ricetta_HTO".dbx_CycleIsInRun;
+      SPBN M001;
+      L "DB_223_Ricetta_HTO".dbd_SetTempRamp_Z1;
+M001:      U "mAgg_TempZ1_HTO";
+      SPBN M002;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ1_HTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ1_HTO;
+M002:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_HTO;
+
+      U "mAgg_TempZ1_HTO";
+      L S5T#5S;
+      SE "tAgg_TempZ1_HTO";
+      U "tAgg_TempZ1_HTO";
+      R "mAgg_TempZ1_HTO";
+NETWORK
+TITLE = Set temperatura Z2 HTO
+      CALL "FC_862_Rampa"
+      (  i_SP_Attuale                := "DB_214_DatiSistema".dbd_SetpointZ2_HTO , 
+         i_Ramp                      := "mAb_RampaDiSalita_HTO" , 
+         i_GradienteOra              := "DB_214_DatiSistema".dbd_GradOriario_HTO , 
+         i_ClockSecondo              := "mFp_lock_1Hz" , 
+         o_SP_Rampa                  := "DB_215_DatiDiLavoro".dbd_SetParz_TempZ2_HTO
+      );
+
+      L "DB_215_DatiDiLavoro".dbd_SetParz_TempZ2_HTO;
+      U "DB_223_Ricetta_HTO".dbx_CycleIsInRun;
+      SPBN M003;
+      L "DB_223_Ricetta_HTO".dbd_SetTempRamp_Z2;
+M003:      U "mAgg_TempZ2_HTO";
+      SPBN M004;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ2_HTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ2_HTO;
+M004:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_HTO;
+
+      U "mAgg_TempZ2_HTO";
+      L S5T#5S;
+      SE "tAgg_TempZ2_HTO";
+      U "tAgg_TempZ2_HTO";
+      R "mAgg_TempZ2_HTO";
+NETWORK
+TITLE = Set temperatura Z3 HTO
+      CALL "FC_862_Rampa"
+      (  i_SP_Attuale                := "DB_214_DatiSistema".dbd_SetpointZ3_HTO , 
+         i_Ramp                      := "mAb_RampaDiSalita_HTO" , 
+         i_GradienteOra              := "DB_214_DatiSistema".dbd_GradOriario_HTO , 
+         i_ClockSecondo              := "mFp_lock_1Hz" , 
+         o_SP_Rampa                  := "DB_215_DatiDiLavoro".dbd_SetParz_TempZ3_HTO
+      );
+
+      L "DB_215_DatiDiLavoro".dbd_SetParz_TempZ3_HTO;
+      U "DB_223_Ricetta_HTO".dbx_CycleIsInRun;
+      SPBN M005;
+      L "DB_223_Ricetta_HTO".dbd_SetTempRamp_Z3;
+M005:      U "mAgg_TempZ3_HTO";
+      SPBN M006;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ3_HTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ3_HTO;
+M006:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_HTO;
+
+      U "mAgg_TempZ3_HTO";
+      L S5T#5S;
+      SE "tAgg_TempZ3_HTO";
+      U "tAgg_TempZ3_HTO";
+      R "mAgg_TempZ3_HTO";
+NETWORK
+TITLE = Set temperatura Z4 HTO
+      CALL "FC_862_Rampa"
+      (  i_SP_Attuale                := "DB_214_DatiSistema".dbd_SetpointZ4_HTO , 
+         i_Ramp                      := "mAb_RampaDiSalita_HTO" , 
+         i_GradienteOra              := "DB_214_DatiSistema".dbd_GradOriario_HTO , 
+         i_ClockSecondo              := "mFp_lock_1Hz" , 
+         o_SP_Rampa                  := "DB_215_DatiDiLavoro".dbd_SetParz_TempZ4_HTO
+      );
+
+      L "DB_215_DatiDiLavoro".dbd_SetParz_TempZ4_HTO;
+      U "DB_223_Ricetta_HTO".dbx_CycleIsInRun;
+      SPBN M007;
+      L "DB_223_Ricetta_HTO".dbd_SetTempRamp_Z4;
+M007:      U "mAgg_TempZ4_HTO";
+      SPBN M008;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ4_HTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ4_HTO;
+M008:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_HTO;
+
+      U "mAgg_TempZ4_HTO";
+      L S5T#5S;
+      SE "tAgg_TempZ4_HTO";
+      U "tAgg_TempZ4_HTO";
+      R "mAgg_TempZ4_HTO";
+NETWORK
+TITLE = Set temperatura Z5 HTO
+      CALL "FC_862_Rampa"
+      (  i_SP_Attuale                := "DB_214_DatiSistema".dbd_SetpointZ5_HTO , 
+         i_Ramp                      := "mAb_RampaDiSalita_HTO" , 
+         i_GradienteOra              := "DB_214_DatiSistema".dbd_GradOriario_HTO , 
+         i_ClockSecondo              := "mFp_lock_1Hz" , 
+         o_SP_Rampa                  := "DB_215_DatiDiLavoro".dbd_SetParz_TempZ5_HTO
+      );
+
+      L "DB_215_DatiDiLavoro".dbd_SetParz_TempZ5_HTO;
+      U "DB_223_Ricetta_HTO".dbx_CycleIsInRun;
+      SPBN M009;
+      L "DB_223_Ricetta_HTO".dbd_SetTempRamp_Z5;
+M009:      U "mAgg_TempZ5_HTO";
+      SPBN M010;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ5_HTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ5_HTO;
+M010:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_HTO;
+
+      U "mAgg_TempZ5_HTO";
+      L S5T#5S;
+      SE "tAgg_TempZ5_HTO";
+      U "tAgg_TempZ5_HTO";
+      R "mAgg_TempZ5_HTO";
+NETWORK
+TITLE = Set velocità nastro HTO
+      L 7700.0;
+      L "DB_214_DatiSistema".dbd_SetTempoPermanenza_HTO;
+      /R;
+      U "mAgg_VelNastro_HTO";
+      SPBN M014;
+      L "DB_13_Supervisione".dbd_SetVelocità_HTO;
+M014:      T "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_HTO;
+
+      U "mAgg_VelNastro_HTO";
+      SPBN M047;
+      L 7700.0;
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_HTO;
+      /R;
+      T "DB_214_DatiSistema".dbd_SetTempoPermanenza_HTO;
+M047:      NOP 0;
+
+      U "mAgg_VelNastro_HTO";
+      L S5T#5S;
+      SE "tAgg_VelNastro_HTO";
+      U "tAgg_VelNastro_HTO";
+      R "mAgg_VelNastro_HTO";
+
+      L 7700.0;
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_HTO;
+      /R;
+      T "DB_215_DatiDiLavoro".dbd_SetMinPerm_HTO;
+NETWORK
+TITLE = Stepoint temperatura VO
+//Lavora solo con il dato sistema. Set temperatura VO non presente in ricetta
+      L "DB_214_DatiSistema".dbd_Setpoint_VO;
+      U "mAgg_Pararmetri_VO";
+      SPBN M032;
+      L "DB_13_Supervisione".dbd_SetTemp_VO;
+      T "DB_214_DatiSistema".dbd_Setpoint_VO;
+M032:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetTemperaturaVO;
+NETWORK
+TITLE = Set velocità agitatore VO
+      U(;
+      L 250.0;
+      L "DB_13_Supervisione".dbd_SetAgitatore_VO;
+      <R;
+      );
+      SPB M201;
+      L 250.0;
+M201:      T "DB_13_Supervisione".dbd_SetAgitatore_VO;
+
+
+      L "DB_214_DatiSistema".dbd_SetVelAgitatori_VO;
+      U "mAgg_Pararmetri_VO";
+      SPBN M036;
+      L "DB_13_Supervisione".dbd_SetAgitatore_VO;
+      T "DB_214_DatiSistema".dbd_SetVelAgitatori_VO;
+M036:      T "DB_215_DatiDiLavoro".dbd_SetVelAgitatori_VO;
+NETWORK
+TITLE = Set velocità scaletta VO
+      L 4000.0;
+      L "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_VO;
+      /R;
+
+      U "mAgg_Pararmetri_VO";
+      SPBN M034;
+      L "DB_13_Supervisione".dbd_SetVelocitàScaletta_VO;
+M034:      T "DB_215_DatiDiLavoro".dbd_SetVelocitàScaletta_VO;
+
+      U "mAgg_Pararmetri_VO";
+      SPBN M053;
+      L 4000.0;
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàScaletta_VO;
+      /R;
+      T "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_VO;
+M053:      NOP 0;
+
+      U "mAgg_Pararmetri_VO";
+      L S5T#5S;
+      SE "tAgg_Pararmetri_VO";
+      U "tAgg_Pararmetri_VO";
+      R "mAgg_Pararmetri_VO";
+
+      L 4000.0;
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàScaletta_VO;
+      /R;
+      T "DB_215_DatiDiLavoro".dbd_SetMinPerm_VO;
+NETWORK
+TITLE = Set velocità NTO
+
+      L 9300.0;
+      L "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_NTO;
+      /R;
+
+      U "mAgg_VelNastro_NTO";
+      SPBN M030;
+      L "DB_13_Supervisione".dbd_SetVelocitàNastro_NTO;
+M030:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_NTO;
+
+      U "mAgg_VelNastro_NTO";
+      SPBN M054;
+      L 9300.0;
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_NTO;
+      /R;
+      T "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_NTO;
+M054:      NOP 0;
+
+      U "mAgg_VelNastro_NTO";
+      L S5T#5S;
+      SE "tAgg_VelNastro_NTO";
+      U "tAgg_VelNastro_NTO";
+      R "mAgg_VelNastro_NTO";
+
+      L 9300.0;
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_NTO;
+      /R;
+      T "DB_215_DatiDiLavoro".dbd_SetMinPerm_NTO;
+NETWORK
+TITLE = Set temperatura Z1 NTO
+      L "DB_214_DatiSistema".dbd_SetpointZ1_NTO;
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPBN M015;
+      L "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z1;
+M015:      U "mAgg_TempZ1_NTO";
+      SPBN M016;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ1_NTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ1_NTO;
+M016:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_NTO;
+
+      U "mAgg_TempZ1_NTO";
+      L S5T#5S;
+      SE "tAgg_TempZ1_NTO";
+      U "tAgg_TempZ1_NTO";
+      R "mAgg_TempZ1_NTO";
+
+NETWORK
+TITLE = Set temperatura Z2 NTO
+      L "DB_214_DatiSistema".dbd_SetpointZ2_NTO;
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPBN M017;
+      L "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z2;
+M017:      U "mAgg_TempZ2_NTO";
+      SPBN M018;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ2_NTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ2_NTO;
+
+M018:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_NTO;
+
+      U "mAgg_TempZ2_NTO";
+      L S5T#5S;
+      SE "tAgg_TempZ2_NTO";
+      U "tAgg_TempZ2_NTO";
+      R "mAgg_TempZ2_NTO";
+
+NETWORK
+TITLE = Set temperatura Z3 NTO
+      L "DB_214_DatiSistema".dbd_SetpointZ3_NTO;
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPBN M019;
+      L "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z3;
+M019:      U "mAgg_TempZ3_NTO";
+      SPBN M020;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ3_NTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ3_NTO;
+
+M020:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_NTO;
+
+      U "mAgg_TempZ3_NTO";
+      L S5T#5S;
+      SE "tAgg_TempZ3_NTO";
+      U "tAgg_TempZ3_NTO";
+      R "mAgg_TempZ3_NTO";
+
+NETWORK
+TITLE = Set temperatura Z4 NTO
+      L "DB_214_DatiSistema".dbd_SetpointZ4_NTO;
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPBN M021;
+      L "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z4;
+M021:      U "mAgg_TempZ4_NTO";
+      SPBN M022;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ4_NTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ4_NTO;
+M022:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_NTO;
+
+      U "mAgg_TempZ4_NTO";
+      L S5T#5S;
+      SE "tAgg_TempZ4_NTO";
+      U "tAgg_TempZ4_NTO";
+      R "mAgg_TempZ4_NTO";
+
+NETWORK
+TITLE = Set temperatura Z5 NTO
+      L "DB_214_DatiSistema".dbd_SetpointZ5_NTO;
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPBN M023;
+      L "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z5;
+M023:      U "mAgg_TempZ5_NTO";
+      SPBN M024;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ5_NTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ5_NTO;
+M024:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_NTO;
+
+      U "mAgg_TempZ5_NTO";
+      L S5T#5S;
+      SE "tAgg_TempZ5_NTO";
+      U "tAgg_TempZ5_NTO";
+      R "mAgg_TempZ5_NTO";
+
+NETWORK
+TITLE = Set temperatura Z6 NTO
+      L "DB_214_DatiSistema".dbd_SetpointZ6_NTO;
+      U "DB_224_Ricetta_NTO".dbx_CycleIsInRun;
+      SPBN M025;
+      L "DB_224_Ricetta_NTO".dbd_SetTempRamp_Z6;
+M025:      U "mAgg_TempZ6_NTO";
+      SPBN M026;
+      L "DB_13_Supervisione".dbd_SetTemperatureZ6_NTO;
+      T "DB_214_DatiSistema".dbd_SetpointZ6_NTO;
+M026:      T "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z6_NTO;
+
+      U "mAgg_TempZ6_NTO";
+      L S5T#5S;
+      SE "tAgg_TempZ6_NTO";
+      U "tAgg_TempZ6_NTO";
+      R "mAgg_TempZ6_NTO";
+
+NETWORK
+TITLE = Set vibratore carico WCF2
+//      U     "DB_13_Supervisione".dbx_Vibratore_5_ToMax
+//      FP    "mFpt_VibCarWCF2_ToMax"
+//      S     "mFp_VibCarWCF2_ToMax"
+//
+//      U     "mFp_VibCarWCF2_ToMax"
+//      L     s5t#600s
+//      SE    "tAttesa_VibCarWCF2_ToMax"
+//
+//      U     "tAttesa_VibCarWCF2_ToMax"
+//      L     s5t#10s
+//      SV    "tVibCarWCF2_ToMax"
+//
+//      U     "tVibCarWCF2_ToMax"
+//      R     "mFp_VibCarWCF2_ToMax"
+
+      L 0;
+      U "mStartVib_CarAuto_WCF2";
+      SPBN M122;
+      L "DB_214_DatiSistema".dbd_SetVibratoreCarico_WCF2;
+M122:      NOP 0;
+      U "mAgg_VibCarico_WCF2";
+      U "mStartVib_CarAuto_WCF2";
+      UN "tVibCarWCF2_ToMax";
+      SPBN M123;
+      L "DB_13_Supervisione".dbd_SetVibratoreCarico_WCF2;
+      T "DB_214_DatiSistema".dbd_SetVibratoreCarico_WCF2;
+
+M123:      NOP 0;
+      U "tVibCarWCF2_ToMax";
+      SPBN M136;
+      L 100.0;
+M136:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetVibratoreCarico_WCF2;
+
+      U "mAgg_VibCarico_WCF2";
+      L S5T#5S;
+      SE "tAgg_VibCarico_WCF2";
+      U "tAgg_VibCarico_WCF2";
+      R "mAgg_VibCarico_WCF2";
+
+NETWORK
+TITLE = Set vibratore carico NTO
+      U "mSvuotato_VibCarNTO";
+      FP "mFpt_Pos1Vuota_Z1_NTO";
+      S "mMaxVel_VibCarico_NTO";
+
+      U "mMaxVel_VibCarico_NTO";
+      = "DB_213_TimerData".tSvuotaVibratore_Car_NTO.dbx_StartTimer;
+
+      CALL "Fc_800_TimerSE"
+      (  Tempo_Iniziale              := "DB_214_DatiSistema".dbd_T_SvuotaVibCarico_NTO , 
+         dbx_StartTimer              := "DB_213_TimerData".tSvuotaVibratore_Car_NTO.dbx_StartTimer , 
+         dbx_Conteggio1S             := "mFp_lock_1Hz" , 
+         dbx_FineTimer               := "DB_213_TimerData".tSvuotaVibratore_Car_NTO.dbx_FineTimer , 
+         Tempo_Parziale              := "DB_213_TimerData".tSvuotaVibratore_Car_NTO.dbd_TempoParziale
+      );
+
+      U "DB_213_TimerData".tSvuotaVibratore_Car_NTO.dbx_FineTimer;
+      R "mMaxVel_VibCarico_NTO";
+
+      L 0;
+      U "mStartVib_CarAuto_NTO";
+      SPBN M205;
+      L "DB_214_DatiSistema".dbd_SetVelVibratoreCar_NTO;
+M205:      U "mAgg_VibCarico_NTO";
+      U "mStartVib_CarAuto_NTO";
+      UN "tVibCarNTO_ToMax";
+      SPBN M103;
+      L "DB_13_Supervisione".dbd_SetVibratoreCarico_NTO;
+      T "DB_214_DatiSistema".dbd_SetVelVibratoreCar_NTO;
+M103:      NOP 0;
+      U "mMaxVel_VibCarico_NTO";
+      SPBN M137;
+      L 100.0;
+M137:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetVibratoreCarico_NTO;
+
+      U "mAgg_VibCarico_NTO";
+      L S5T#5S;
+      SE "tAgg_VibCarico_NTO";
+      U "tAgg_VibCarico_NTO";
+      R "mAgg_VibCarico_NTO";
+
+NETWORK
+TITLE = Nastro NTO inserito
+      U "mVibrInLinea_NTO";
+      U "DB_221_Inverters"."Nastro_NTO_+A2.2-69K1".Send.STW_1.ON_OFF1;
+      = "DB_215_DatiDiLavoro".dbx_Inserito_NTO;
+
+NETWORK
+TITLE = Vasca acqua inserita
+      U "eFc_NastroScarico_Av_NTO";
+      U "DB_215_DatiDiLavoro".dbx_Inserito_NTO;
+      = "DB_215_DatiDiLavoro".dbx_Inserito_VA;
+NETWORK
+TITLE = Set velocità traino WCF1
+      L 10681.0;
+      L "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_WCF1;
+      /R;
+M037:      NOP 0;
+      U "mAgg_Parametri_WCF1";
+      SPBN M038;
+      L "DB_13_Supervisione".dbd_SetVelocitàTraino_WCF1;
+      T "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_WCF1;
+
+      L 10681.0;
+      L "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_WCF1;
+      /R;
+M038:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetVelocitàTraino_WCF1;
+
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàTraino_WCF1;
+      T "DB_215_DatiDiLavoro".dbd_SetMinPerm_WCF1;
+
+NETWORK
+TITLE = Set temperatura WCF1
+      L "DB_214_DatiSistema".dbd_Set_T_Sgrassaggio_WCF1;
+      U "mAgg_Parametri_WCF1";
+      SPBN M400;
+      L "DB_13_Supervisione".dbd_Set_T_Sgrassaggio_WCF1;
+      T "DB_214_DatiSistema".dbd_Set_T_Sgrassaggio_WCF1;
+M400:      T "DB_215_DatiDiLavoro".dbd_Set_T_Sgrassaggio_WCF1;
+
+      L "DB_214_DatiSistema".dbd_Set_TempDefosfatazione_WCF1;
+      U "mAgg_Parametri_WCF1";
+      SPBN M401;
+      L "DB_13_Supervisione".dbd_Set_TempDefosfatazione_WCF1;
+      T "DB_214_DatiSistema".dbd_Set_TempDefosfatazione_WCF1;
+M401:      T "DB_215_DatiDiLavoro".dbd_Set_T_Defosfatazione_WCF1;
+
+      L "DB_214_DatiSistema".dbd_Set_TempRisciacquo_Reg_WCF1;
+      U "mAgg_Parametri_WCF1";
+      SPBN M402;
+      L "DB_13_Supervisione".dbd_Set_TempRisciacquo_Reg_WCF1;
+      T "DB_214_DatiSistema".dbd_Set_TempRisciacquo_Reg_WCF1;
+M402:      T "DB_215_DatiDiLavoro".dbd_Set_T_Risciacquo_WCF1;
+
+      L "DB_214_DatiSistema".dbd_Set_TempAsciugatura_WCF1;
+      U "mAgg_Parametri_WCF1";
+      SPBN M403;
+      L "DB_13_Supervisione".dbd_Set_TempAsciugatura_WCF1;
+      T "DB_214_DatiSistema".dbd_Set_TempAsciugatura_WCF1;
+M403:      T "DB_215_DatiDiLavoro".dbd_Set_T_Asciugatura_WCF1;
+
+      U "mAgg_Parametri_WCF1";
+      L S5T#5S;
+      SE "tAgg_Parametri_WCF1";
+      U "tAgg_Parametri_WCF1";
+      R "mAgg_Parametri_WCF1";
+
+NETWORK
+TITLE = Set velocità traino WCF2
+      L 7700.0;
+      L "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_WCF2;
+      /R;
+M041:      NOP 0;
+      U "mAgg_Pararmetri_WCF2";
+      SPBN M042;
+      L "DB_13_Supervisione".dbd_SetVelocitàTraino_WCF2;
+      T "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_WCF2;
+      L 7700.0;
+      L "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_WCF2;
+      /R;
+M042:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetVelocitàTraino_WCF2;
+
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàTraino_WCF2;
+      T "DB_215_DatiDiLavoro".dbd_SetMinPerm_WCF2;
+NETWORK
+TITLE = Set temperatura WCF2
+      L "DB_214_DatiSistema".dbd_Set_T_Sgrassaggio_WCF2;
+      U "mAgg_Pararmetri_WCF2";
+      SPBN M404;
+      L "DB_13_Supervisione".dbd_Set_T_Sgrassaggio_WCF2;
+      T "DB_214_DatiSistema".dbd_Set_T_Sgrassaggio_WCF2;
+M404:      T "DB_215_DatiDiLavoro".dbd_Set_T_Sgrassaggio_WCF2;
+
+//      L     "DB_214_DatiSistema".dbd_Set_TempDefosfatazione_WCF2
+//      U     "mAgg_Pararmetri_WCF2"
+//      SPBN  M405
+//      L     "DB_13_Supervisione".dbd_Set_TempDefosfatazione_WCF2
+//      T     "DB_214_DatiSistema".dbd_Set_TempDefosfatazione_WCF2
+//M405: T     "DB_215_DatiDiLavoro".dbd_Set_TempDefosfatazione_WCF2
+
+      L "DB_214_DatiSistema".dbd_Set_TempRisciacquo_Reg_WCF2;
+      U "mAgg_Pararmetri_WCF2";
+      SPBN M406;
+      L "DB_13_Supervisione".dbd_Set_TempRisciacquo_Reg_WCF2;
+      T "DB_214_DatiSistema".dbd_Set_TempRisciacquo_Reg_WCF2;
+M406:      T "DB_215_DatiDiLavoro".dbd_Set_T_Risciacquo_WCF2;
+
+      L "DB_214_DatiSistema".dbd_Set_TempAsciugatura_WCF2;
+      U "mAgg_Pararmetri_WCF2";
+      SPBN M407;
+      L "DB_13_Supervisione".dbd_Set_TempAsciugatura_WCF2;
+      T "DB_214_DatiSistema".dbd_Set_TempAsciugatura_WCF2;
+M407:      T "DB_215_DatiDiLavoro".dbd_Set_T_Asciugatura_WCF2;
+
+      U "mAgg_Pararmetri_WCF2";
+      L S5T#5S;
+      SE "tAgg_Pararmetri_WCF2";
+      U "tAgg_Pararmetri_WCF2";
+      R "mAgg_Pararmetri_WCF2";
+
+NETWORK
+TITLE = Set Potenziale carbonio Z3 HTO
+
+      L "DB_214_DatiSistema".dbd_SetPotCarbonioZ3;
+      U "mAgg_PcZ3_HTO";
+      SPBN M125;
+      L "DB_13_Supervisione".dbd_SetCpegelZ3_HTO;
+      T "DB_214_DatiSistema".dbd_SetPotCarbonioZ3;
+
+M125:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetPotCarbZ3_HTO;
+
+      U "mAgg_PcZ3_HTO";
+      L S5T#5S;
+      SE "tAgg_PcZ3_HTO";
+      U "tAgg_PcZ3_HTO";
+      R "mAgg_PcZ3_HTO";
+
+NETWORK
+TITLE = Set Potenziale carbonio Z5 HTO
+
+      L "DB_214_DatiSistema".dbd_SetPotCarbonioZ5;
+      U "mAgg_PcZ5_HTO";
+      SPBN M127;
+      L "DB_13_Supervisione".dbd_SetCpegelZ5_HTO;
+      T "DB_214_DatiSistema".dbd_SetPotCarbonioZ5;
+
+M127:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetPotCarbZ5_HTO;
+
+      U "mAgg_PcZ5_HTO";
+      L S5T#5S;
+      SE "tAgg_PcZ5_HTO";
+      U "tAgg_PcZ5_HTO";
+      R "mAgg_PcZ5_HTO";
+
+NETWORK
+TITLE = Richiesta ammoniaca Z3 HTO
+      U "DB_219_HMI".dbx_AbNH3_Z3_HTO;
+      = "DB_215_DatiDiLavoro".dbx_AbNH3_Z3_HTO;
+NETWORK
+TITLE = Richiesta ammoniaca Z5 HTO
+      U "DB_219_HMI".dbx_AbNH3_Z5_HTO;
+      = "DB_215_DatiDiLavoro".dbx_AbNH3_Z5_HTO;
+NETWORK
+TITLE = Set flusso ammoniaca Z3 HTO
+      L "DB_214_DatiSistema".dbd_SetFlussoNH3_Z3;
+
+
+      U "mAgg_FlNH3_Z3";
+      SPBN M185;
+      L "DB_13_Supervisione".dbd_SetFlussoNH3_Z3;
+      T "DB_214_DatiSistema".dbd_SetFlussoNH3_Z3;
+
+M185:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetFlussoNH3_Z3;
+
+      U "mAgg_FlNH3_Z3";
+      L S5T#5S;
+      SE "tAgg_FlNH3_Z3";
+      U "tAgg_FlNH3_Z3";
+      R "mAgg_FlNH3_Z3";
+
+NETWORK
+TITLE = Set flusso ammoniaca Z5 HTO
+      L "DB_214_DatiSistema".dbd_SetFlussoNH3_Z5;
+      U "mAgg_FlNH3_Z5";
+      SPBN M186;
+      L "DB_13_Supervisione".dbd_SetFlussoNH3_Z5;
+      T "DB_214_DatiSistema".dbd_SetFlussoNH3_Z5;
+
+M186:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetFlussoNH3_Z5;
+
+      U "mAgg_FlNH3_Z5";
+      L S5T#5S;
+      SE "tAgg_FlNH3_Z5";
+      U "tAgg_FlNH3_Z5";
+      R "mAgg_FlNH3_Z5";
+
+NETWORK
+TITLE = Set vibratore carico HTO
+      U "mSvuotato_VibCarHTO";
+      FP "mFpt_Pos1Vuota_Z1_HTO";
+      S "mMaxVel_VibCarico_HTO";
+
+      U "mMaxVel_VibCarico_HTO";
+      = "DB_213_TimerData".tSvuotaVibratore_Car_HTO.dbx_StartTimer;
+
+      CALL "Fc_800_TimerSE"
+      (  Tempo_Iniziale              := "DB_214_DatiSistema".dbd_T_SvuotaVibCarico_HTO , 
+         dbx_StartTimer              := "DB_213_TimerData".tSvuotaVibratore_Car_HTO.dbx_StartTimer , 
+         dbx_Conteggio1S             := "mFp_lock_1Hz" , 
+         dbx_FineTimer               := "DB_213_TimerData".tSvuotaVibratore_Car_HTO.dbx_FineTimer , 
+         Tempo_Parziale              := "DB_213_TimerData".tSvuotaVibratore_Car_HTO.dbd_TempoParziale
+      );
+
+      U "DB_213_TimerData".tSvuotaVibratore_Car_HTO.dbx_FineTimer;
+      R "mMaxVel_VibCarico_HTO";
+
+      L 0;
+      U "mStartVib1_CarAuto_HTO";
+      SPBN M00A;
+      L "DB_214_DatiSistema".dbd_SetVibratoreCarico_HTO;
+M00A:      NOP 0;
+      U "mAgg_Vib_CaricoHTO";
+      U "mStartVib1_CarAuto_HTO";
+      UN "tVibCarHTO_ToMax";
+      SPBN M116;
+      L "DB_13_Supervisione".dbd_SetVibratoreCarico_HTO;
+      T "DB_214_DatiSistema".dbd_SetVibratoreCarico_HTO;
+      SET;
+      R "tVibCarHTO_ToMax";
+
+M116:      NOP 0;
+      U "mMaxVel_VibCarico_HTO";
+      SPBN M133;
+      L 100.0;
+M133:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetVibratoreCarico_HTO;
+
+      U "mAgg_Vib_CaricoHTO";
+      L S5T#5S;
+      SE "tAgg_Vib_CaricoHTO";
+      U "tAgg_Vib_CaricoHTO";
+      R "mAgg_Vib_CaricoHTO";
+NETWORK
+TITLE = Set CO Z3
+      L "DB_214_DatiSistema".dbd_SetCO_Z3_HTO;
+      T "DB_215_DatiDiLavoro".dbd_Set_CO_Z3;
+NETWORK
+TITLE = Set CO Z5
+      L "DB_214_DatiSistema".dbd_SetCO_Z5_HTO;
+      T "DB_215_DatiDiLavoro".dbd_Set_CO_Z5;
+NETWORK
+TITLE = Stepoint temperatura VA
+      L "DB_214_DatiSistema".dbd_Setpoint_VA;
+      U "mAgg_Pararmetri_VA";
+      SPBN M132;
+      L "DB_13_Supervisione".dbd_SetTemp_VA;
+      T "DB_214_DatiSistema".dbd_Setpoint_VA;
+M132:      T "DB_215_DatiDiLavoro".dbd_SetTemperaturaVA;
+NETWORK
+TITLE = Stepoint velocità scaletta VA
+
+      L 3500.0;
+      L "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_VA;
+      /R;
+
+      U "mAgg_Pararmetri_VA";
+      SPBN M138;
+      L "DB_13_Supervisione".dbd_SetVelocitàScaletta_VA;
+M138:      T "DB_215_DatiDiLavoro".dbd_SetVelocitàScaletta_VA;
+
+      U "mAgg_Pararmetri_VA";
+      SPBN M139;
+      L 3500.0;
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàScaletta_VA;
+      /R;
+      T "DB_214_DatiSistema".dbd_SetTempoDiPermanenza_VA;
+M139:      NOP 0;
+
+      L 3500.0;
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàScaletta_VA;
+      /R;
+      T "DB_215_DatiDiLavoro".dbd_SetMinPerm_VA;
+NETWORK
+TITLE = Stepoint velocità agitatore VA
+      U(;
+      L 250.0;
+      L "DB_13_Supervisione".dbd_SetAgitatore_VA;
+      <R;
+      );
+      SPB M202;
+      L 250.0;
+M202:      T "DB_13_Supervisione".dbd_SetAgitatore_VA;
+
+      L "DB_214_DatiSistema".dbd_SetVelAgitatori_VA;
+M203:      U "mAgg_Pararmetri_VA";
+      SPBN M204;
+      L "DB_13_Supervisione".dbd_SetAgitatore_VA;
+      T "DB_214_DatiSistema".dbd_SetVelAgitatori_VA;
+
+
+M204:      T "DB_215_DatiDiLavoro".dbd_SetVelAgitatori_VA;
+NETWORK
+TITLE = Stepoint temperatura ASC
+      L "DB_214_DatiSistema".dbd_Setpoint_ASC;
+      U "mAgg_Pararmetri_VA";
+      SPBN M140;
+      L "DB_13_Supervisione".dbd_SetTemp_ASC;
+      T "DB_214_DatiSistema".dbd_Setpoint_ASC;
+
+M140:      NOP 0;
+      T "DB_215_DatiDiLavoro".dbd_SetTemperaturaASC;
+
+      U "mAgg_Pararmetri_VA";
+      L S5T#5S;
+      SE "tAgg_Pararmetri_VA";
+      U "tAgg_Pararmetri_VA";
+      R "mAgg_Pararmetri_VA";
+
+NETWORK
+TITLE = Stepoint velocità nastro SC
+      L "DB_214_DatiSistema".dbd_SetVelocitàNastro_SC;
+      U "mAgg_Pararmetri_NS";
+      SPBN M235;
+      L "DB_13_Supervisione".dbd_SetVelocitàNastro_SC;
+      T "DB_214_DatiSistema".dbd_SetVelocitàNastro_SC;
+M235:      T "DB_215_DatiDiLavoro".dbd_SetVelocitàNastro_SC;
+
+      U "mAgg_Pararmetri_NS";
+      L S5T#5S;
+      SE "tAgg_Pararmetri_NS";
+      U "tAgg_Pararmetri_NS";
+      R "mAgg_Pararmetri_NS";
+
+
+NETWORK
+TITLE = SKAKO
+      L "DB_200_Received_SKAKO".SetpoinFlow;
+      L "DB_215_DatiDiLavoro".dbd_SetpoinFlowSkako_OLD;
+      <>D;
+      SPBN M300;
+      L "DB_200_Received_SKAKO".SetpoinFlow;
+      L 10;
+      /D;
+      T "DB_214_DatiSistema".dbd_SetFlow_SK;
+
+      L "DB_200_Received_SKAKO".SetpoinFlow;
+      T "DB_215_DatiDiLavoro".dbd_SetpoinFlowSkako_OLD;
+
+M300:      NOP 0;
+
+      L "DB_214_DatiSistema".dbd_SetFlow_SK;
+      L 10;
+      *D;
+      U "mAgg_SKAKO";
+      SPBN M236;
+      L "DB_13_Supervisione".dbd_SetFlow_SK;
+      T "DB_214_DatiSistema".dbd_SetFlow_SK;
+      L 10;
+      *D;
+M236:      T "DB_201_Sended_SKAKO".SetpointFlow;
+
+//      L     "DB_13_Supervisione".dbd_RefillLimit_SK
+//      UN    "DB_207_DatiRitentivi".dbx_LetturaDaSCR
+//      SPBN  M237
+//      L     "DB_214_DatiSistema".dbd_RefillLimit_SK
+//M237: NOP 0
+//      T     "DB_201_Sended_SKAKO".RefillLimit
+
+//      L     "DB_13_Supervisione".dbd_ReadyLimit_SK
+//      UN    "DB_207_DatiRitentivi".dbx_LetturaDaSCR
+//      SPBN  M238
+//      L     "DB_214_DatiSistema".dbd_ReadyLimit_SK
+//M238: NOP 0
+//      T     "DB_201_Sended_SKAKO".ReadyLimit
+      L "DB_214_DatiSistema".dbd_VIB1FeederNormalSpeed_SK;
+      L 10;
+      *D;
+      U "mAgg_SKAKO";
+      SPBN M239;
+      L "DB_13_Supervisione".dbd_VIB1FeederNormalSpeed_SK;
+      T "DB_214_DatiSistema".dbd_VIB1FeederNormalSpeed_SK;
+M239:      T "DB_201_Sended_SKAKO".FVE_FeederNormalSpeed;
+
+//      L     "DB_13_Supervisione".dbd_VIB1MinimunSpeed_SK
+//      UN    "DB_207_DatiRitentivi".dbx_LetturaDaSCR
+//      SPBN  M240
+//      L     "DB_214_DatiSistema".dbd_VIB1MinimunSpeed_SK
+//M240: NOP 0
+//      T     "DB_201_Sended_SKAKO".FVE_MinimumSpeed
+
+      L "DB_214_DatiSistema".dbd_VIB2TroughNormalSpeed_SK;
+      L 10;
+      *D;
+      U "mAgg_SKAKO";
+      SPBN M241;
+      L "DB_13_Supervisione".dbd_VIB2TroughNormalSpeed_SK;
+      T "DB_214_DatiSistema".dbd_VIB2TroughNormalSpeed_SK;
+M241:      T "DB_201_Sended_SKAKO".CCE_TroughNormalSpeed;
+
+      ON "DB_226_WCF1".Da_Lavatrice_WCF1.dbx_AvanzamentoAttivo;
+      U "eSel_Auto/Man_HTO";
+      U "eSel_AutoManPC";
+      U "mLottoInCarico";
+      = "DB_201_Sended_SKAKO".ExternOnOff;
+
+
+//      L     "DB_13_Supervisione".dbd_PeriodTime_SK
+//      UN    "DB_207_DatiRitentivi".dbx_LetturaDaSCR
+//      SPBN  M242
+//      L     "DB_214_DatiSistema".dbd_PeriodTime_SK
+//M242: NOP 0
+//      T     "DB_201_Sended_SKAKO".PeriodTime
+
+//      L     "DB_13_Supervisione".dbd_FeederCorCyclusOverRun_SK
+//      UN    "DB_207_DatiRitentivi".dbx_LetturaDaSCR
+//      SPBN  M243
+//      L     "DB_214_DatiSistema".dbd_FeederCorCyclusOverRun_SK
+//M243: NOP 0
+//      T     "DB_201_Sended_SKAKO".FeederCorCyclusOverRun
+
+//      UN    "mLottoAttivo"
+//      =     "DB_213_TimerData".tLottoAttivo.dbx_StartTimer
+//
+//      CALL  "Fc_800_TimerSE"
+//         Tempo_Iniziale  :="DB_214_DatiSistema".dbd_TempoAttesaNuovoLotto
+//         dbx_StartTimer  :="DB_213_TimerData".tLottoAttivo.dbx_StartTimer
+//         dbx_Conteggio1S :="mFp_lock_1Hz"
+//         dbx_FineTimer   :="DB_213_TimerData".tLottoAttivo.dbx_FineTimer
+//         Tempo_Parziale  :="DB_213_TimerData".tLottoAttivo.dbd_TempoParziale
+//
+////      U     "DB_213_TimerData".tLottoAttivo.dbx_FineTimer
+////      U     "DB_226_WCF1".Da_Lavatrice_WCF1.dbx_AvanzamentoAttivo
+////      CLR
+////      =     "DB_201_Sended_SKAKO".ExternOnOff
+//
+//      U     "DB_213_TimerData".tLottoAttivo.dbx_FineTimer
+//      =     "DB_201_Sended_SKAKO".ZeroizTotals
+//
+      L 0;
+      SPBN M00B;
+      L 1;
+M00B:      T "DB_350_ArchivioRicette".LottoInviato.dbd_FineLottoDaSupervisione;
+
+      L "DB_200_Received_SKAKO".SetpoinFlow;
+      L 10;
+      /D;
+      T "DB_215_DatiDiLavoro".ActuaFlow_skako;
+
+      L "DB_200_Received_SKAKO".ActualCourseWeight;
+      L 10;
+      /D;
+      T "DB_215_DatiDiLavoro".ActualNetWeight_skako;
+
+      L "DB_200_Received_SKAKO".TotalWeight;
+      L 10;
+      /D;
+      T "DB_215_DatiDiLavoro".TotalWeight_skako;
+
+      L "DB_200_Received_SKAKO".FVE_ActualSpeed;
+      L 100;
+      /D;
+      T "DB_215_DatiDiLavoro".FVE_ActualSpeed_skako;
+
+      L "DB_200_Received_SKAKO".CCE_ActualSpeed;
+      L 10;
+      /D;
+      T "DB_215_DatiDiLavoro".CCE_ActualSpeed_skako;
+
+      U "mAgg_SKAKO";
+      L S5T#5S;
+      SE "tAgg_SKAKO";
+      U "tAgg_SKAKO";
+      R "mAgg_SKAKO";
+END_FUNCTION
+

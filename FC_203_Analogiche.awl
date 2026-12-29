@@ -1,0 +1,1302 @@
+﻿FUNCTION "FC_203_Analogiche" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_Int : Int;
+      tmp_real : Real;
+      tmp_Bool : Bool;
+      tmp_Time : Time;
+      tmp_PercFlusso : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Inizializzazione
+      L 0.0;
+      T #tmp_real;
+NETWORK
+TITLE = Termocoppia Z1 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z1_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ1_HTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_850_Comp_TC_Reg_Z1_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_HTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z1_HTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ1_HTO;
+      SPBN M001;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z1_HTO;
+M001:      NOP 0;
+NETWORK
+TITLE = Termocoppia Z2 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z2_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ2_HTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_851_Comp_TC_Reg_Z2_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_HTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z2_HTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ2_HTO;
+      SPBN M002;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z2_HTO;
+M002:      NOP 0;
+
+NETWORK
+TITLE = Termocoppia Z3 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z3_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ3_HTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_852_Comp_TC_Reg_Z3_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_HTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ3_HTO;
+      SPBN M003;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO;
+M003:      NOP 0;
+NETWORK
+TITLE = Termocoppia Z4 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z4_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ4_HTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_853_Comp_TC_Reg_Z4_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_HTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z4_HTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ4_HTO;
+      SPBN M004;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z4_HTO;
+M004:      NOP 0;
+NETWORK
+TITLE = Termocoppia Z5 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z5_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ5_HTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_854_Comp_TC_Reg_Z5_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_HTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ5_HTO;
+      SPBN M005;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO;
+M005:      NOP 0;
+NETWORK
+TITLE = Termocoppia Sovrat. Z1 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z1_Sic_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ1_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ1_HTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ1_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ1_HTO;
+NETWORK
+TITLE = Termocoppia Sovrat. Z2 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z2_Sic_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ2_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ2_HTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ2_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ2_HTO;
+NETWORK
+TITLE = Termocoppia Sovrat. Z3 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z3_Sic_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ3_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ3_HTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ3_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ3_HTO;
+NETWORK
+TITLE = Termocoppia Sovrat. Z4 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z4_Sic_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ4_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ4_HTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ4_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ4_HTO;
+NETWORK
+TITLE = Termocoppia Sovrat. Z5 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z5_Sic_HTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ5_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ5_HTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ5_HTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ5_HTO;
+NETWORK
+TITLE = Termocopia VO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_VO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := #tmp_real , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_VO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCReg_VO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_855_Comp_TC_Reg_VO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_VO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_VO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCReg_VO;
+      SPBN M007;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_VO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_VO;
+M007:      NOP 0;
+NETWORK
+TITLE = Termocopia Sovrat. VO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Sic_VO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := #tmp_real , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSic_VO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSic_VO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSic_VO;
+      T "DB_215_DatiDiLavoro".dbd_TCSic_VO;
+NETWORK
+TITLE = Sensore vibrazione Z1 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_SensVibrazioneVentola_1_ZC_HTO" , 
+         HI_IN                       := 27648 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 25.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := #tmp_real , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_VibZ1_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_VibZ1_HTO
+      );
+
+NETWORK
+TITLE = Sensore vibrazione Z2 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_SensVibrazioneVentola_2_ZC_HTO" , 
+         HI_IN                       := 27648 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 25.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := #tmp_real , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_VibZ2_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_VibZ2_HTO
+      );
+
+NETWORK
+TITLE = Sensore vibrazione Z3 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_SensVibrazioneVentola_3_ZC_HTO" , 
+         HI_IN                       := 27648 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 25.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := #tmp_real , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_VibZ3_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_VibZ3_HTO
+      );
+
+NETWORK
+TITLE = Sensore vibrazione Z4 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_SensVibrazioneVentola_4_ZC_HTO" , 
+         HI_IN                       := 27648 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 25.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := #tmp_real , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_VibZ4_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_VibZ4_HTO
+      );
+
+NETWORK
+TITLE = Sensore vibrazione Z5 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_SensVibrazioneVentola_5_ZC_HTO" , 
+         HI_IN                       := 27648 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 25.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := #tmp_real , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_VibZ5_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_VibZ5_HTO
+      );
+
+NETWORK
+TITLE = Pressostato Aria HTO
+      CALL "FC_829_Lettura_PV7004"
+      (  Word1                       := "EW_Word1_Pr_Aria_HTO" , 
+         Word2                       := "EW_Word2_Pr_Aria_HTO" , 
+         Byte3                       := "EW_Byte3_Pr_Aria_HTO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_Pr_Aria_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_Pr_Aria_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_Pr_Aria_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_Pr_Aria_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Pressostato Azoto HTO
+      CALL "FC_829_Lettura_PV7004"
+      (  Word1                       := "EW_Word1_Pr_Azoto_HTO" , 
+         Word2                       := "EW_Word2_Pr_Azoto_HTO" , 
+         Byte3                       := "EW_Byte3_Pr_Azoto_HTO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_Pr_Azoto_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_Pr_Azoto_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_Pr_Azoto_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_Pr_Azoto_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Pressostato Metano HTO
+      CALL "FC_829_Lettura_PV7004"
+      (  Word1                       := "EW_Word1_Pr_Metano_HTO" , 
+         Word2                       := "EW_Word2_Pr_Metano_HTO" , 
+         Byte3                       := "EW_Byte3_Pr_Metano_HTO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_Pr_Metano_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_Pr_Metano_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_Pr_Metano_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_Pr_Metano_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Pressostato NH3 HTO
+      CALL "FC_829_Lettura_PV7004"
+      (  Word1                       := "EW_Word1_Pr_Ammoniaca_HTO" , 
+         Word2                       := "EW_Word2_Pr_Ammoniaca_HTO" , 
+         Byte3                       := "EW_Byte3_Pr_Ammoniaca_HTO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_Pr_Ammoniaca_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_Pr_Ammoniaca_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_Pr_Ammoniaca_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_Pr_Ammoniaca_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Segnale sonda ossigeno Z3 HTO
+      U "Clock_10Hz";
+      FP "mFpt_Clock10Hz";
+      = "mFp_Clock10Hz";
+
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_SondaO2_Z3" , 
+         HI_IN                       := 27648 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1500.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := #tmp_real , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_mV_sondaO2_Z3_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_mV_sondaO2_Z3_HTO
+      );
+
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeTemp;
+      O "DB_215_DatiDiLavoro".Out_SondaO2_Z3_HTO.b_PurgeCycle;
+      O "DB_214_DatiSistema".In_SondaO2_Z3_HTO.b_ForcePurge;
+      L 0;
+      SPBN M027;
+      L T#1s;
+M027:      T #tmp_Time;
+
+      U "mFp_Clock10Hz";
+      SPBN M021;
+      CALL "FC_841_FiltroPassaBasso"
+      (  Value                       := "DB_217_ValoriAnalogici".dbd_OUT_mV_sondaO2_Z3_HTO , 
+         FilterTime                  := #tmp_Time , 
+         Task                        := T#100MS , 
+         Out                         := "DB_215_DatiDiLavoro".dbd_OUT_mV_sondaO2_Z3_HTO
+      );
+M021:      NOP 0;
+
+NETWORK
+TITLE = Segnale sonda ossigeno Z5 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_SondaO2_Z5" , 
+         HI_IN                       := 27648 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1500.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := #tmp_real , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_mV_sondaO2_Z5_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_mV_sondaO2_Z5_HTO
+      );
+
+      U "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeTemp;
+      O "DB_215_DatiDiLavoro".Out_SondaO2_Z5_HTO.b_PurgeCycle;
+      O "DB_214_DatiSistema".In_SondaO2_Z5_HTO.b_ForcePurge;
+      L 0;
+      SPBN M028;
+      L T#1s;
+M028:      T #tmp_Time;
+
+      U "mFp_Clock10Hz";
+      SPBN M022;
+      CALL "FC_841_FiltroPassaBasso"
+      (  Value                       := "DB_217_ValoriAnalogici".dbd_OUT_mV_sondaO2_Z5_HTO , 
+         FilterTime                  := #tmp_Time , 
+         Task                        := T#100MS , 
+         Out                         := "DB_215_DatiDiLavoro".dbd_OUT_mV_sondaO2_Z5_HTO
+      );
+M022:      NOP 0;
+
+
+NETWORK
+TITLE = Flusso acqua ventola Z1 HTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z1_HTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z1_HTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z1_HTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z1_HTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z1_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ1_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ1_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ1_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z2 HTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z2_HTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z2_HTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z2_HTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z2_HTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z2_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ2_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ2_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ2_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z3 HTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z3_HTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z3_HTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z3_HTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z3_HTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z3_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ3_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ3_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ3_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z4 HTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z4_HTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z4_HTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z4_HTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z4_HTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z4_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ4_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ4_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ4_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z5 HTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z5_HTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z5_HTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z5_HTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z5_HTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z5_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ5_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ5_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ5_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua rullo di rinvio HTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlRulloNastro_HTO" , 
+         Word2                       := "EW_Word2_FlRulloNastro_HTO" , 
+         Byte3                       := "EW_Byte3_FlRulloNastro_HTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_RulloDiRinvio_HTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_RulloDiRinvio_HTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_RulloDiRinvio_OUT1_HTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_RulloDiRinvio_OUT2_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_RulloDiRinvio_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Temperatura acqua canale Z1  HTO
+      CALL "FC_831_Lettura_TP3232"
+      (  Word1                       := "EW_Word1_SovratempCanale1_HTO" , 
+         Byte3                       := "EW_Byte3_SovratempCanale1_HTO" , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Canale_Z1_HTO , 
+         Stato_Com                   := #tmp_Bool , 
+         Stato_Segnali               := "DB_217_ValoriAnalogici".dbx_TempH2O_Canale_Z1_ErrCom_HTO
+      );
+
+NETWORK
+TITLE = Temperatura acqua canale Z2  HTO
+      CALL "FC_831_Lettura_TP3232"
+      (  Word1                       := "EW_Word1_SovratempCanale2_HTO" , 
+         Byte3                       := "EW_Byte3_SovratempCanale2_HTO" , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Canale_Z2_HTO , 
+         Stato_Com                   := #tmp_Bool , 
+         Stato_Segnali               := "DB_217_ValoriAnalogici".dbx_TempH2O_Canale_Z2_ErrCom_HTO
+      );
+
+NETWORK
+TITLE = Encoder nastro forno HTO
+      CALL "FC_833_Lettura_RV3100"
+      (  Word1                       := "EW_Word1_Encoder_HTO" , 
+         Byte3                       := "EW_Byte3_Encoder_HTO" , 
+         Conteggio                   := "DB_217_ValoriAnalogici".dbd_EncoderNastro_HTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_EncoderNastro_ErrCom_HTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Temperatura ASC Nastro HTO
+      CALL "FC_831_Lettura_TP3232"
+      (  Word1                       := "EW_Word1_Temp_Asc_Nastro_HTO" , 
+         Byte3                       := "EW_Byte3_Temp_Asc_Nastro_HTO" , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempASCNastro_HTO , 
+         Stato_Com                   := #tmp_Bool , 
+         Stato_Segnali               := "DB_217_ValoriAnalogici".dbx_TempASCNastro_ErrCom_HTO
+      );
+NETWORK
+TITLE = Sovratemperatura ASC Nastro  HTO
+      CALL "FC_831_Lettura_TP3232"
+      (  Word1                       := "EW_Word1_Sovratemp_Asc_Natro_HTO" , 
+         Byte3                       := "EW_Byte3_Sovratemp_Asc_Natro_HTO" , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_SovratempASCNastro_HTO , 
+         Stato_Com                   := #tmp_Bool , 
+         Stato_Segnali               := "DB_217_ValoriAnalogici".dbx_SovratempASCNastro_ErrCom_HTO
+      );
+NETWORK
+TITLE = Flusso NH3 Z3 HTO
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := "ED_FlussoNH3_Z3_HTO" , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 2000.0 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_NonCompFlussoNH3_Z3_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_867_Comp_Fl_NH3_Z3_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_NonCompFlussoNH3_Z3_HTO , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_FlussoNH3_Z3_HTO
+      );
+NETWORK
+TITLE = Temperatura NH3 Z3 HTO
+      L "ED_TempNH3_Z3_HTO";
+      RND;
+      T "DB_217_ValoriAnalogici".dbd_TempNH3_Z3_HTO;
+NETWORK
+TITLE = Flusso NH3 Z5 HTO
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := "ED_FlussoNH3_Z5_HTO" , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 2000.0 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_NonCompFlussoNH3_Z5_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_868_Comp_Fl_NH3_Z5_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_NonCompFlussoNH3_Z5_HTO , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_FlussoNH3_Z5_HTO
+      );
+NETWORK
+TITLE = Temperatura NH3 Z5 HTO
+      L "ED_TempNH3_Z5_HTO";
+      RND;
+      T "DB_217_ValoriAnalogici".dbd_TempNH3_Z5_HTO;
+NETWORK
+TITLE = Flusso aria Z3 HTO
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := "ED_FlussoAria_Z3_HTO" , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 2000.0 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_NonCompFlussoAria_Z3_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_869_Comp_Fl_Aria_Z3_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_NonCompFlussoAria_Z3_HTO , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_FlussoAria_Z3_HTO
+      );
+NETWORK
+TITLE = Temperatura aria Z3 HTO
+      L "ED_TempAria_Z3_HTO";
+      RND;
+      T "DB_217_ValoriAnalogici".dbd_TempAria_Z3_HTO;
+NETWORK
+TITLE = Flusso aria Z5 HTO
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := "ED_FlussoAria_Z5_HTO" , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 2000.0 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_NonCompFlussoAria_Z5_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_870_Comp_Fl_Aria_Z5_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_NonCompFlussoAria_Z5_HTO , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_FlussoAria_Z5_HTO
+      );
+NETWORK
+TITLE = Temperatura aria Z5 HTO
+      L "ED_TempAria_Z5_HTO";
+      RND;
+      T "DB_217_ValoriAnalogici".dbd_TempAria_Z5_HTO;
+NETWORK
+TITLE = Flusso Metano Z3
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := "ED_FlussoCH4_Z3_HTO" , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 2000.0 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_NonCompFlussoCH4_Z3_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_871_Comp_Fl_CH4_Z3_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_NonCompFlussoCH4_Z3_HTO , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_FlussoMetano_Z3_HTO
+      );
+NETWORK
+TITLE = Temperatura Metano Z3 HTO
+      L "ED_TempCH4_Z3_HTO";
+      RND;
+      T "DB_217_ValoriAnalogici".dbd_TempMetano_Z3_HTO;
+NETWORK
+TITLE = Flusso Metano Z5
+      CALL "Fc_809_Convertor_Real"
+      (  IN                          := "ED_FlussoCH4_Z5_HTO" , 
+         HI_IN                       := 100.0 , 
+         LO_IN                       := 0.0 , 
+         HI_OUT                      := 2000.0 , 
+         LO_OUT                      := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_NonCompFlussoCH4_Z5_HTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := #tmp_Bool
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_872_Comp_Fl_CH4_Z5_HTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_NonCompFlussoCH4_Z5_HTO , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_FlussoMetano_Z5_HTO
+      );
+NETWORK
+TITLE = Temperatura Metano Z5 HTO
+      L "ED_TempCH4_Z5_HTO";
+      RND;
+      T "DB_217_ValoriAnalogici".dbd_TempMetano_Z5_HTO;
+NETWORK
+TITLE = Presostato olio scambiatore 1 VO
+      CALL "FC_834_Lettura_PV8004"
+      (  Word1                       := "EW_Word1_Pr_ScambiatoreOlio1_VO" , 
+         Word2                       := "EW_Word2_Pr_ScambiatoreOlio1_VO" , 
+         Word3                       := "EW_Word3_Pr_ScambiatoreOlio1_VO" , 
+         Word4                       := "EW_Word4_Pr_ScambiatoreOlio1_VO" , 
+         Byte3                       := "EW_Byte3_Pr_ScambiatoreOlio1_VO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_PROlioScambiatore1_VO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempOlioScambiatore1_VO , 
+         StatoDispositivo            := "DB_217_ValoriAnalogici".dbx_PROlioScambiatoreStato1_VO , 
+         Output_1                    := "DB_217_ValoriAnalogici".dbx_PROlioScambiatore1_OUT1_VO , 
+         Output_2                    := "DB_217_ValoriAnalogici".dbx_PROlioScambiatore1_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_PROlioScambiatore1_ErrCom_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Presostato acqua scambiatore 1 VO
+      CALL "FC_834_Lettura_PV8004"
+      (  Word1                       := "EW_Word1_Pr_ScambiatoreAcqua1_VO" , 
+         Word2                       := "EW_Word2_Pr_ScambiatoreAcqua1_VO" , 
+         Word3                       := "EW_Word3_Pr_ScambiatoreAcqua1_VO" , 
+         Word4                       := "EW_Word4_Pr_ScambiatoreAcqua1_VO" , 
+         Byte3                       := "EW_Byte3_Pr_ScambiatoreAcqua1_VO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore1_VO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempAcquaScambiatore1_VO , 
+         StatoDispositivo            := "DB_217_ValoriAnalogici".dbd_PRAcquaScambiatoreStato1_VO , 
+         Output_1                    := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore1_OUT1_VO , 
+         Output_2                    := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore1_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore1_ErrCom_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+NETWORK
+TITLE = Presostato olio scambiatore 2 VO
+      CALL "FC_834_Lettura_PV8004"
+      (  Word1                       := "EW_Word1_Pr_ScambiatoreOlio2_VO" , 
+         Word2                       := "EW_Word2_Pr_ScambiatoreOlio2_VO" , 
+         Word3                       := "EW_Word3_Pr_ScambiatoreOlio2_VO" , 
+         Word4                       := "EW_Word4_Pr_ScambiatoreOlio2_VO" , 
+         Byte3                       := "EW_Byte3_Pr_ScambiatoreOlio2_VO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_PROlioScambiatore2_VO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempOlioScambiatore2_VO , 
+         StatoDispositivo            := "DB_217_ValoriAnalogici".dbx_PROlioScambiatoreStato2_VO , 
+         Output_1                    := "DB_217_ValoriAnalogici".dbx_PROlioScambiatore2_OUT1_VO , 
+         Output_2                    := "DB_217_ValoriAnalogici".dbx_PROlioScambiatore2_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_PROlioScambiatore2_ErrCom_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+
+NETWORK
+TITLE = Presostato acqua scambiatore 2 VO
+      CALL "FC_834_Lettura_PV8004"
+      (  Word1                       := "EW_Word1_Pr_ScambiatoreAcqua2_VO" , 
+         Word2                       := "EW_Word2_Pr_ScambiatoreAcqua2_VO" , 
+         Word3                       := "EW_Word3_Pr_ScambiatoreAcqua2_VO" , 
+         Word4                       := "EW_Word4_Pr_ScambiatoreAcqua2_VO" , 
+         Byte3                       := "EW_Byte3_Pr_ScambiatoreAcqua2_VO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore2_VO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempAcquaScambiatore2_VO , 
+         StatoDispositivo            := "DB_217_ValoriAnalogici".dbd_PRAcquaScambiatoreStato2_VO , 
+         Output_1                    := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore2_OUT1_VO , 
+         Output_2                    := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore2_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore2_ErrCom_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+NETWORK
+TITLE = Presostato pompa velo 1 VO
+      CALL "FC_834_Lettura_PV8004"
+      (  Word1                       := "EW_Word1_Pr_PompaVelo1_VO" , 
+         Word2                       := "EW_Word2_Pr_PompaVelo1_VO" , 
+         Word3                       := "EW_Word3_Pr_PompaVelo1_VO" , 
+         Word4                       := "EW_Word4_Pr_PompaVelo1_VO" , 
+         Byte3                       := "EW_Byte3_Pr_PompaVelo1_VO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_PRPompaVelo1_VO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempPompaVelo1_VO , 
+         StatoDispositivo            := "DB_217_ValoriAnalogici".dbd_PRPompaVelo1Stato_VO , 
+         Output_1                    := "DB_217_ValoriAnalogici".dbx_PRPompaVelo1_OUT1_VO , 
+         Output_2                    := "DB_217_ValoriAnalogici".dbx_PRPompaVelo1_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_PRPompaVelo1_ErrCom_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+NETWORK
+TITLE = Presostato pompa velo 2 VO
+      CALL "FC_834_Lettura_PV8004"
+      (  Word1                       := "EW_Word1_Pr_PompaVelo2_VO" , 
+         Word2                       := "EW_Word2_Pr_PompaVelo2_VO" , 
+         Word3                       := "EW_Word3_Pr_PompaVelo2_VO" , 
+         Word4                       := "EW_Word4_Pr_PompaVelo2_VO" , 
+         Byte3                       := "EW_Byte3_Pr_PompaVelo2_VO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_PRPompaVelo2_VO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempPompaVelo2_VO , 
+         StatoDispositivo            := "DB_217_ValoriAnalogici".dbd_PRPompaVelo2Stato_VO , 
+         Output_1                    := "DB_217_ValoriAnalogici".dbx_PRPompaVelo2_OUT1_VO , 
+         Output_2                    := "DB_217_ValoriAnalogici".dbx_PRPompaVelo2_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_PRPompaVelo2_ErrCom_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+NETWORK
+TITLE = Presostato olio pompa ricircolo VO
+      CALL "FC_834_Lettura_PV8004"
+      (  Word1                       := "EW_Word1_Pr_PompaRicircolo_VO" , 
+         Word2                       := "EW_Word2_Pr_PompaRicircolo_VO" , 
+         Word3                       := "EW_Word3_Pr_PompaRicircolo_VO" , 
+         Word4                       := "EW_Word4_Pr_PompaRicircolo_VO" , 
+         Byte3                       := "EW_Byte3_Pr_PompaRicircolo_VO" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_PROlioPompaRicircolo_VO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempOlioPompaRicircolo_VO , 
+         StatoDispositivo            := "DB_217_ValoriAnalogici".dbd_PROlioPompaRicircoloStato_VO , 
+         Output_1                    := "DB_217_ValoriAnalogici".dbx_PROlioPompaRicircolo_OUT1_VO , 
+         Output_2                    := "DB_217_ValoriAnalogici".dbx_PROlioPompaRicircolo_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_PROlioPompaRicircolo_ErrCom_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+NETWORK
+TITLE = Flussostato acqua raffreddamento scambiatore 1 VO
+      CALL "FC_820_Lettura_SA5000"
+      (  Word1                       := "EW_Word1_FlussoH2ORafScamb1_VO" , 
+         Word2                       := "EW_Word2_FlussoH2ORafScamb1_VO" , 
+         Byte3                       := "EW_Byte3_FlussoH2ORafScamb1_VO" , 
+         Precentuale_Flusso          := "DB_217_ValoriAnalogici".dbd_PercFl_H2ORaffScamb1_VO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_Temp_H2ORaffScamb1_VO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlAcquaRafScamb1_OUT1_VO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlAcquaRafScamb1_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlAcquaScambiatore1_ErrCom_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+//vell*diametro al quadrato/21.16    (42)
+      L "DB_217_ValoriAnalogici".dbd_PercFl_H2ORaffScamb1_VO;
+      L 1768.0;
+      *R;
+      L 21.16;
+      /R;
+      T "DB_215_DatiDiLavoro".dbd_FlussoScambiatore1_VO;
+NETWORK
+TITLE = Flussostato acqua raffreddamento scambiatore 2 VO
+      CALL "FC_820_Lettura_SA5000"
+      (  Word1                       := "EW_Word1_FlussoH2ORafScamb2_VO" , 
+         Word2                       := "EW_Word2_FlussoH2ORafScamb2_VO" , 
+         Byte3                       := "EW_Byte3_FlussoH2ORafScamb2_VO" , 
+         Precentuale_Flusso          := "DB_217_ValoriAnalogici".dbd_PercFl_H2ORaffScamb2_VO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_Temp_H2ORaffScamb2_VO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlAcquaRafScamb2_OUT1_VO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlAcquaRafScamb2_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlAcquaScambiatore2_ErrCom_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_PercFl_H2ORaffScamb2_VO;
+      L 1768.0;
+      *R;
+      L 21.16;
+      /R;
+      T "DB_215_DatiDiLavoro".dbd_FlussoScambiatore2_VO;
+NETWORK
+TITLE = Sensore rottura VO
+      CALL "FC_837_Lettura_LMT191"
+      (  Word1                       := "EW_Word1_SensoreRottura_VO" , 
+         Byte3                       := "EB_Byte3_SensoreRottura_VO" , 
+         Livello                     := #tmp_real , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_SensoreRottura_OUT1_VO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_SensoreRottura_OUT2_VO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_ErrSensoreRottura_VO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z1 NTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z1_NTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z1_NTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z1_NTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z1_NTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z1_NTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ1_OUT1_NTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ1_OUT2_NTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ1_ErrCom_NTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z2 NTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z2_NTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z2_NTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z2_NTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z2_NTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z2_NTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ2_OUT1_NTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ2_OUT2_NTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ2_ErrCom_NTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z3 NTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z3_NTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z3_NTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z3_NTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z3_NTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z3_NTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ3_OUT1_NTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ3_OUT2_NTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ3_ErrCom_NTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z4 NTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z4_NTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z4_NTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z4_NTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z4_NTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z4_NTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ4_OUT1_NTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ4_OUT2_NTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ4_ErrCom_NTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z5 NTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z5_NTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z5_NTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z5_NTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z5_NTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z5_NTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ5_OUT1_NTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ5_OUT2_NTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ5_ErrCom_NTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Flusso acqua ventola Z6  NTO
+      CALL "FC_825_Lettura_SBG233"
+      (  Word1                       := "EW_Word1_FlVentola_Z6_NTO" , 
+         Word2                       := "EW_Word2_FlVentola_Z6_NTO" , 
+         Byte3                       := "EW_Byte3_FlVentola_Z6_NTO" , 
+         Flusso                      := "DB_217_ValoriAnalogici".dbd_FlH2O_Ventola_Z6_NTO , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempH2O_Ventola_Z6_NTO , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ6_OUT1_NTO , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ6_OUT2_NTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_FlH2O_VentolaZ6_ErrCom_NTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Sovratemperatura canale NTO
+      CALL "FC_831_Lettura_TP3232"
+      (  Word1                       := "EW_Word1_SovratempCanale_NTO" , 
+         Byte3                       := "EW_Byte3_SovratempCanale_NTO" , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_SovratempCanale_NTO , 
+         Stato_Com                   := #tmp_Bool , 
+         Stato_Segnali               := "DB_217_ValoriAnalogici".dbx_SovratempCanale_ErrCom_NTO
+      );
+NETWORK
+TITLE = Encoder nastro forno HTO
+      CALL "FC_833_Lettura_RV3100"
+      (  Word1                       := "EW_Word1_Encoder_NTO" , 
+         Byte3                       := "EW_Byte3_Encoder_NTO" , 
+         Conteggio                   := "DB_217_ValoriAnalogici".dbd_EncoderNastro_NTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_EncoderNastro_ErrCom_NTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Termocoppia Z1 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z1_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ1_NTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_856_Comp_TC_Reg_Z1_NTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_NTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z1_NTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ1_NTO;
+      SPBN M011;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z1_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z1_NTO;
+M011:      NOP 0;
+NETWORK
+TITLE = Termocopia Z2 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z2_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ2_NTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_857_Comp_TC_Reg_Z2_NTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_NTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z2_NTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ2_NTO;
+      SPBN M012;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z2_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z2_NTO;
+M012:      NOP 0;
+NETWORK
+TITLE = Termocopia Z3 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z3_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ3_NTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_858_Comp_TC_Reg_Z3_NTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_NTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z3_NTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ3_NTO;
+      SPBN M013;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z3_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z3_NTO;
+M013:      NOP 0;
+NETWORK
+TITLE = Termocopia Z4 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z4_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ4_NTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_859_Comp_TC_Reg_Z4_NTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_NTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z4_NTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ4_NTO;
+      SPBN M014;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z4_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z4_NTO;
+M014:      NOP 0;
+NETWORK
+TITLE = Termocopia Z5 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z5_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ5_NTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_860_Comp_TC_Reg_Z5_NTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_NTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z5_NTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ5_NTO;
+      SPBN M015;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z5_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z5_NTO;
+M015:      NOP 0;
+NETWORK
+TITLE = Termocopia Z6 NTO
+
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z6_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z6_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCRegZ6_NTO
+      );
+
+      CALL "FB_832_Interpolazione_10_Punti", "DB_861_Comp_TC_Reg_Z6_NTO"
+      (  inXvalue                    := "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z6_NTO , 
+         OUT                         := "DB_215_DatiDiLavoro".dbd_TcReg_Z6_NTO
+      );
+
+      U "DB_217_ValoriAnalogici".dbx_Err_TCRegZ6_NTO;
+      SPBN M016;
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCReg_Z6_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TcReg_Z6_NTO;
+M016:      NOP 0;
+NETWORK
+TITLE = Encoder nastro forno NTO
+      CALL "FC_833_Lettura_RV3100"
+      (  Word1                       := "EW_Word1_Encoder_NTO" , 
+         Byte3                       := "EW_Byte3_Encoder_NTO" , 
+         Conteggio                   := "DB_217_ValoriAnalogici".dbd_EncoderNastro_NTO , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_EncoderNastro_ErrCom_NTO , 
+         Stato_Segnali               := #tmp_Bool
+      );
+NETWORK
+TITLE = Termocoppia Sovrat. Z1 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z1_Sic_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ1_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ1_NTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ1_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ1_NTO;
+NETWORK
+TITLE = Termocoppia Sovrat. Z2 HTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z2_Sic_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ2_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ2_NTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ2_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ2_NTO;
+NETWORK
+TITLE = Termocoppia Sovrat. Z3 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z3_Sic_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ3_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ3_NTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ3_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ3_NTO;
+NETWORK
+TITLE = Termocoppia Sovrat. Z4 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z4_Sic_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ4_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ4_NTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ4_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ4_NTO;
+NETWORK
+TITLE = Termocoppia Sovrat. Z5 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z5_Sic_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ5_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ5_NTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ5_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ5_NTO;
+NETWORK
+TITLE = Termocoppia Sovrat. Z6 NTO
+      CALL "Fc_803_Actual value"
+      (  IN                          := "ew_TC_Z6_Sic_NTO" , 
+         HI_IN                       := 14000 , 
+         LO_IN                       := 0 , 
+         HI_OUT                      := 1400.0 , 
+         LO_OUT                      := 0.0 , 
+         COMP                        := 0.0 , 
+         OUT                         := "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ6_NTO , 
+         C_ERR                       := #tmp_Int , 
+         ERR                         := "DB_217_ValoriAnalogici".dbx_Err_TCSicZ6_NTO
+      );
+
+      L "DB_217_ValoriAnalogici".dbd_OUT_TCSicZ6_NTO;
+      T "DB_215_DatiDiLavoro".dbd_TCSicZ6_NTO;
+NETWORK
+TITLE = Temperatura VA
+      CALL "FC_831_Lettura_TP3232"
+      (  Word1                       := "EW_Word1_Riscaldo_VA" , 
+         Byte3                       := "EW_Byte3_Riscaldo_VA" , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TemperaturaVA , 
+         Stato_Com                   := #tmp_Bool , 
+         Stato_Segnali               := "DB_217_ValoriAnalogici".dbx_Temperatura_ErrCom_VA
+      );
+NETWORK
+TITLE = Temperatura regolazione asciugatura VA
+      CALL "FC_831_Lettura_TP3232"
+      (  Word1                       := "EW_Word1_RegAsciugatura_VA" , 
+         Byte3                       := "EB_Byte3_RegAsciugatura_VA" , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_RegTemperaturaAsc_VA , 
+         Stato_Com                   := #tmp_Bool , 
+         Stato_Segnali               := "DB_217_ValoriAnalogici".dbx_RegTemperaturaAsc_ErrCom_VA
+      );
+NETWORK
+TITLE = Temperatura sicurezza asciugatura VA
+      CALL "FC_831_Lettura_TP3232"
+      (  Word1                       := "EW_Word1_SicAsciugatura_VA" , 
+         Byte3                       := "EB_Byte3_SicAsciugatura_VA" , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_SicTemperaturaAsc_VA , 
+         Stato_Com                   := #tmp_Bool , 
+         Stato_Segnali               := "DB_217_ValoriAnalogici".dbx_SicTemperaturaAsc_ErrCom_VA
+      );
+NETWORK
+TITLE = Pressostato acqua pompa VA
+      CALL "FC_820_Lettura_SA5000"
+      (  Word1                       := "EW_Word1_Pr_H2OPompa_VA" , 
+         Word2                       := "EW_Word2_Pr_H2OPompa_VA" , 
+         Byte3                       := "EW_Byte3_Pr_H2OPompa_VA" , 
+         Precentuale_Flusso          := #tmp_PercFlusso , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempAcquaRicircolo_VA , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_PrAcquaRicircolo_OUT1_VA , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_PrAcquaRicircolo_OUT2_VA , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_PrAcquaRicircolo_ErrCom_VA , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+//(velocità*(diametro*diametro))/21.16
+
+      L #tmp_PercFlusso;
+      L 25.0              ;//diametro 50mm
+      *R;
+      L 21.16;
+      /R;
+      T "DB_217_ValoriAnalogici".dbd_FlAcquaRicRaff_VA;
+NETWORK
+TITLE = Pressostato acqua scambiatore VA
+      CALL "FC_834_Lettura_PV8004"
+      (  Word1                       := "EW_Word1_Pr_H2ORaffScamb_VA" , 
+         Word2                       := "EW_Word2_Pr_H2ORaffScamb_VA" , 
+         Word3                       := "EW_Word3_Pr_H2ORaffScamb_VA" , 
+         Word4                       := "EW_Word4_Pr_H2ORaffScamb_VA" , 
+         Byte3                       := "EW_Byte3_Pr_H2ORaffScamb_VA" , 
+         Pressione                   := "DB_217_ValoriAnalogici".dbd_PrAcquaScambiatore_VA , 
+         Temperatura                 := "DB_217_ValoriAnalogici".dbd_TempAcquaScambiatore_VA , 
+         StatoDispositivo            := "DB_217_ValoriAnalogici".dbw_PrAcquaScambiatoreStato_VA , 
+         Output_1                    := "DB_217_ValoriAnalogici".dbx_PrAcquaScambiatore_OUT1_VA , 
+         Output_2                    := "DB_217_ValoriAnalogici".dbx_PrAcquaScambiatore_OUT2_VA , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_PrAcquaScambiatore_ErrCom_VA , 
+         Stato_Segnali               := #tmp_Bool
+      );
+
+
+
+
+NETWORK
+TITLE = Sensore rottura VA
+      CALL "FC_837_Lettura_LMT191"
+      (  Word1                       := "EW_Word1_SensoreRottura_VA" , 
+         Byte3                       := "EB_Byte3_SensoreRottura_VA" , 
+         Livello                     := #tmp_real , 
+         StatoOUT_1                  := "DB_217_ValoriAnalogici".dbx_SensoreRottura_OUT1_VA , 
+         StatoOUT_2                  := "DB_217_ValoriAnalogici".dbx_SensoreRottura_OUT2_VA , 
+         Stato_Com                   := "DB_217_ValoriAnalogici".dbx_SensoreRottura_ErrCom_VA , 
+         Stato_Segnali               := #tmp_Bool
+      );
+END_FUNCTION
+

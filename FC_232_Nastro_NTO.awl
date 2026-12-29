@@ -1,0 +1,76 @@
+﻿FUNCTION "FC_232_Nastro_NTO" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Allarmi per stop nastro
+      O "DB_210_Allarmi".allarmi._00;
+      O "DB_210_Allarmi".allarmi._IH;
+      O "DB_210_Allarmi".allarmi._II;
+      O "DB_210_Allarmi".allarmi._M0;
+      O "DB_210_Allarmi".allarmi._M1;
+      O "DB_210_Allarmi".allarmi._M2;
+      O "DB_210_Allarmi".allarmi._M3;
+      O "DB_210_Allarmi".allarmi._KD;
+      O "DB_210_Allarmi".allarmi._MS;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M0;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M1;
+      O "DB_300_DatiDaSafety".dbx_Allarme_M2;
+      ON "DB_300_DatiDaSafety".dbx_CmdUscitaMovimenti_NTO;
+      = "mStopNastro_NTO";
+NETWORK
+TITLE = Nastro in automatico NTO
+      U "t_StartMovimenti";
+      U "eSel_Auto/Man_NTO";
+      U "eSel_AutoManPC";
+      UN "eSel_TrainoForno_Man_NTO";
+//      U     "mVibrInLinea_NTO"
+      S "mNastroAuto_NTO";
+
+      O(;
+      U "mNastroScaricoIndietro_NTO";
+      UN "mNastroAuto_SC";
+      );
+      O(;
+      U "mNastroScaricoAvanti_NTO";
+      UN "mScalettaAuto_VA";
+      );
+      O(;
+      UN "mNastroScaricoIndietro_NTO";
+      UN "mNastroScaricoAvanti_NTO";
+      );
+      L s5t#1s;
+      SE "tResetNatro_Auto_NTO";
+
+      ON "ePul_Movimenti_Stop";
+      O "ePul_Stop_Produzione";
+      ON "eSel_Auto/Man_NTO";
+      ON "eSel_AutoManPC";
+      O "tResetNatro_Auto_NTO";
+      O "mStopNastro_NTO";
+      O "eSel_TrainoForno_Man_NTO";
+      O "DB_213_TimerData".tAllarmeMP_ON.dbx_FineTimer;
+      O "DB_213_TimerData".tAllarmeMQ_ON.dbx_FineTimer;
+      R "mNastroAuto_NTO";
+NETWORK
+TITLE = Nastro in manuale NTO
+      UN "eSel_Auto/Man_NTO";
+      ON "eSel_AutoManPC";
+      U "eSel_TrainoForno_Man_NTO";
+      UN "mStopNastro_NTO";
+      = "mNastroMan_NTO";
+NETWORK
+TITLE = Velocità nastro NTO   405,75  50hz
+      CALL "FB_800_ContConRV3100_1024", "DB_803_Conteggio_NTO"
+      (  Conteggio                   := "DB_217_ValoriAnalogici".dbd_EncoderNastro_NTO , 
+         K_Conversione               := 0.3497476 , 
+         Clock_1S                    := "mFp_lock_1Hz"
+      );
+
+      L 9300.0;
+      L "DB_803_Conteggio_NTO".Velocità;
+      /R;
+      T "DB_215_DatiDiLavoro".dbd_PerNastro_NTO;
+END_FUNCTION
+

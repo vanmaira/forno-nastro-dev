@@ -1,0 +1,57 @@
+﻿FUNCTION "FC_206_Skako" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Richiesta GET SKAKO
+      UN "mGetDati_Skako_Done";
+      UN "mPutDati_Skako_Done";
+      UN "tGetDati_Skako_Ric";
+      UN "tPutDati_Skako_Ric";
+      S "mGetDati_Skako_Ric";
+NETWORK
+TITLE = Blocco comunicazione GET
+      CALL PUT, "DB_901_PUT"
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := "mGetDati_Skako_Ric" , 
+         ID                          := W#16#102 , 
+         DONE                        := "mGetDati_Skako_Done" , 
+         ADDR_1                      := P#DB201.DBX0.0 BYTE 110 , 
+         SD_1                        := P#DB201.DBX0.0 BYTE 110
+      );
+NETWORK
+TITLE = Richiesta PUT SKAKO
+      U "mGetDati_Skako_Ric";
+      L s5t#15s;
+      SE "tGetDati_Skako_Ric";
+
+      U "mGetDati_Skako_Done";
+      O "tGetDati_Skako_Ric";
+      S "mPutDati_Skako_Ric";
+      R "mGetDati_Skako_Ric";
+NETWORK
+TITLE = Blocco comunicazione PUT
+      CALL GET, "DB_903_GET"
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := "mPutDati_Skako_Ric" , 
+         ID                          := W#16#102 , 
+         NDR                         := "mPutDati_Skako_Done" , 
+         ADDR_1                      := P#DB200.DBX0.0 BYTE 155 , 
+         RD_1                        := P#DB200.DBX0.0 BYTE 155
+      );
+NETWORK
+TITLE = Reset richiesta
+      U "mPutDati_Skako_Ric";
+      L s5t#15s;
+      SE "tPutDati_Skako_Ric";
+
+      U "mPutDati_Skako_Done";
+      O "tPutDati_Skako_Ric";
+      R "mPutDati_Skako_Ric";
+NETWORK
+TITLE = Gestione segnali
+NETWORK
+TITLE = 
+END_FUNCTION
+

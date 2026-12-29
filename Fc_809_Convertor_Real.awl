@@ -1,0 +1,106 @@
+﻿FUNCTION "Fc_809_Convertor_Real" : Void
+TITLE = CONVERTOR
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+//INGRESSI:
+//IN    :ingresso analogico da convertire, REAL
+//HI_IN :limite massimo in ingresso, REAL
+//LO_IN :limite minimo in ingresso, REAL
+//HI_OUT:limite massimo su scala di uscita, INT
+//LO_OUT:limite minimo su scala di uscita, INT
+// 
+//USCITE:
+//OUT   :valore d'uscita, INT
+//ERR   :persenza di un errore, BOOL
+//C_ERR :codice d'errore, INT
+//
+//FUNZIONAMENTO:
+//Il blocco converte un valore d'ingresso "REAL" in un valore su scala lineare 
+//"INT"
+//
+//Con il superamento dei limiti d'ingresso il blocco restituisce il valore 0
+   VAR_INPUT 
+      IN : Real;   // Setpoint
+      HI_IN : Real;   // Limite alto dell'ingresso
+      LO_IN : Real;   // Limite basso dell'ingresso
+      HI_OUT : Real;   // Limite alto dell'uscita
+      LO_OUT : Real;   // Limite basso dell'uscita
+   END_VAR
+
+   VAR_OUTPUT 
+      OUT : Real;   // Valore di uscita convertito e compensato
+      C_ERR : Int;   // Codice di errore
+      ERR : Bool;   // Bit di errore 1=errore
+   END_VAR
+
+   VAR_TEMP 
+      Result_Parziale : Real;
+      Result_Parziale_1 : Real;
+      Result_Parziale_2 : Real;
+      Result_Parziale_3 : Real;
+      LO_OUT32_INT : DInt;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Verifica di errore
+      L #IN;
+      L #HI_IN;
+      >R;
+      SPB H_IN;
+      L #IN;
+      L #LO_IN;
+      <R;
+      SPB L_IN;
+      SPA OK;
+H_IN:      L 1;
+      T #C_ERR;
+      SET;
+      = #ERR;
+      L #HI_OUT;
+      T #OUT;
+      SPA FINE;
+L_IN:      L -1;
+      T #C_ERR;
+      SET;
+      = #ERR;
+      L #LO_OUT;
+      T #OUT;
+      SPA FINE;
+OK:      CLR;
+      = #ERR;
+      L 0;
+      T #C_ERR;
+NETWORK
+TITLE = Calcolo valore uscita
+      L #IN;
+      L #LO_IN;
+      -R;
+      T #Result_Parziale;
+
+      L #HI_IN;
+      L #LO_IN;
+      -R;
+      T #Result_Parziale_1;
+
+      L #Result_Parziale;
+      L #Result_Parziale_1;
+      /R;
+      T #Result_Parziale_2;
+
+      L #HI_OUT;
+      L #LO_OUT;
+      -R;
+      T #Result_Parziale_3;
+
+      L #Result_Parziale_2;
+      L #Result_Parziale_3;
+      *R;
+      L #LO_OUT;
+      +R;
+      T #OUT;
+
+FINE:      NOP 0;
+END_FUNCTION
+

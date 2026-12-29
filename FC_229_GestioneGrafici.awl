@@ -1,0 +1,144 @@
+﻿FUNCTION "FC_229_GestioneGrafici" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+
+BEGIN
+NETWORK
+TITLE = Lavatrice 1
+      L "DB_215_DatiDiLavoro".dbd_Set_TempSgrassaggio_WCF1;
+      T "DB_229_Grafici".dbd_Set_TempSgrassaggio_WCF1;
+      L "DB_215_DatiDiLavoro".dbd_Set_TempDefosfatazione_WCF1;
+      T "DB_229_Grafici".dbd_Set_TempDefosfatazione_WCF1;
+      L "DB_215_DatiDiLavoro".dbd_Set_TempRisciacquo_Reg_WCF1;
+      T "DB_229_Grafici".dbd_Set_TempRisciacquo_Reg_WCF1;
+      L "DB_215_DatiDiLavoro".dbd_Set_TempAsciugatura_WCF1;
+      T "DB_229_Grafici".dbd_Set_TempAsciugatura_WCF1;
+      L "DB_215_DatiDiLavoro".dbd_PV_TempSgrassaggio_WCF1;
+      T "DB_229_Grafici".dbd_PV_TempSgrassaggio_WCF1;
+      L "DB_215_DatiDiLavoro".dbd_PV_TempDefosfatazione_WCF1;
+      T "DB_229_Grafici".dbd_PV_TempDefosfatazione_WCF1;
+      L "DB_215_DatiDiLavoro".dbd_PV_TempRisciacquo_Reg_WCF1;
+      T "DB_229_Grafici".dbd_PV_TempRisciacquo_Reg_WCF1;
+      L "DB_215_DatiDiLavoro".dbd_PV_TempAsciugatura_WCF1;
+      T "DB_229_Grafici".dbd_PV_TempAsciugatura_WCF1;
+NETWORK
+TITLE = Lavatrice 2
+      L "DB_215_DatiDiLavoro".dbd_Set_TempSgrassaggio_WCF2;
+      T "DB_229_Grafici".dbd_Set_TempSgrassaggio_WCF2;
+      L "DB_215_DatiDiLavoro".dbd_Set_TempRisciacquo_Reg_WCF2;
+      T "DB_229_Grafici".dbd_Set_TempRisciacquo_Reg_WCF2;
+      L "DB_215_DatiDiLavoro".dbd_Set_TempAsciugatura_WCF2;
+      T "DB_229_Grafici".dbd_Set_TempAsciugatura_WCF2;
+      L "DB_215_DatiDiLavoro".dbd_PV_TempSgrassaggio_WCF2;
+      T "DB_229_Grafici".dbd_PV_TempSgrassaggio_WCF2;
+      L "DB_215_DatiDiLavoro".dbd_PV_TempRisciacquo_Reg_WCF2;
+      T "DB_229_Grafici".dbd_PV_TempRisciacquo_Reg_WCF2;
+      L "DB_215_DatiDiLavoro".dbd_PV_TempAsciugatura_WCF2;
+      T "DB_229_Grafici".dbd_PV_TempAsciugatura_WCF2;
+NETWORK
+TITLE = Fono cementazione
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_HTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z1_HTO;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_HTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z2_HTO;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_HTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z3_HTO;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_HTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z4_HTO;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_HTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z5_HTO;
+
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z1_HTO;
+      T "DB_229_Grafici".dbd_TcReg_Z1_HTO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z2_HTO;
+      T "DB_229_Grafici".dbd_TcReg_Z2_HTO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z3_HTO;
+      T "DB_229_Grafici".dbd_TcReg_Z3_HTO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z4_HTO;
+      T "DB_229_Grafici".dbd_TcReg_Z4_HTO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO;
+      T "DB_229_Grafici".dbd_TcReg_Z5_HTO;
+
+      L "DB_215_DatiDiLavoro".dbd_SetPotCarbZ3_HTO;
+      T "DB_229_Grafici".dbd_SetPotCarbZ3_HTO;
+      L "DB_215_DatiDiLavoro".dbd_SetPotCarbZ5_HTO;
+      T "DB_229_Grafici".dbd_SetPotCarbZ5_HTO;
+
+      L "DB_215_DatiDiLavoro".dbd_PC_Z3_HTO;
+      T "DB_229_Grafici".dbd_PC_Z3_HTO;
+      L "DB_215_DatiDiLavoro".dbd_PC_Z5_HTO;
+      T "DB_229_Grafici".dbd_PC_Z5_HTO;
+
+NETWORK
+TITLE = VO
+      L "DB_215_DatiDiLavoro".dbd_SetTemperaturaVO;
+      T "DB_229_Grafici".dbd_SetTemperaturaVO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_VO;
+      T "DB_229_Grafici".dbd_TcReg_VO;
+      L "DB_215_DatiDiLavoro".dbd_FlussoScambiatore1_VO;
+      T "DB_229_Grafici".dbd_FlussoScambiatore1_VO;
+      L "DB_215_DatiDiLavoro".dbd_FlussoScambiatore2_VO;
+      T "DB_229_Grafici".dbd_FlussoScambiatore2_VO;
+
+      L "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore1_VO;
+      T "DB_229_Grafici".dbx_PRAcquaScambiatore1_VO;
+      L "DB_217_ValoriAnalogici".dbd_PROlioScambiatore2_VO;
+      T "DB_229_Grafici".dbd_PROlioScambiatore2_VO;
+      L "DB_217_ValoriAnalogici".dbx_PRAcquaScambiatore2_VO;
+      T "DB_229_Grafici".dbx_PRAcquaScambiatore2_VO;
+      L "DB_217_ValoriAnalogici".dbd_PRPompaVelo1_VO;
+      T "DB_229_Grafici".dbd_PRPompaVelo1_VO;
+      L "DB_217_ValoriAnalogici".dbd_PRPompaVelo2_VO;
+      T "DB_229_Grafici".dbd_PRPompaVelo2_VO;
+      L "DB_217_ValoriAnalogici".dbd_PROlioPompaRicircolo_VO;
+      T "DB_229_Grafici".dbd_PROlioPompaRicircolo_VO;
+
+
+NETWORK
+TITLE = Fono rinvenimento 
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z1_NTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z1_NTO;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z2_NTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z2_NTO;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z3_NTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z3_NTO;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z4_NTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z4_NTO;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z5_NTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z5_NTO;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperatura_Z6_NTO;
+      T "DB_229_Grafici".dbd_SetTemperatura_Z6_NTO;
+
+
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z1_NTO;
+      T "DB_229_Grafici".dbd_TcReg_Z1_NTO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z2_NTO;
+      T "DB_229_Grafici".dbd_TcReg_Z2_NTO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z3_NTO;
+      T "DB_229_Grafici".dbd_TcReg_Z3_NTO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z4_NTO;
+      T "DB_229_Grafici".dbd_TcReg_Z4_NTO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z5_NTO;
+      T "DB_229_Grafici".dbd_TcReg_Z5_NTO;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z6_NTO;
+      T "DB_229_Grafici".dbd_TcReg_Z6_NTO;
+
+
+
+NETWORK
+TITLE = Vasca acqua
+      L "DB_215_DatiDiLavoro".dbd_SetTemperaturaVA;
+      T "DB_229_Grafici".dbd_SetTemperaturaVA;
+      L "DB_217_ValoriAnalogici".dbd_TemperaturaVA;
+      T "DB_229_Grafici".dbd_TemperaturaVA;
+      L "DB_215_DatiDiLavoro".dbd_SetTemperaturaASC;
+      T "DB_229_Grafici".dbd_SetTemperaturaASC;
+      L "DB_217_ValoriAnalogici".dbd_RegTemperaturaAsc_VA;
+      T "DB_229_Grafici".dbd_RegTemperaturaAsc_VA;
+      L "DB_217_ValoriAnalogici".dbd_PrAcquaScambiatore_VA;
+      T "DB_229_Grafici".dbd_PrAcquaScambiatore_VA;
+      L "DB_217_ValoriAnalogici".dbd_FlAcquaRicRaff_VA;
+      T "DB_229_Grafici".dbd_PrAcquaRicircolo_VA;
+
+END_FUNCTION
+

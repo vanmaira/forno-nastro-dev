@@ -1,0 +1,61 @@
+﻿FUNCTION "FC_861_VisHHMMSS" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      "Time" : DInt;
+   END_VAR
+
+   VAR_IN_OUT 
+      HH : DInt;
+      MIN : DInt;
+      SEC : DInt;
+   END_VAR
+
+   VAR_TEMP 
+      tmp_Parziale1 : DInt;
+      tmp_Parziale2 : DInt;
+      tmp_Parziale3 : DInt;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = 
+      L #Time;
+      L 1000;
+      /D;
+      T #tmp_Parziale1;
+
+NETWORK
+TITLE = Calcolo ore
+//Calcolo ore
+      L #tmp_Parziale1;
+      L 3600;
+      /D;
+      T #HH;
+NETWORK
+TITLE = Calcolo minuti
+      L #HH;
+      L 3600;
+      *D;
+      T #tmp_Parziale2;
+
+      L #tmp_Parziale1;
+      L #tmp_Parziale2;
+      -D;
+      L 60;
+      /D;
+      T #MIN;
+NETWORK
+TITLE = Calcolo secondi
+      L #MIN;
+      L 60;
+      *D;
+      T #tmp_Parziale3;
+
+      L #tmp_Parziale1;
+      L #tmp_Parziale3;
+      -D;
+      T #SEC;
+END_FUNCTION
+

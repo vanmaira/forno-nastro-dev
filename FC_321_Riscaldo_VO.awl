@@ -1,0 +1,114 @@
+﻿FUNCTION "FC_321_Riscaldo_VO" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_Ab_EstrattoreVO : Bool;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Comando agitatore
+      U "eSel_Alimentazione_VO";
+      UN "eSel_EsclusioneAgitatori_VO";
+      UN "DB_210_Allarmi".allarmi._0C;
+      UN "DB_210_Allarmi".allarmi._0D;
+      UN "DB_210_Allarmi".allarmi._15;
+      UN "DB_210_Allarmi".allarmi._BZ;
+      UN "DB_210_Allarmi".allarmi._CV;
+      = "mStartAgitatore_VO";
+
+      SET;
+      = "aPLCinRUN_InvAgitatore_VO";
+NETWORK
+TITLE = Pompe velo
+      U(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO;
+      L 300.0;
+      >=R;
+      );
+      S "mStartVeliPerTemp_VO";
+      S "mStartRicircoloPerTemp_VO";
+
+      U(;
+      L "DB_215_DatiDiLavoro".dbd_TcReg_Z5_HTO;
+      L 298.0;
+      <=R;
+      );
+      R "mStartVeliPerTemp_VO";
+      R "mStartRicircoloPerTemp_VO";
+
+      U(;
+      U "eSel_Riscaldo_VO";
+      O "mStartVeliPerTemp_VO";
+      );
+      U "eSel_Alimentazione_VO";
+      UN "eSel_EsclusionePompeVelo_VO";
+      UN "eSel_EsclusionePompaVelo1_VO";
+      = "aPompaVelo1_VO";
+
+      U(;
+      U "eSel_Riscaldo_VO";
+      O "mStartVeliPerTemp_VO";
+      );
+      U "eSel_Alimentazione_VO";
+      UN "eSel_EsclusionePompeVelo_VO";
+      UN "eSel_EsclusionePompaVelo2_VO";
+      = "aPompaVelo2_VO";
+
+      U "aPompaVelo1_VO";
+      U "DB_212_Bande".dbx_MinPrOlioVelo1_VO;
+      L s5t#30s;
+      SE "tNonFlussoSicPompaVelo1_VO";
+
+      U "aPompaVelo1_VO";
+      U "DB_212_Bande".dbx_MinPrOlioVelo1_VO;
+      L s5t#30s;
+      SE "tNonFlussoSicPompaVelo2_VO";
+NETWORK
+TITLE = Pompa ricircolo
+      U(;
+      U "eSel_Riscaldo_VO";
+      O "mStartRicircoloPerTemp_VO";
+      );
+      U "eSel_Alimentazione_VO";
+      UN "DB_210_Allarmi".allarmi._11;
+      UN "DB_210_Allarmi".allarmi._BU;
+      UN "DB_210_Allarmi".allarmi._CV;
+      = "aPompaRicircoloOlio_VO";
+NETWORK
+TITLE = Riscaldo vasca olio
+      U "eSel_Alimentazione_VO";
+      U "eSel_Riscaldo_VO";
+      UN "DB_210_Allarmi".allarmi._11;
+      UN "DB_210_Allarmi".allarmi._CU;
+      UN "DB_210_Allarmi".allarmi._CV;
+      UN "DB_210_Allarmi".allarmi._CX;
+      UN "DB_210_Allarmi".allarmi._CY;
+      UN "DB_210_Allarmi".allarmi._CZ;
+      = "aRiscaldo_VO";
+
+      U "aRiscaldo_VO";
+      U "mRegRiscaldo_VO";
+      UN "aPompaScambiatore_1_VO";
+      UN "aPompaScambiatore_2_VO";
+      = "aRegRiscaldo_VO";
+NETWORK
+TITLE = Raffreddamento olio
+      U "eSel_Alimentazione_VO";
+      U "DB_212_Bande".dbx_BAltaRaff_VO;
+      UN "eSel_EsclusionePompaScamb1_VO";
+      UN "DB_210_Allarmi".allarmi._11;
+      UN "DB_210_Allarmi".allarmi._BV;
+      = "aPompaScambiatore_1_VO";
+      = "aEV_AcquaRaff_Scamb1_VO";
+
+      U "eSel_Alimentazione_VO";
+      U "DB_212_Bande".dbx_BAltaRaff_VO;
+      UN "eSel_EsclusionePompaScamb2_VO";
+      UN "DB_210_Allarmi".allarmi._11;
+      UN "DB_210_Allarmi".allarmi._BW;
+      = "aPompaScambiatore_2_VO";
+      = "aEV_AcquaRaff_Scamb2_VO";
+END_FUNCTION
+

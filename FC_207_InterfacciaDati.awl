@@ -1,0 +1,39 @@
+﻿FUNCTION "FC_207_InterfacciaDati" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      Tmp_Cmp : Real;
+      SetAgitatoreVO_Real : Real;
+      Tmp_CErr : Int;
+      Tmp_Err : Bool;
+      SetVibratoreCarico_WCF2 : Real;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Watchdog read
+      UN "tWatchdogR_OFF";
+      L S5T#20S;
+      SE "tWatchdogR_ON";
+
+      U "tWatchdogR_ON";
+      L S5T#20S;
+      SE "tWatchdogR_OFF";
+
+      U "tWatchdogR_ON";
+      = "DB_13_Supervisione".dbx_Watchdog_R;
+NETWORK
+TITLE = Progamma Weekend
+      U "DB_13_Supervisione".dbx_ProgrammaWeekend;
+      = "mProgrammaWeekendAttivo";
+NETWORK
+TITLE = Tacita sirena reset allarme da SCR
+      U "DB_13_Supervisione".dbx_AttualizzaAllarme;
+      = "mTacitaSirenaDaSuperv";
+      = "mContinuaCicloDaSuperv";
+
+      CLR;
+      = "DB_13_Supervisione".dbx_AttualizzaAllarme;
+END_FUNCTION
+

@@ -1,0 +1,81 @@
+﻿FUNCTION "FC_862_Rampa" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      i_SP_Attuale : Real;
+      i_Ramp : Bool;
+      i_GradienteOra : Real;
+      i_ClockSecondo : Bool;
+   END_VAR
+
+   VAR_IN_OUT 
+      o_SP_Rampa : Real;
+   END_VAR
+
+   VAR_TEMP 
+      Tmp_GradienteSecondo : Real;
+      Tmp_AbilitaRampaSalita : Bool;
+      Tmp_AbilitaRampaDiscesa : Bool;
+   END_VAR
+
+
+BEGIN
+	//Inizializzazioni
+	#Tmp_GradienteSecondo := 0;
+	#Tmp_AbilitaRampaSalita := False;
+	#Tmp_AbilitaRampaDiscesa := False;
+	
+	
+	//Calcolo gradiente al secondo
+	#Tmp_GradienteSecondo := #i_GradienteOra / 3600.0;
+	
+	IF NOT #i_Ramp
+	THEN
+	    #o_SP_Rampa := #i_SP_Attuale;
+	END_IF;
+	
+	//Se Ramp = 0, Il setpoint ri rampa coincide con il setpoint programmato
+	IF #i_Ramp
+	    AND (ABS(#i_SP_Attuale - #o_SP_Rampa) <= #Tmp_GradienteSecondo)
+	THEN
+	    #o_SP_Rampa := #i_SP_Attuale;
+	ELSE
+	//Rampa di salita
+	    IF #i_SP_Attuale > #o_SP_Rampa
+	    THEN
+	        #Tmp_AbilitaRampaSalita := TRUE;
+	    END_IF;
+	    
+	    IF #Tmp_AbilitaRampaSalita
+	        AND #i_ClockSecondo
+	    THEN
+	        #o_SP_Rampa := #o_SP_Rampa + #Tmp_GradienteSecondo;
+	    END_IF;
+	    
+	    IF #o_SP_Rampa > #i_SP_Attuale
+	        AND #Tmp_AbilitaRampaSalita
+	    THEN
+	        #o_SP_Rampa := #i_SP_Attuale;
+	    END_IF;
+	//Rampa di discesa
+	    IF #i_SP_Attuale < #o_SP_Rampa
+	    THEN
+	        #Tmp_AbilitaRampaDiscesa := TRUE;
+	    END_IF;
+	    
+	    IF #Tmp_AbilitaRampaDiscesa = TRUE
+	        AND #i_ClockSecondo
+	    THEN
+	        #o_SP_Rampa := #o_SP_Rampa - #Tmp_GradienteSecondo;
+	    END_IF;
+	    
+	    IF #o_SP_Rampa < #i_SP_Attuale
+	        AND #Tmp_AbilitaRampaDiscesa
+	    THEN
+	        #o_SP_Rampa := #i_SP_Attuale;
+	    END_IF;
+	   
+	END_IF;
+	
+END_FUNCTION
+

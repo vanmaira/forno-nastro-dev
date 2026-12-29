@@ -1,0 +1,25 @@
+﻿FUNCTION "FC_854_Switch2Int" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      Enable_1 : Bool;
+      Value_1 : Int;
+   END_VAR
+
+   VAR_OUTPUT 
+      Value : Int;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = VALORE 1
+      L #Value_1;
+      U #Enable_1;
+      SPB ENDE;
+NETWORK
+TITLE = VALORE SELEZIONATO
+      L 0;
+ENDE:      T #Value;
+END_FUNCTION
+

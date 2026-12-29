@@ -1,0 +1,166 @@
+﻿FUNCTION "FC_226_WCF1" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_TEMP 
+      tmp_Bool : Bool;
+      tmp_NDR : Bool;
+      tmp_Done : Bool;
+      tmp_Word : Word;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Gestione GET 1 
+      UN "mGet1_WCF1";
+      UN "mPut1_WCF1";
+      UN "DB_210_Allarmi".allarmi._E2;//E2:Comunicazione con WM-1
+      L S5T#500MS;
+      SE "tComWCF1";
+      U "tComWCF1";
+      S "mGet1_WCF1";
+NETWORK
+TITLE = GET 1
+      CALL GET, "DB_417_Get1_WCF1"
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := "mGet1_WCF1" , 
+         ID                          := 16#100 , 
+         NDR                         := #tmp_NDR , 
+         ERROR                       := #tmp_Bool , 
+         STATUS                      := #tmp_Word , 
+         ADDR_1                      := P#DB1500.DBX0.0 BYTE 92 , 
+         RD_1                        := P#DB226.DBX0.0 BYTE 92
+      );
+
+      U #tmp_Bool;
+      S "mErrore_WCF1";
+
+      L #tmp_Word;
+      L 0;
+      <>D;
+      SPBN M001;
+      L #tmp_Word;
+M001:      NOP 0;
+
+
+
+
+
+NETWORK
+TITLE = Gestione PUT 1
+      U #tmp_NDR;
+      S "mPut1_WCF1";
+
+      CALL PUT, "DB_418_Put1_WCF1"
+      {remote_type := 'Remote', local_type := 'Variant'}
+      (  REQ                         := "mPut1_WCF1" , 
+         ID                          := 16#100 , 
+         DONE                        := #tmp_Done , 
+         ERROR                       := #tmp_Bool , 
+         STATUS                      := #tmp_Word , 
+         ADDR_1                      := P#DB1501.DBX0.0 BYTE 36 , 
+         SD_1                        := P#DB226.DBX146.0 BYTE 36
+      );
+
+      U #tmp_Done;
+      O "DB_210_Allarmi".allarmi._E2;//E2:Comunicazione con WM-1
+      R "mPut1_WCF1";
+      R "mGet1_WCF1";
+NETWORK
+TITLE = Life bit
+      U "Clock_0.5Hz";
+      = "DB_226_WCF1".Per_Lavatrice_WCF1.dbx_LifeBit;
+NETWORK
+TITLE = Avanzamento nastro
+      U "mStartVib1_CarAuto_HTO";
+      ON "eSel_Auto/Man_HTO";
+      ON "eSel_AutoManPC";
+      UN "DB_300_DatiDaSafety".dbx_Allarme_8Z;
+      UN "DB_300_DatiDaSafety".dbx_Allarme_90;
+      UN "DB_300_DatiDaSafety".dbx_Allarme_91;
+      UN "DB_300_DatiDaSafety".dbx_Allarme_92;
+      = "DB_226_WCF1".Per_Lavatrice_WCF1.dbx_MarciaAvanzamentoNatro_1;
+      = "DB_226_WCF1".Per_Lavatrice_WCF1.dbx_MarciaAvanzamentoNatro_2;
+NETWORK
+TITLE = Set velocità di avanzamento 
+      L "DB_215_DatiDiLavoro".dbd_SetVelocitàTraino_WCF1;
+      T "DB_226_WCF1".Per_Lavatrice_WCF1.dbd_Set_VelAvanzamento_1;
+      T "DB_226_WCF1".Per_Lavatrice_WCF1.dbd_Set_VelAvanzamento_2;
+NETWORK
+TITLE = Set temperature
+      L "DB_215_DatiDiLavoro".dbd_Set_T_Sgrassaggio_WCF1;
+      T "DB_226_WCF1".Per_Lavatrice_WCF1.Set_T_Sgrassaggio;
+      L "DB_215_DatiDiLavoro".dbd_Set_T_Defosfatazione_WCF1;
+      T "DB_226_WCF1".Per_Lavatrice_WCF1.Set_T_Defosfatazione;
+      L "DB_215_DatiDiLavoro".dbd_Set_T_Risciacquo_WCF1;
+      T "DB_226_WCF1".Per_Lavatrice_WCF1.Set_T_Risciacquo;
+      L "DB_215_DatiDiLavoro".dbd_Set_T_Asciugatura_WCF1;
+      T "DB_226_WCF1".Per_Lavatrice_WCF1.Set_T_Asciugatura;
+NETWORK
+TITLE = Azzeramento input con mancata comunicazione
+//      U     "DB_200_Allarmi".allarmi._E2//E2:Comunicazione con WM-1
+//      SPBN  M001
+//      L     0
+//      T     %DB226.DBW0
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_VelAvanzamento
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_TempSgrassaggio
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_TempDefosfatazione
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_TempRisciacquo_Reg
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_TempAsciugatura
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_TempRisciacquo
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempSgrassaggio
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempDefosfatazione
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempDefosfatazione
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempRisciacquo_Reg
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempAsciugatura
+//      T     "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempRisciacquo
+//M001: NOP 0
+NETWORK
+TITLE = Trasferimento dati attivi
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_VelAvanzamento_Nastro1;
+      T "DB_215_DatiDiLavoro".dbd_PV_VelAvanzamento_WCF1;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_TempSgrassaggio;
+      T "DB_215_DatiDiLavoro".dbd_PV_TempSgrassaggio_WCF1;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_TempDefosfatazione;
+      T "DB_215_DatiDiLavoro".dbd_PV_TempDefosfatazione_WCF1;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_TempRisciacquo_Reg;
+      T "DB_215_DatiDiLavoro".dbd_PV_TempRisciacquo_Reg_WCF1;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PV_TempAsciugatura;
+      T "DB_215_DatiDiLavoro".dbd_PV_TempAsciugatura_WCF1;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempSgrassaggio;
+      T "DB_215_DatiDiLavoro".dbd_Set_TempSgrassaggio_WCF1;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempDefosfatazione;
+      T "DB_215_DatiDiLavoro".dbd_Set_TempDefosfatazione_WCF1;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempRisciacquo_Reg;
+      T "DB_215_DatiDiLavoro".dbd_Set_TempRisciacquo_Reg_WCF1;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Set_TempAsciugatura;
+      T "DB_215_DatiDiLavoro".dbd_Set_TempAsciugatura_WCF1;
+NETWORK
+TITLE = Allarmi
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Allarmi1;
+      T %DB29.DBD0;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Allarmi2;
+      T %DB29.DBD4;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Allarmi3;
+      T %DB29.DBD8;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_Allarmi4;
+      T %DB29.DBD12;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PreAllarmi1;
+      T %DB29.DBD16;
+
+      L "DB_226_WCF1".Da_Lavatrice_WCF1.dbd_PreAllarmi2;
+      T %DB29.DBD20;
+END_FUNCTION
+

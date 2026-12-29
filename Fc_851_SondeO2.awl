@@ -1,0 +1,258 @@
+﻿FUNCTION "Fc_851_SondeO2" : Int
+TITLE = Manage Sonde O2 ( Air-Cleaning )
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      SP_Cycle_Time : Time;   // Setpoint of Cycle Time ( It's the time between 2 cleaning cycle )
+      SP_Cleaning_Time : Time;   // Setpoint of Cleaning Time ( Air is pumped during this time )
+      SP_Freezing_Time : Time;   // Setpoint of Freezing Time ( Can be used to store Carbon Potential during )
+      SP_Claening_Temperature : Real;   // Cleaning temperature ( If temperature < SP cleaning is always active )
+      PV_Temperature : Real;   // Actual temperature
+      b_ForceCleaningCycle : Bool;   // Force cleaning cycle ( Botton )
+      b_EnablePurge : Bool;   // Enable purge
+      TInterrupt : Time;   // Interrupt time
+   END_VAR
+
+   VAR_OUTPUT 
+      b_NormalWorking : Bool;   // Normal working
+      b_CleaningTemp : Bool;   // Temperature Cleaning Is Running
+      b_CleaningCyclic : Bool;   // Cyclic Cleaning Is Running
+      b_Freezing : Bool;   // Freezing Is Running
+   END_VAR
+
+   VAR_IN_OUT 
+      PV_LeftCycleTime : Time;   // Remaining cycle time
+      PV_LeftCleaningTime : Time;   // Remaining cleaning time
+      PV_LeftFreezingTime : Time;   // Remaining Freezing time
+   END_VAR
+
+   VAR_TEMP 
+      bTmpLavXTemp : Bool;   // Variable temporary: cleaning
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = ERROR CONDITION: SP CYCLE TIME = 0
+
+      L #SP_Cycle_Time;
+      L T#0MS;
+      >D;
+      SPB M001;
+
+// RETURN VALUE
+      L 1;
+      T #Fc_851_SondeO2;
+
+// SONDE TIMES
+      L T#0MS;
+      T #PV_LeftCycleTime;
+      T #PV_LeftCleaningTime;
+      T #PV_LeftFreezingTime;
+
+// SONDE STATUS
+      CLR;
+      = #b_NormalWorking;
+      = #b_CleaningTemp;
+      = #b_CleaningCyclic;
+      = #b_Freezing;
+
+      BEA;
+
+// ********************************************************
+// ********************************************************
+// ********************************************************
+
+M001:      NOP 0;
+NETWORK
+TITLE = TEMPERATURE CLEANING
+
+      L #PV_Temperature;
+      L #SP_Claening_Temperature;
+      >=R;
+      SPB M002;
+
+// RETURN VALUE
+      L 0;
+      T #Fc_851_SondeO2;
+
+// SONDE TIMES
+      L #SP_Cycle_Time;
+      T #PV_LeftCycleTime;
+
+      L #SP_Cleaning_Time;
+      T #PV_LeftCleaningTime;
+
+      L #SP_Freezing_Time;
+      T #PV_LeftFreezingTime;
+
+// SONDE STATUS
+      SET;
+      = #b_CleaningTemp;
+
+      CLR;
+      = #b_CleaningCyclic;
+      = #b_NormalWorking;
+      = #b_Freezing;
+
+      BEA;
+
+// ********************************************************
+// ********************************************************
+// ********************************************************
+
+M002:      NOP 0;
+NETWORK
+TITLE = CYCLIC CLEANING
+// INIZIALIZZA TEMPI SONDA ------------------------
+// Inizializzazione ciclica
+      U(;
+      L #PV_LeftCycleTime;
+      L T#0MS;
+      <=D;
+      );
+      U(;
+      L #PV_LeftCleaningTime;
+      L T#0MS;
+      <=D;
+      );
+      U(;
+      L #PV_LeftFreezingTime;
+      L T#0MS;
+      <=D;
+      );
+      UN #b_ForceCleaningCycle;
+      SPBN M003;
+
+      L #SP_Cycle_Time;
+      T #PV_LeftCycleTime;
+
+      L #SP_Cleaning_Time;
+      T #PV_LeftCleaningTime;
+
+      L #SP_Freezing_Time;
+      T #PV_LeftFreezingTime;
+
+M003:      NOP 0;
+
+// Force initialisation
+      U #b_ForceCleaningCycle;
+      SPBN M004;
+      L T#0MS;
+      T #PV_LeftCycleTime;
+
+      L #SP_Cleaning_Time;
+      T #PV_LeftCleaningTime;
+
+      L #SP_Freezing_Time;
+      T #PV_LeftFreezingTime;
+
+M004:      NOP 0;
+
+
+
+// COUNTDOWN SONDE TIMES --------------------------
+// Countdown cycle time
+      U(;
+      L #PV_LeftCycleTime;
+      L T#0MS;
+      <=D;
+      );
+      O(;
+      U(;
+      L #PV_LeftCycleTime;
+      L T#1S;
+      <=D;
+      UN #b_EnablePurge;
+      );
+      );
+      SPB M005;
+      L #PV_LeftCycleTime;
+      L #TInterrupt;
+      -D;
+      T #PV_LeftCycleTime;
+M005:      NOP 0;
+
+// Countdown cleaning time
+      U(;
+      L #PV_LeftCycleTime;
+      L T#0MS;
+      >D;
+      );
+      O(;
+      L #PV_LeftCleaningTime;
+      L T#0MS;
+      <=D;
+      );
+      SPB M006;
+      L #PV_LeftCleaningTime;
+      L #TInterrupt;
+      -D;
+      T #PV_LeftCleaningTime;
+M006:      NOP 0;
+      U(;
+
+// Countdown freezing time
+      L #PV_LeftCleaningTime;
+      L T#0MS;
+      >D;
+      );
+      O(;
+      L #PV_LeftFreezingTime;
+      L T#0MS;
+      <=D;
+      );
+      SPB M007;
+      L #PV_LeftFreezingTime;
+      L #TInterrupt;
+      -D;
+      T #PV_LeftFreezingTime;
+M007:      NOP 0;
+      L 0;
+
+// RETURN VALUE
+      T #Fc_851_SondeO2;
+
+// SONDE STATUS ------------------------------------
+      U(;
+      L #PV_LeftCycleTime;
+      L T#0MS;
+      >D;
+      );
+      = #b_NormalWorking;
+
+      U(;
+      L #PV_LeftCycleTime;
+      L T#0MS;
+      <=D;
+      );
+      U(;
+      L #PV_LeftCleaningTime;
+      L T#0MS;
+      >D;
+      );
+      = #b_CleaningCyclic;
+
+      U(;
+      L #PV_LeftCycleTime;
+      L T#0MS;
+      <=D;
+      );
+      U(;
+      L #PV_LeftCleaningTime;
+      L T#0MS;
+      <=D;
+      );
+      U(;
+      L #PV_LeftFreezingTime;
+      L T#0MS;
+      >D;
+      );
+      = #b_Freezing;
+      CLR;
+
+      = #b_CleaningTemp;
+      BEA;
+
+END_FUNCTION
+

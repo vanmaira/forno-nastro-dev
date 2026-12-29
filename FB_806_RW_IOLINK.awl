@@ -1,0 +1,759 @@
+﻿FUNCTION_BLOCK "FB_806_RW_IOLINK"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 0.1
+   VAR_INPUT 
+      In_1SP : UInt;
+      In_Offset_1rP : UInt;
+      In_2SP : UInt;
+      In_Offset_2rP : UInt;
+      In_AbilitazioneCiclo : Bool;
+      In_AbilitazioneScrittura1 : Bool;
+      In_AbilitazioneScrittura2 : Bool;
+      In_ID : HW_IO;
+      In_PORT : Int;
+      In_IOL_INDEX_1SP : Int;
+      In_IOL_INDEX_1rP : Int;
+      In_IOL_INDEX_2SP : Int;
+      In_IOL_INDEX_2rP : Int;
+      In_Clock1Hz : Bool;
+   END_VAR
+
+   VAR_OUTPUT 
+      Out_Ciclo_IE : Bool;
+   END_VAR
+
+   VAR_IN_OUT 
+      IO_Out_1SP : Int;
+      IO_Out_1rP : Int;
+      IO_Out_2SP : Int;
+      IO_Out_2rP : Int;
+      ComIOLink : "FB_805_IO_LINK_DEVICE";
+   END_VAR
+
+   VAR 
+      Stat_Lettura_1Sp_IE : Bool;
+      Stat_Scrittura_1Sp_IE : Bool;
+      Stat_Lettura_1Sp_IR : Bool;
+      Stat_Scrittura_1Sp_IR : Bool;
+      Stat_Lettura1Sp_Done : Bool;
+      Stat_Scrittura_1Sp_Done : Bool;
+      Stat_CicloLetturaScrittura : Bool;
+      Stat_Errore_Lettura_Sp1 { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;
+      Stat_Errore_Scrittura_Sp1 { ExternalAccessible := 'False'; ExternalVisible := 'False'; ExternalWritable := 'False'} : Bool;
+      Stat_Errore_Lettura_rP1 : Bool;
+      Stat_Errore_Scrittura_rP1 : Bool;
+      Stat_Lettura_rP1_IE : Bool;
+      Stat_Lettura_rP1_IR : Bool;
+      Stat_Scrittura_rP1_IE : Bool;
+      Stat_Scrittura_rP1_IR : Bool;
+      Stat_Scrittura_rP1_Done : Bool;
+      Stat_Lettura_rP1_Done : Bool;
+      Stat_rP1 : Int;
+      Stat_rP2 : Int;
+      RDREC_Instance {InstructionName := 'RDREC'; LibVersion := '1.0'} : RDREC;
+      Scrivi_1SP { S7_SetPoint := 'True'} : Int;
+      Scrivi_rp1 : Int;
+      Scrivi_2SP : Int;
+      Scrivi_rP2 : Int;
+      Stat_Lettura_2Sp_IR : Bool;
+      Stat_Lettura_2Sp_IE : Bool;
+      Stat_Lettura_rP2_IE : Bool;
+      Stat_Scrittura_2Sp_IE : Bool;
+      Stat_Scrittura_rP2_IE : Bool;
+      Stat_Lettura2Sp_Done : Bool;
+      Stat_Errore_Lettura_Sp2 : Bool;
+      Stat_Lettura_rP2_IR : Bool;
+      Stat_Lettura_rP2_Done : Bool;
+      Stat_Errore_Lettura_rP2 : Bool;
+      Stat_Scrittura_2Sp_IR : Bool;
+      Stat_Scrittura_2Sp_Done : Bool;
+      Stat_Errore_Scrittura_Sp2 : Bool;
+      Stat_Scrittura_rP2_IR : Bool;
+      Stat_Scrittura_rP2_Done : Bool;
+      Stat_Errore_Scrittura_rP2 : Bool;
+      Record_Data : Array[0..231] of Byte;
+   END_VAR
+
+   VAR_TEMP 
+      tmp_Scrittura_IR : Bool;
+      tmp_Parziale : Int;
+      tmp_Index1 : Int;
+      tmp_Index2 : Int;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = Calcolo rP
+      L #In_1SP;
+      L #In_Offset_1rP;
+      -I;
+      T #Stat_rP1;
+
+      L #In_2SP;
+      L #In_Offset_2rP;
+      -I;
+      T #Stat_rP2;
+NETWORK
+TITLE = Start ciclo
+      U #In_AbilitazioneCiclo;
+      S #Stat_CicloLetturaScrittura;
+
+      ON #In_AbilitazioneCiclo;
+      O(;
+      U #Stat_Lettura_1Sp_IE;
+      U #Stat_Lettura_rP1_IE;
+      U #Stat_Scrittura_1Sp_IE;
+      U #Stat_Scrittura_rP1_IE;
+      U #Stat_Lettura_2Sp_IE;
+      U #Stat_Lettura_rP2_IE;
+      U #Stat_Scrittura_2Sp_IE;
+      U #Stat_Scrittura_rP2_IE;
+      );
+      R #Stat_CicloLetturaScrittura;
+
+      UN #In_AbilitazioneCiclo;
+      R #Stat_Errore_Scrittura_Sp1;
+      R #Stat_Errore_Scrittura_rP1;
+      R #Stat_Errore_Lettura_Sp1;
+      R #Stat_Errore_Lettura_rP1;
+      R #Stat_Errore_Scrittura_Sp2;
+      R #Stat_Errore_Scrittura_rP2;
+      R #Stat_Errore_Lettura_Sp2;
+      R #Stat_Errore_Lettura_rP2;
+NETWORK
+TITLE = Lettura Sp1 IR
+      U #Stat_CicloLetturaScrittura;
+      UN #Stat_Lettura_1Sp_IE;
+      UN #Stat_Lettura_rP1_IE;
+      UN #Stat_Scrittura_1Sp_IE;
+      UN #Stat_Scrittura_rP1_IE;
+      UN #Stat_Lettura_2Sp_IE;
+      UN #Stat_Lettura_rP2_IE;
+      UN #Stat_Scrittura_2Sp_IE;
+      UN #Stat_Scrittura_rP2_IE;
+      S #Stat_Lettura_1Sp_IR;
+
+      UN #Stat_CicloLetturaScrittura;
+      O #Stat_Lettura_1Sp_IE;
+      R #Stat_Lettura_1Sp_IR;
+NETWORK
+TITLE = Lettura Sp1 IE
+      U #Stat_Lettura_1Sp_IR;
+      SPBN M008;
+
+
+      CALL #ComIOLink
+      (  REQ                         := #In_Clock1Hz , 
+         ID                          := #In_ID , 
+         CAP                         := 16#b400 , 
+         RD_WR                       := false , 
+         PORT                        := #In_PORT , 
+         IOL_INDEX                   := #In_IOL_INDEX_1SP , 
+         IOL_SUBINDEX                := 0 , 
+         LEN                         := 2 , 
+         DONE_VALID                  := #Stat_Lettura1Sp_Done , 
+         ERROR                       := #Stat_Errore_Lettura_Sp1 , 
+         RECORD_IOL_DATA             := #Record_Data
+      );
+
+M008:      NOP 0;
+      U #Stat_Lettura1Sp_Done;
+      ON #Stat_CicloLetturaScrittura;
+      U #Stat_Lettura_1Sp_IR;
+      S #Stat_Lettura_1Sp_IE;
+
+      U #Stat_Lettura1Sp_Done;
+      U #Stat_Lettura_1Sp_IR;
+      SPBN M001;
+
+      L 8;
+      L #Record_Data[0];
+      SLD;
+      L #Record_Data[1];
+      +I;
+      T #IO_Out_1SP;
+
+      SET;
+      R #ComIOLink.DONE_VALID;
+      R #ComIOLink.REQ;
+M001:      NOP 0;
+
+      UN #Stat_CicloLetturaScrittura;
+      R #Stat_Lettura_1Sp_IE;
+NETWORK
+TITLE = Lettura rP1 IR
+      U #Stat_CicloLetturaScrittura;
+      U #Stat_Lettura_1Sp_IE;
+      UN #Stat_Lettura_rP1_IE;
+      UN #Stat_Scrittura_1Sp_IE;
+      UN #Stat_Scrittura_rP1_IE;
+      UN #Stat_Lettura_2Sp_IE;
+      UN #Stat_Lettura_rP2_IE;
+      UN #Stat_Scrittura_2Sp_IE;
+      UN #Stat_Scrittura_rP2_IE;
+      S #Stat_Lettura_rP1_IR;
+
+      UN #Stat_CicloLetturaScrittura;
+      O #Stat_Lettura_rP1_IE;
+      R #Stat_Lettura_rP1_IR;
+NETWORK
+TITLE = Lettura rP1 IE
+      U #Stat_Lettura_rP1_IR;
+      SPBN M007;
+
+      CALL #ComIOLink
+      (  REQ                         := #In_Clock1Hz , 
+         ID                          := #In_ID , 
+         CAP                         := 16#b400 , 
+         RD_WR                       := false , 
+         PORT                        := #In_PORT , 
+         IOL_INDEX                   := #In_IOL_INDEX_1rP , 
+         IOL_SUBINDEX                := 0 , 
+         LEN                         := 2 , 
+         DONE_VALID                  := #Stat_Lettura_rP1_Done , 
+         ERROR                       := #Stat_Errore_Lettura_rP1 , 
+         RECORD_IOL_DATA             := #Record_Data
+      );
+M007:      NOP 0;
+
+      U #Stat_Lettura_rP1_Done;
+      ON #Stat_CicloLetturaScrittura;
+      U #Stat_Lettura_rP1_IR;
+      S #Stat_Lettura_rP1_IE;
+
+      U #Stat_Lettura_rP1_Done;
+      U #Stat_Lettura_rP1_IR;
+      SPBN M002;
+
+      L 8;
+      L #Record_Data[0];
+      SLD;
+      L #Record_Data[1];
+      +I;
+      T #IO_Out_1rP;
+
+      SET;
+      R #ComIOLink.DONE_VALID;
+      R #ComIOLink.REQ;
+M002:      NOP 0;
+
+
+      UN #Stat_CicloLetturaScrittura;
+      R #Stat_Lettura_rP1_IE;
+NETWORK
+TITLE = 
+NETWORK
+TITLE = Scelta scrittura 1
+      U #In_AbilitazioneScrittura1;
+      U(;
+      L #In_1SP;
+      L #IO_Out_1SP;
+      >I;
+      );
+      SPBN M003;
+      L #In_IOL_INDEX_1SP;
+      T #tmp_Index1;
+
+      L #In_IOL_INDEX_1rP;
+      T #tmp_Index2;
+
+      L #In_1SP;
+      T #Scrivi_1SP;
+
+      L #Stat_rP1;
+      T #Scrivi_rp1;
+M003:      NOP 0;
+
+      U #In_AbilitazioneScrittura1;
+      U(;
+      L #In_1SP;
+      L #IO_Out_1SP;
+      <=I;
+      );
+      SPBN M004;
+      L #In_IOL_INDEX_1SP;
+      T #tmp_Index2;
+
+      L #In_IOL_INDEX_1rP;
+      T #tmp_Index1;
+
+      L #Stat_rP1;
+      T #Scrivi_1SP;
+
+      L #In_1SP;
+      T #Scrivi_rp1;
+M004:      NOP 0;
+
+NETWORK
+TITLE = 
+NETWORK
+TITLE = Scrittura Sp1 IR
+      U #Stat_CicloLetturaScrittura;
+      U #Stat_Lettura_1Sp_IE;
+      U #Stat_Lettura_rP1_IE;
+      UN #Stat_Scrittura_1Sp_IE;
+      UN #Stat_Scrittura_rP1_IE;
+      UN #Stat_Lettura_2Sp_IE;
+      UN #Stat_Lettura_rP2_IE;
+      UN #Stat_Scrittura_2Sp_IE;
+      UN #Stat_Scrittura_rP2_IE;
+      S #Stat_Scrittura_1Sp_IR;
+
+      U #Stat_Scrittura_1Sp_IE;
+      ON #In_AbilitazioneCiclo;
+      R #Stat_Scrittura_1Sp_IR;
+NETWORK
+TITLE = Scrittura Sp1 IE
+      U #Stat_Scrittura_1Sp_IR;
+      U #In_AbilitazioneScrittura1;
+      = #tmp_Scrittura_IR;
+
+      U #Stat_Scrittura_1Sp_IR;
+      SPBN M005;
+
+      L 8;
+      L #Scrivi_1SP;
+      SRD;
+      T #Record_Data[0];
+
+      L #Scrivi_1SP;
+      T #Record_Data[1];
+
+
+      CALL #ComIOLink
+      (  REQ                         := #In_Clock1Hz , 
+         ID                          := #In_ID , 
+         CAP                         := 16#b400 , 
+         RD_WR                       := true , 
+         PORT                        := #In_PORT , 
+         IOL_INDEX                   := #tmp_Index1 , 
+         IOL_SUBINDEX                := 0 , 
+         LEN                         := 2 , 
+         DONE_VALID                  := #Stat_Scrittura_1Sp_Done , 
+         ERROR                       := #Stat_Errore_Scrittura_Sp1 , 
+         RECORD_IOL_DATA             := #Record_Data
+      );
+M005:      NOP 0;
+
+      U #Stat_Scrittura_1Sp_Done;
+      ON #Stat_CicloLetturaScrittura;
+      ON #In_AbilitazioneScrittura1;
+      U #Stat_Scrittura_1Sp_IR;
+      S #Stat_Scrittura_1Sp_IE;
+
+      U #Stat_Scrittura_1Sp_Done;
+      U #Stat_Scrittura_1Sp_IR;
+      R #ComIOLink.DONE_VALID;
+      R #ComIOLink.REQ;
+
+      UN #Stat_CicloLetturaScrittura;
+      R #Stat_Scrittura_1Sp_IE;
+NETWORK
+TITLE = Scrittura rP1 IR
+      U #Stat_CicloLetturaScrittura;
+      U #Stat_Lettura_1Sp_IE;
+      U #Stat_Lettura_rP1_IE;
+      U #Stat_Scrittura_1Sp_IE;
+      UN #Stat_Scrittura_rP1_IE;
+      UN #Stat_Lettura_2Sp_IE;
+      UN #Stat_Lettura_rP2_IE;
+      UN #Stat_Scrittura_2Sp_IE;
+      UN #Stat_Scrittura_rP2_IE;
+      S #Stat_Scrittura_rP1_IR;
+
+      U #Stat_Scrittura_rP1_IE;
+      ON #In_AbilitazioneCiclo;
+      R #Stat_Scrittura_rP1_IR;
+NETWORK
+TITLE = Scrittura rP1 IE
+      U #Stat_Scrittura_rP1_IR;
+      U #In_AbilitazioneScrittura1;
+      = #tmp_Scrittura_IR;
+
+      U #Stat_Scrittura_rP1_IR;
+      SPBN M006;
+
+      L 8;
+      L #Scrivi_rp1;
+      SRD;
+      T #Record_Data[0];
+
+      L #Scrivi_rp1;
+      T #Record_Data[1];
+
+
+      CALL #ComIOLink
+      (  REQ                         := #In_Clock1Hz , 
+         ID                          := #In_ID , 
+         CAP                         := 16#b400 , 
+         RD_WR                       := true , 
+         PORT                        := #In_PORT , 
+         IOL_INDEX                   := #tmp_Index2 , 
+         IOL_SUBINDEX                := 0 , 
+         LEN                         := 2 , 
+         DONE_VALID                  := #Stat_Scrittura_rP1_Done , 
+         ERROR                       := #Stat_Errore_Scrittura_rP1 , 
+         RECORD_IOL_DATA             := #Record_Data
+      );
+
+M006:      NOP 0;
+
+      U #Stat_Scrittura_rP1_Done;
+      ON #Stat_CicloLetturaScrittura;
+      ON #In_AbilitazioneScrittura1;
+      U #Stat_Scrittura_rP1_IR;
+      S #Stat_Scrittura_rP1_IE;
+
+      U #Stat_Scrittura_rP1_Done;
+      U #Stat_Scrittura_rP1_IR;
+      R #ComIOLink.DONE_VALID;
+      R #ComIOLink.REQ;
+
+      UN #Stat_CicloLetturaScrittura;
+      R #Stat_Scrittura_rP1_IE;
+NETWORK
+TITLE = 
+NETWORK
+TITLE = Lettura Sp2 IR
+      U #Stat_CicloLetturaScrittura;
+      U #Stat_Lettura_1Sp_IE;
+      U #Stat_Lettura_rP1_IE;
+      U #Stat_Scrittura_1Sp_IE;
+      U #Stat_Scrittura_rP1_IE;
+      UN #Stat_Lettura_2Sp_IE;
+      UN #Stat_Lettura_rP2_IE;
+      UN #Stat_Scrittura_2Sp_IE;
+      UN #Stat_Scrittura_rP2_IE;
+      S #Stat_Lettura_2Sp_IR;
+
+      UN #Stat_CicloLetturaScrittura;
+      O #Stat_Lettura_2Sp_IE;
+      R #Stat_Lettura_2Sp_IR;
+NETWORK
+TITLE = Lettura Sp2 IE
+      U #Stat_Lettura_2Sp_IR;
+      U(;
+      L #In_IOL_INDEX_2SP;
+      L 0;
+      >I;
+      );
+      SPBN M028;
+      CALL #ComIOLink
+      (  REQ                         := #In_Clock1Hz , 
+         ID                          := #In_ID , 
+         CAP                         := 16#b400 , 
+         RD_WR                       := false , 
+         PORT                        := #In_PORT , 
+         IOL_INDEX                   := #In_IOL_INDEX_2SP , 
+         IOL_SUBINDEX                := 0 , 
+         LEN                         := 2 , 
+         DONE_VALID                  := #Stat_Lettura2Sp_Done , 
+         ERROR                       := #Stat_Errore_Lettura_Sp2 , 
+         RECORD_IOL_DATA             := #Record_Data
+      );
+M028:      NOP 0;
+
+      U #Stat_Lettura2Sp_Done;
+      ON #Stat_CicloLetturaScrittura;
+      O(;
+      L #In_IOL_INDEX_2SP;
+      L 0;
+      ==I;
+      );
+      U #Stat_Lettura_2Sp_IR;
+      S #Stat_Lettura_2Sp_IE;
+
+      U #Stat_Lettura2Sp_Done;
+      U #Stat_Lettura_2Sp_IR;
+      SPBN M021;
+
+      L 8;
+      L #Record_Data[0];
+      SLD;
+      L #Record_Data[1];
+      +I;
+      T #IO_Out_2SP;
+
+      SET;
+      R #ComIOLink.DONE_VALID;
+      R #ComIOLink.REQ;
+M021:      NOP 0;
+
+      UN #Stat_CicloLetturaScrittura;
+      R #Stat_Lettura_2Sp_IE;
+NETWORK
+TITLE = Lettura rP2 IR
+      U #Stat_CicloLetturaScrittura;
+      U #Stat_Lettura_1Sp_IE;
+      U #Stat_Lettura_rP1_IE;
+      U #Stat_Scrittura_1Sp_IE;
+      U #Stat_Scrittura_rP1_IE;
+      U #Stat_Lettura_2Sp_IE;
+      UN #Stat_Lettura_rP2_IE;
+      UN #Stat_Scrittura_2Sp_IE;
+      UN #Stat_Scrittura_rP2_IE;
+      S #Stat_Lettura_rP2_IR;
+
+      UN #Stat_CicloLetturaScrittura;
+      O #Stat_Lettura_rP2_IE;
+      R #Stat_Lettura_rP2_IR;
+NETWORK
+TITLE = Lettura rP2 IE
+      U #Stat_Lettura_rP2_IR;
+      U(;
+      L #In_IOL_INDEX_2rP;
+      L 0;
+      >I;
+      );
+      SPBN M027;
+
+      CALL #ComIOLink
+      (  REQ                         := #In_Clock1Hz , 
+         ID                          := #In_ID , 
+         CAP                         := 16#b400 , 
+         RD_WR                       := false , 
+         PORT                        := #In_PORT , 
+         IOL_INDEX                   := #In_IOL_INDEX_2rP , 
+         IOL_SUBINDEX                := 0 , 
+         LEN                         := 2 , 
+         DONE_VALID                  := #Stat_Lettura_rP2_Done , 
+         ERROR                       := #Stat_Errore_Lettura_rP2 , 
+         RECORD_IOL_DATA             := #Record_Data
+      );
+M027:      NOP 0;
+
+      U #Stat_Lettura_rP2_Done;
+      ON #Stat_CicloLetturaScrittura;
+      O(;
+      L #In_IOL_INDEX_2rP;
+      L 0;
+      ==I;
+      );
+      U #Stat_Lettura_rP2_IR;
+      S #Stat_Lettura_rP2_IE;
+
+      U #Stat_Lettura_rP2_Done;
+      U #Stat_Lettura_rP2_IR;
+      SPBN M022;
+
+      L 8;
+      L #Record_Data[0];
+      SLD;
+      L #Record_Data[1];
+      +I;
+      T #IO_Out_2rP;
+
+      SET;
+      R #ComIOLink.DONE_VALID;
+      R #ComIOLink.REQ;
+M022:      NOP 0;
+
+
+      UN #Stat_CicloLetturaScrittura;
+      R #Stat_Lettura_rP2_IE;
+NETWORK
+TITLE = 
+NETWORK
+TITLE = Scelta scrittura 2
+      U #In_AbilitazioneScrittura2;
+      U(;
+      L #In_2SP;
+      L #IO_Out_2SP;
+      >I;
+      );
+      SPBN M023;
+      L #In_IOL_INDEX_2SP;
+      T #tmp_Index1;
+
+      L #In_IOL_INDEX_2rP;
+      T #tmp_Index2;
+
+      L #In_2SP;
+      T #Scrivi_2SP;
+
+      L #Stat_rP2;
+      T #Scrivi_rP2;
+M023:      NOP 0;
+
+      U #In_AbilitazioneScrittura2;
+      U(;
+      L #In_2SP;
+      L #IO_Out_2SP;
+      <=I;
+      );
+      SPBN M024;
+      L #In_IOL_INDEX_2SP;
+      T #tmp_Index2;
+
+      L #In_IOL_INDEX_2rP;
+      T #tmp_Index1;
+
+      L #Stat_rP2;
+      T #Scrivi_2SP;
+
+      L #In_2SP;
+      T #Scrivi_rP2;
+
+M024:      NOP 0;
+
+NETWORK
+TITLE = 
+NETWORK
+TITLE = Scrittura Sp2 IR
+      U #Stat_CicloLetturaScrittura;
+      U #Stat_Lettura_1Sp_IE;
+      U #Stat_Lettura_rP1_IE;
+      U #Stat_Scrittura_1Sp_IE;
+      U #Stat_Scrittura_rP1_IE;
+      U #Stat_Lettura_2Sp_IE;
+      U #Stat_Lettura_rP2_IE;
+      UN #Stat_Scrittura_2Sp_IE;
+      UN #Stat_Scrittura_rP2_IE;
+      S #Stat_Scrittura_2Sp_IR;
+
+      U #Stat_Scrittura_2Sp_IE;
+      ON #In_AbilitazioneCiclo;
+      R #Stat_Scrittura_2Sp_IR;
+NETWORK
+TITLE = Scrittura Sp2 IE
+      U #Stat_Scrittura_2Sp_IR;
+      U #In_AbilitazioneScrittura2;
+      U(;
+      L #In_IOL_INDEX_2SP;
+      L 0;
+      >I;
+      );
+      = #tmp_Scrittura_IR;
+
+      U #Stat_Scrittura_2Sp_IR;
+      SPBN M025;
+      L 8;
+      L #Scrivi_2SP;
+      SRD;
+      T #Record_Data[0];
+
+      L #Scrivi_2SP;
+      T #Record_Data[1];
+
+
+      CALL #ComIOLink
+      (  REQ                         := #In_Clock1Hz , 
+         ID                          := #In_ID , 
+         CAP                         := 16#b400 , 
+         RD_WR                       := true , 
+         PORT                        := #In_PORT , 
+         IOL_INDEX                   := #tmp_Index1 , 
+         IOL_SUBINDEX                := 0 , 
+         LEN                         := 2 , 
+         DONE_VALID                  := #Stat_Scrittura_2Sp_Done , 
+         ERROR                       := #Stat_Errore_Scrittura_Sp2 , 
+         RECORD_IOL_DATA             := #Record_Data
+      );
+M025:      NOP 0;
+
+      U #Stat_Scrittura_2Sp_Done;
+      ON #Stat_CicloLetturaScrittura;
+      ON #In_AbilitazioneScrittura2;
+      U #Stat_Scrittura_2Sp_IR;
+      S #Stat_Scrittura_2Sp_IE;
+
+      U #Stat_Scrittura_2Sp_Done;
+      O(;
+      L #In_IOL_INDEX_2SP;
+      L 0;
+      ==I;
+      );
+      U #Stat_Scrittura_2Sp_IR;
+      R #ComIOLink.DONE_VALID;
+      R #ComIOLink.REQ;
+
+      UN #Stat_CicloLetturaScrittura;
+      R #Stat_Scrittura_2Sp_IE;
+NETWORK
+TITLE = Scrittura rP2 IR
+      U #Stat_CicloLetturaScrittura;
+      U #Stat_Lettura_1Sp_IE;
+      U #Stat_Lettura_rP1_IE;
+      U #Stat_Scrittura_1Sp_IE;
+      U #Stat_Scrittura_rP1_IE;
+      U #Stat_Lettura_2Sp_IE;
+      U #Stat_Lettura_rP2_IE;
+      U #Stat_Scrittura_2Sp_IE;
+      UN #Stat_Scrittura_rP2_IE;
+      S #Stat_Scrittura_rP2_IR;
+
+      U #Stat_Scrittura_rP2_IE;
+      ON #In_AbilitazioneCiclo;
+      R #Stat_Scrittura_rP2_IR;
+NETWORK
+TITLE = Scrittura rP2 IE
+      U #Stat_Scrittura_rP2_IR;
+      U #In_AbilitazioneScrittura2;
+      U(;
+      L #In_IOL_INDEX_2SP;
+      L 0;
+      >I;
+      );
+      = #tmp_Scrittura_IR;
+
+      U #Stat_Scrittura_rP2_IR;
+      SPBN M026;
+      L 8;
+      L #Scrivi_rP2;
+      SRD;
+      T #Record_Data[0];
+
+      L #Scrivi_rP2;
+      T #Record_Data[1];
+
+
+      CALL #ComIOLink
+      (  REQ                         := #In_Clock1Hz , 
+         ID                          := #In_ID , 
+         CAP                         := 16#b400 , 
+         RD_WR                       := true , 
+         PORT                        := #In_PORT , 
+         IOL_INDEX                   := #tmp_Index2 , 
+         IOL_SUBINDEX                := 0 , 
+         LEN                         := 2 , 
+         DONE_VALID                  := #Stat_Scrittura_rP2_Done , 
+         ERROR                       := #Stat_Errore_Scrittura_rP2 , 
+         RECORD_IOL_DATA             := #Record_Data
+      );
+
+M026:      NOP 0;
+
+      U #Stat_Scrittura_rP2_Done;
+      ON #Stat_CicloLetturaScrittura;
+      ON #In_AbilitazioneScrittura2;
+      O(;
+      L #In_IOL_INDEX_2SP;
+      L 0;
+      ==I;
+      );
+      U #Stat_Scrittura_rP2_IR;
+      S #Stat_Scrittura_rP2_IE;
+
+      U #Stat_Scrittura_rP2_Done;
+      U #Stat_Scrittura_rP2_IR;
+      R #ComIOLink.DONE_VALID;
+      R #ComIOLink.REQ;
+
+      UN #Stat_CicloLetturaScrittura;
+      R #Stat_Scrittura_rP2_IE;
+NETWORK
+TITLE = 
+NETWORK
+TITLE = Ciclo in end
+      U #Stat_Lettura_1Sp_IE;
+      U #Stat_Lettura_rP1_IE;
+      U #Stat_Scrittura_1Sp_IE;
+      U #Stat_Scrittura_rP1_IE;
+      U #Stat_Lettura_2Sp_IE;
+      U #Stat_Lettura_rP2_IE;
+      U #Stat_Scrittura_2Sp_IE;
+      U #Stat_Scrittura_rP2_IE;
+      = #Out_Ciclo_IE;
+END_FUNCTION_BLOCK
+

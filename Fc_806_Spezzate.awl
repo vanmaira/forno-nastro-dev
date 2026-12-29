@@ -1,0 +1,590 @@
+﻿FUNCTION "Fc_806_Spezzate" : Int
+TITLE = FC Gestione Ciclo Termico
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 0.1
+   VAR_INPUT 
+      i_DBCycle : Int;   // DB Ciclo Termico ( Contenente l'insime dei segmenti )
+      i_TInterrupt : Time;
+      i_SegLenght : Int;   // Lunghezza segmento [byte]
+      i_AddFirstSegm : DInt;   // Offset del primo segmento
+      i_AddActualSegm : DInt;   // Offset del segmento attuale
+      i_OffsetSegTime : DInt;   // Offset Tempo segmento rispetto all'inizio del segmento. [byte]
+      i_OffsetSegType : DInt;
+   END_VAR
+
+   VAR_OUTPUT 
+      o_ProgrammedCycleTime : Time;
+      o_RemainingCycleTime : Time;
+      o_ProgrammedSegmTime : Time;
+      o_RemainingSegmTime : Time;
+      o_ProgrammedSegmNumber : Int;
+      o_ActualSegmNumber : Int;
+   END_VAR
+
+   VAR_IN_OUT 
+      io_Start : Bool;
+      io_Stop : Bool;
+      io_Reset : Bool;
+      io_GoToEnd : Bool;
+      io_GoToNextSegm : Bool;
+      io_GoToPrevSegm : Bool;
+      io_ShiftCycleTime : Time;
+      io_IsInRun : Bool;
+      io_IsInStop : Bool;
+      io_IsInReset : Bool;
+      io_IsInEnd : Bool;
+      io_ActualCycleTime : Time;
+      io_ActualSegmTime : Time;
+      io_ActualProcessTime : Time;
+   END_VAR
+
+   VAR_TEMP 
+      Tmp_DBNum : Int;
+      Tmp_CycleLenght : DInt;   // Lunghezza del ciclo termico [byte]
+      Tmp_Index : Int;
+      Tmp_AddSegmTime : DInt;
+      Tmp_SegmLenght : DInt;   // Lunghezza segmento [ bit ]
+      Tmp_Add_1 : DInt;
+      Tmp_Add_2 : DInt;
+      Tmp_Time : Time;
+      Tmp1 : Bool;
+      Tmp2 : Bool;
+      Tmp3 : Bool;
+      FpReset : Bool;
+      FpStop : Bool;
+      FpStart : Bool;
+      Tmp_AddSegmType : DInt;
+   END_VAR
+
+
+BEGIN
+NETWORK
+TITLE = TROVA IL NUMERO DELLA DB DEL CICLO TERMICO
+// Numero DB del Ciclo Termico  
+      L #i_DBCycle;
+      T #Tmp_DBNum;
+NETWORK
+TITLE = TROVA LA LUNGHEZZA DEL CICLO TERMICO
+      AUF DB[ #Tmp_DBNum];
+      L 20;
+      L #i_SegLenght;
+      *I;
+      L #i_AddFirstSegm;
+      -D;
+      L DINT#8;
+      *D;
+      T #Tmp_CycleLenght;
+NETWORK
+TITLE = CONVERTI LA LUNGHEZZA DEL SEGMENTO DA BYTE A BIT
+      L #i_SegLenght;
+      L DINT#8;
+      *D;
+      T #Tmp_SegmLenght;
+NETWORK
+TITLE = INFO CICLO: INIZILIALIZZA VARIABILI
+// Inizializza info ciclo   
+      L DINT#0;
+      T #o_ProgrammedCycleTime;
+      T #o_RemainingCycleTime;
+      T #o_ProgrammedSegmTime;
+      T #o_RemainingSegmTime;
+
+      L 0;
+      T #o_ProgrammedSegmNumber;
+      T #o_ActualSegmNumber;
+
+// Inizializza indirizzo Tempo Segmento
+      L #i_AddFirstSegm;
+      L #i_OffsetSegTime;
+      +D;
+      L DINT#8;
+      *D;
+      T #Tmp_AddSegmTime;
+
+// Inisializza indirizzo Tipo Segmento
+      L #i_AddFirstSegm;
+      L #i_OffsetSegType;
+      +I;
+      L 8;
+      *I;
+      T #Tmp_AddSegmType;
+NETWORK
+TITLE = INFO CICLO: INIZIO LOOP >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+// Imposta indice ( = N° segmenti )  
+      L #i_SegLenght;
+      L DINT#8;
+      *D;
+      L #Tmp_CycleLenght;
+      TAK;
+      /D;
+Lop1:      T #Tmp_Index;
+NETWORK
+TITLE = INFO CICLO: Calcola tempo ciclo programmato
+// Verifica che il Tempo Segmento sia compreso tra 0 e 24 Day  
+      U(;
+      L DBD[ #Tmp_AddSegmTime];
+      L T#0MS;
+      >=D;
+      );
+      U(;
+      L DBD[ #Tmp_AddSegmTime];
+      L T#24D;
+      <=D;
+      );
+      SPB M002;
+
+// Se non è compreso tra 0 e 24 Day viene forzato a 0
+      L #o_ProgrammedCycleTime;
+      L T#0MS;
+      +D;
+      T #o_ProgrammedCycleTime;
+      SPA M003;
+
+M002:      NOP 0;
+// Se è compreso tra 0 e 24 Day sommalo al Tempo Ciclo Programmato
+      L DBD[ #Tmp_AddSegmTime];
+      L #o_ProgrammedCycleTime;
+      +D;
+      T #o_ProgrammedCycleTime;
+
+M003:      NOP 0;
+
+// Verifica che il tempo ciclo programmato sia compreso tra 0 e 24 Day
+      U(;
+      L #o_ProgrammedCycleTime;
+      L T#0MS;
+      >=D;
+      );
+      U(;
+      L #o_ProgrammedCycleTime;
+      L T#24D;
+      <=D;
+      );
+      SPB M004;
+// Se non è compreso tra 0 e 24 Day: Forza il tempo programmato a 24 Day
+      L T#24D;
+      T #o_ProgrammedCycleTime;
+
+M004:      NOP 0;
+
+NETWORK
+TITLE = INFO CICLO: Fine loop per tempi e tipo segmento (Fine Ciclo)
+// Fine loop per Tempo segmento <= a zero
+      L DBD[ #Tmp_AddSegmTime];
+      L T#0MS;
+      <=D;
+      SPB END1;
+
+// Fine per Tempo Segmento Programmato > 24 Day
+      L DBD[ #Tmp_AddSegmTime];
+      L T#24D;
+      >D;
+      SPB END1;
+
+// Fine per Tempo Ciclo Programmato = 24 Day
+      L #o_ProgrammedCycleTime;
+      L T#24D;
+      >=D;
+      SPB END1;
+
+// Fine loop per spezzata in fine ciclo
+      L DBW[ #Tmp_AddSegmType];
+      L 10;
+      ==I;
+      SPB END1;
+NETWORK
+TITLE = INFO CICLO: Trova numero segmenti programmato
+      L #o_ProgrammedSegmNumber;
+      INC 1;
+      T #o_ProgrammedSegmNumber;
+NETWORK
+TITLE = INFO CICLO: Aggiorna indirizzo "Tempo Segmento" e "Tipo Segmento
+      L #Tmp_AddSegmTime;
+      L #Tmp_SegmLenght;
+      +D;
+      T #Tmp_AddSegmTime;
+
+      L #Tmp_AddSegmType;
+      L #Tmp_SegmLenght;
+      +D;
+      T #Tmp_AddSegmType;
+NETWORK
+TITLE = INFO CICLO: FINE LOOP >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+      L #Tmp_Index;
+      LOOP Lop1;
+
+END1:      NOP 0;
+NETWORK
+TITLE = COMANDI: Verifica Richiesta Shift Tempo (Avanti/Indietro)
+// Nessuna richiesta cambio tempo:   Salta a fine gestione cambio tempo ( END1 )  
+      L #io_ShiftCycleTime;
+      L T#0MS;
+      ==D;
+      SPB END3;
+
+// Verifica direzione cambio tempo ( Avanti/Indietro )
+      L #io_ShiftCycleTime;
+      L T#0MS;
+      >D;
+
+// Salta a gestione Spostamento Tempo Avanti
+      SPB M110;
+
+// Salta a gestione Spostamento Tempo Indietro
+      SPA M120;
+NETWORK
+TITLE = COMANDI: Shift in avanti
+M110:      NOP 0;
+// Verifica se lo spostamento richiesto genera un overflow ( Max. 24 Day )
+      L T#24D;
+      L #io_ActualCycleTime;
+      -D;
+      L #io_ShiftCycleTime;
+      >=D;
+      SPB M111;
+
+// Se lo spostamento richiesto genera un overflow, porta il tempo ciclo al limite massimo consentito ( 24 Day )
+      L T#24D;
+      T #io_ActualCycleTime;
+      SPA END3;
+
+M111:      NOP 0;
+// Se lo spostamento richiesto NON genera un overflow somma al tempo ciclo lo spostamento richiesto
+      L #io_ActualCycleTime;
+      L #io_ShiftCycleTime;
+      +D;
+      T #io_ActualCycleTime;
+      SPA END3;
+
+NETWORK
+TITLE = COMANDI: Shift Indietro
+M120:      NOP 0;
+      L #io_ActualCycleTime;
+      L #io_ShiftCycleTime;
+      +D;
+      L T#0MS;
+      >=D;
+      SPBN M121;
+      L #io_ActualCycleTime;
+      L #io_ShiftCycleTime;
+      +D;
+M121:      T #io_ActualCycleTime;
+NETWORK
+TITLE = COMANDI: Azzera "ShiftCycleTime"
+END3:      NOP 0;
+
+      L T#0MS;
+      T #io_ShiftCycleTime;
+NETWORK
+TITLE = COMANDI: VAI A FINE CICLO
+      U #io_GoToEnd;
+      SPBN M040;
+      L #o_ProgrammedCycleTime;
+      T #io_ActualCycleTime;
+M040:      NOP 0;
+NETWORK
+TITLE = COMANDI: Fronte positivo start conteggio tempi
+      U #io_Start;
+      = #FpStart;
+NETWORK
+TITLE = COMANDI: Fronte positivo stop conteggio tempi
+      U #io_Stop;
+      = #FpStop;
+NETWORK
+TITLE = COMANDI: Fronte negativo reset
+      U #io_Reset;
+      = #FpReset;
+NETWORK
+TITLE = COMANDI: Ciclo in RUN
+      U #FpStart;
+      UN #io_Reset;
+      S #io_IsInRun;
+      R #io_IsInReset;
+NETWORK
+TITLE = COMANDI: Ciclo in RESET
+      U #FpReset;
+      S #io_IsInReset;
+      R #io_IsInRun;
+NETWORK
+TITLE = COMANDI: Ciclo in STOP
+      U #FpStop;
+      UN #io_Reset;
+      U #io_IsInRun;
+      S #io_IsInStop;
+
+      ON #io_Stop;
+      ON #io_IsInRun;
+      O #io_IsInReset;
+      R #io_IsInStop;
+NETWORK
+TITLE = STATO CICLO: Ciclo in END
+      U(;
+      L #io_ActualCycleTime;
+      L #o_ProgrammedCycleTime;
+      >=D;
+      );
+      U #io_IsInRun;
+      = #io_IsInEnd;
+NETWORK
+TITLE = STATO CICLO: CYCLE TIME
+// Azzera Tempo ciclo  
+      U #FpReset;
+      SPBN M010;
+
+      L DINT#0;
+      T #io_ActualCycleTime;
+
+M010:      NOP 0;
+// Incrementa Tempo ciclo
+      U(;
+      L #io_ActualCycleTime;
+      L T#24D;
+      <D;
+      );
+      U #io_IsInRun;
+      UN #io_IsInStop;
+      UN #io_IsInEnd;
+      SPBN M011;
+      L #io_ActualCycleTime;
+      L #i_TInterrupt;
+      +D;
+      T #io_ActualCycleTime;
+M011:      NOP 0;
+
+// Se CycleTime > ProgrammedCycleTime forza
+// CycleTime = ProgrammedCycleTime
+      L #io_ActualCycleTime;
+      L #o_ProgrammedCycleTime;
+      <D;
+      SPB M012;
+      T #io_ActualCycleTime;
+M012:      NOP 0;
+NETWORK
+TITLE = STATO CICLO: TEMPO PROCESSO
+// Azzera Tempo ciclo  
+      U #FpReset;
+      SPBN M013;
+
+      L DINT#0;
+      T #io_ActualProcessTime;
+
+M013:      NOP 0;
+
+
+// Incrementa Process Time
+      U(;
+      L #io_ActualProcessTime;
+      L T#24D;
+      <D;
+      );
+      U #io_IsInRun;
+      SPBN M014;
+      L #io_ActualProcessTime;
+      L #i_TInterrupt;
+      +D;
+      T #io_ActualProcessTime;
+M014:      NOP 0;
+NETWORK
+TITLE = STATO CICLO: Forza tempo ciclo e processo a 0 se negativi
+      L #io_ActualCycleTime;
+      L T#0MS;
+      >=D;
+      SPB M015;
+      T #io_ActualCycleTime;
+M015:      NOP 0;
+      L #io_ActualProcessTime;
+      L T#0MS;
+      >=D;
+      SPB M016;
+      T #io_ActualProcessTime;
+M016:      NOP 0;
+NETWORK
+TITLE = STATO CICLO: Trova Numero Segmento Attuale,
+// Inizializza variabile di appoggio  
+      L T#0MS;
+      T #Tmp_Time;
+
+// Inizializza indirizzo Tempo Segmento
+      L #i_AddFirstSegm;
+      L #i_OffsetSegTime;
+      +D;
+      L DINT#8;
+      *D;
+      T #Tmp_AddSegmTime;
+
+      L #o_ProgrammedSegmNumber;
+Lop2:      T #Tmp_Index;
+
+// Tempo segmento programmato
+      L DBD[ #Tmp_AddSegmTime];
+      T #o_ProgrammedSegmTime;
+
+// Numero segmento Programmato
+      L #o_ActualSegmNumber;
+      INC 1;
+      T #o_ActualSegmNumber;
+
+      L DBD[ #Tmp_AddSegmTime];
+      L #Tmp_Time;
+      +D;
+      T #Tmp_Time;
+
+      L #Tmp_Time;
+      L #io_ActualCycleTime;
+      >=D;
+      SPB END2;
+
+// Aggiorna indirizzo Tempo Segmento
+      L #Tmp_AddSegmTime;
+      L #Tmp_SegmLenght;
+      +D;
+      T #Tmp_AddSegmTime;
+
+      L #Tmp_Index;
+      LOOP Lop2;
+
+END2:      NOP 0;
+NETWORK
+TITLE = STATO CICLO: TEMPO RIMANENTE SEGMENTO ATTUALE
+      L #Tmp_Time;
+      L #io_ActualCycleTime;
+      -D;
+      T #o_RemainingSegmTime;
+NETWORK
+TITLE = COMANDI: VAI AL PROSSIMO SEGMENTO
+      U #io_GoToNextSegm;
+      SPBN M300;
+      L #io_ActualCycleTime;
+      L DINT#1;
+      +D;
+      L #o_RemainingSegmTime;
+      +D;
+      T #io_ActualCycleTime;
+
+M300:      NOP 0;
+      R #io_GoToNextSegm;
+NETWORK
+TITLE = STATO CICLO: TEMPO SEGMENTO ATTUALE
+      L #o_ProgrammedSegmTime;
+      L #o_RemainingSegmTime;
+      -D;
+      T #io_ActualSegmTime;
+NETWORK
+TITLE = STATO CICLO: Tempo Rimanente Ciclo
+      L #o_ProgrammedCycleTime;
+      L #io_ActualCycleTime;
+      -D;
+      T #o_RemainingCycleTime;
+NETWORK
+TITLE = AGGIORNA IL SEGMENTO ATTUALE
+// Trova l'indirizzo del segmento corrispondente   al numero del segmento attuale  
+      L #o_ActualSegmNumber;
+      L 1;
+      -I;
+      L #i_SegLenght;
+      *D;
+      L #i_AddFirstSegm;
+      +D;
+      L DINT#8;
+      *D;
+      T #Tmp_Add_1;
+
+// Indirizzo iniziale del segmento attuale
+      L #i_AddActualSegm;
+      L DINT#8;
+      *D;
+      T #Tmp_Add_2;
+
+
+// Imposta Indice del loop
+      L #i_SegLenght;
+Lop3:      T #Tmp_Index;
+
+// Se il ciclo è in Reset Trasferisci 0 in tutti i
+// byte del segmento attuale, altrimenti copia i dati relativi
+// al segmento in corso nell'area di memoria del segmento attuale.
+      L B#16#0;
+      O #io_IsInReset;
+      ON #io_IsInRun;
+      SPB M018;
+      L DBB[ #Tmp_Add_1];
+M018:      T DBB[ #Tmp_Add_2];
+
+      L #Tmp_Add_1;
+      L DINT#8;
+      +D;
+      T #Tmp_Add_1;
+
+      L #Tmp_Add_2;
+      L DINT#8;
+      +D;
+      T #Tmp_Add_2;
+
+      L #Tmp_Index;
+      LOOP Lop3;
+NETWORK
+TITLE = -1 Segment STEP 1
+      U #io_GoToPrevSegm;
+      SPBN ENDE;
+      L #io_ActualSegmTime;
+      L T#5S;
+      >D;
+      UN #io_Reset;
+      SPBN M00A;
+      L #o_ProgrammedSegmTime;
+      L #o_RemainingSegmTime;
+      -D;
+      L T#2S;
+      -D;
+      L #io_ActualCycleTime;
+      TAK;
+      -D;
+      T #io_ActualCycleTime;
+      SPA ENDE;
+M00A:      NOP 0;
+      U(;
+      L #io_ActualSegmTime;
+      L T#5S;
+      <=D;
+      );
+      U(;
+      L #io_ActualSegmTime;
+      L T#0MS;
+      >=D;
+      );
+      U(;
+      L #o_ActualSegmNumber;
+      L 2;
+      >=I;
+      );
+      UN #io_Reset;
+      SPBN M00B;
+
+
+      L #o_ActualSegmNumber;
+      L 2;
+      -I;
+      L #i_SegLenght;
+      *I;
+      ITD;
+      L #i_AddFirstSegm;
+      +D;
+      L #i_OffsetSegTime;
+      +D;
+      L DINT#8;
+      *D;
+      T #Tmp_Add_1;
+
+      AUF DB[ #Tmp_DBNum];
+      L DBD[ #Tmp_Add_1];
+      -D;
+      T #io_ActualCycleTime;
+      SPA ENDE;
+
+M00B:      NOP 0;
+ENDE:      R #io_GoToPrevSegm;
+
+
+
+END_FUNCTION
+
